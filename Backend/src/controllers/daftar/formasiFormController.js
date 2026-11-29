@@ -10,15 +10,6 @@ const getOptions = async (req, res) => {
   }
 };
 
-const getSalesmanOptions = async (req, res) => {
-  try {
-    const data = await svc.getSalesmanOptions(req.query.search || "");
-    res.json({ success: true, data });
-  } catch (e) {
-    res.status(500).json({ success: false, message: e.message });
-  }
-};
-
 const getTypeOptions = async (req, res) => {
   try {
     const data = await svc.getTypeOptions(req.query.search || "");
@@ -69,7 +60,6 @@ const saveData = async (req, res) => {
 
 module.exports = {
   getOptions,
-  getSalesmanOptions,
   getTypeOptions,
   getDivisiOptions,
   getDetailForm,

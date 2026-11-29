@@ -26,6 +26,23 @@ export const useTabsStore = defineStore("tabs", () => {
   // Sengaja TIDAK di-reset saat logout: jika di-reset, buka menu setelah
   // login ulang bisa memakai instance KeepAlive lama yang masih ter-cache.
   const openSessions = ref<Record<string, number>>({});
+  const dirtyPaths = ref<Set<string>>(new Set());
+
+  const normalizePath = (p: string) => p.replace(/\/+$/, "") || "/";
+
+  const markDirty = (path: string) => {
+    if (!path) return;
+    dirtyPaths.value = new Set([...dirtyPaths.value, normalizePath(path)]);
+  };
+
+  const consumeDirty = (path: string): boolean => {
+    const key = normalizePath(path);
+    if (!dirtyPaths.value.has(key)) return false;
+    const next = new Set(dirtyPaths.value);
+    next.delete(key);
+    dirtyPaths.value = next;
+    return true;
+  };
 
   // ── Getters ──────────────────────────────────────────────────────────
   const activeTab = computed(() =>
@@ -133,6 +150,7 @@ export const useTabsStore = defineStore("tabs", () => {
   const resetTabs = () => {
     tabs.value = [];
     activeTabId.value = "";
+    dirtyPaths.value = new Set();
     isReady.value = false;
   };
 
@@ -148,6 +166,8 @@ export const useTabsStore = defineStore("tabs", () => {
     closeTabsToRight,
     setActiveTab,
     getOpenSession,
+    markDirty,
+    consumeDirty,
     initDefaultTabs,
     resetTabs,
   };

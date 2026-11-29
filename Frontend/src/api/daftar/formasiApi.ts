@@ -6,8 +6,8 @@ export interface FormasiRow {
   Nama: string;
   Divisi: string;
   Type: string;
+  parentId: number | null;
   Salesman: string;
-  Atasan: string;
   JumlahArea: number;
   Area: string;
 }

@@ -4,11 +4,8 @@ import api from "@/api/axios";
 export interface FormasiOption {
   id: number;
   nama: string;
-}
-
-export interface SalesmanOption {
-  kode: string;
-  nama: string;
+  type?: string;
+  parentId?: number | null;
 }
 
 export interface TypeOption {
@@ -41,7 +38,7 @@ export interface FormasiForm {
   nama: string;
   divisi: string;
   type: string;
-  atasanKode: string;
+  parentId: number | null;
   target: FormasiTarget[];
   tahun?: number;
 }
@@ -51,7 +48,7 @@ export interface FormasiDetail {
   nama: string;
   divisi: string;
   type: string;
-  atasanKode: string;
+  parentId: number | null;
   areas: FormasiArea[];
 }
 
@@ -61,13 +58,6 @@ export const formasiFormApi = {
       params: { search },
     });
     return data.data as FormasiOption[];
-  },
-
-  getSalesmanOptions: async (search = ""): Promise<SalesmanOption[]> => {
-    const { data } = await api.get("/daftar/formasi/form/salesman-options", {
-      params: { search },
-    });
-    return data.data as SalesmanOption[];
   },
 
   getTypeOptions: async (search = ""): Promise<TypeOption[]> => {

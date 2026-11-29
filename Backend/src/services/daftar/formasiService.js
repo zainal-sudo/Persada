@@ -14,21 +14,21 @@ const getBrowse = async (search = "") => {
        f.tf_nama AS Nama,
        IFNULL(f.tf_divisi, '') AS Divisi,
        IFNULL(f.tf_type, '') AS Type,
+       f.tf_parent_id AS parentId,
        IFNULL(NULLIF((
          SELECT GROUP_CONCAT(m.sla_nama ORDER BY m.sla_kode SEPARATOR ', ')
            FROM tsalesmanaktif m
           WHERE m.sla_formasi_id = f.tf_id
        ), ''), IFNULL(s.sla_nama, '')) AS Salesman,
-       IFNULL(a.sla_nama, '') AS Atasan,
        COUNT(r.sls_kode) AS JumlahArea,
        IFNULL(GROUP_CONCAT(r.sls_nama ORDER BY r.sls_kode SEPARATOR ', '), '') AS Area
      FROM tformasi f
      LEFT JOIN tsalesmanaktif s ON s.sla_kode = f.tf_sla_kode
-     LEFT JOIN tsalesmanaktif a ON a.sla_kode = f.tf_atasan_kode
      LEFT JOIN tsalesman r ON r.sls_formasi_id = f.tf_id
+     LEFT JOIN ttype t ON t.tt_kode = f.tf_type
      WHERE (? = '' OR f.tf_nama LIKE ? OR f.tf_divisi LIKE ? OR f.tf_type LIKE ?)
-     GROUP BY f.tf_id, f.tf_nama, f.tf_divisi, f.tf_type, s.sla_nama, a.sla_nama
-     ORDER BY f.tf_id`,
+     GROUP BY f.tf_id, f.tf_nama, f.tf_divisi, f.tf_type, f.tf_parent_id, s.sla_nama, t.tt_level
+     ORDER BY IFNULL(t.tt_level, 999), f.tf_nama, f.tf_id`,
     [search, like, like, like]
   );
   return rows;
@@ -60,6 +60,15 @@ const deleteData = async (id) => {
   if (Number(sls.n) > 0)
     throw new Error(
       `Formasi masih dipakai ${Number(sls.n)} salesman. Pindahkan dulu salesman tersebut.`
+    );
+
+  const [[child]] = await db.query(
+    `SELECT COUNT(*) AS n FROM tformasi WHERE tf_parent_id = ?`,
+    [id]
+  );
+  if (Number(child.n) > 0)
+    throw new Error(
+      `Formasi masih menjadi induk dari ${Number(child.n)} formasi lain. Pindahkan atau hapus dulu anak formasi tersebut.`
     );
 
   const conn = await db.getConnection();

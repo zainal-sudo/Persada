@@ -10,7 +10,7 @@ import {
   type FormasiForm,
   type FormasiTarget,
   type FormasiArea,
-  type SalesmanOption,
+  type FormasiOption,
   type TypeOption,
   type DivisiOption,
 } from "@/api/daftar/formasiFormApi";
@@ -31,13 +31,13 @@ const emptyForm = (): FormasiForm => ({
   nama: "",
   divisi: "",
   type: "",
-  atasanKode: "",
+  parentId: null,
   target: [],
 });
 
 const form = ref<FormasiForm>(emptyForm());
 const areasList = ref<FormasiArea[]>([]);
-const salesmanOptions = ref<SalesmanOption[]>([]);
+const formasiOptions = ref<FormasiOption[]>([]);
 const typeOptions = ref<TypeOption[]>([]);
 const divisiOptions = ref<DivisiOption[]>([]);
 
@@ -45,14 +45,40 @@ const currentYear = new Date().getFullYear();
 const tahunOptions = Array.from({ length: 7 }, (_, i) => currentYear - 6 + i);
 const tahun = ref(currentYear);
 
+const availableParentOptions = computed(() => {
+  const selfId = form.value.id;
+  if (!selfId) return formasiOptions.value;
+
+  // Cegah memilih diri sendiri maupun anak/cucunya sebagai induk
+  const childrenMap = new Map<number, number[]>();
+  for (const o of formasiOptions.value) {
+    if (o.parentId) {
+      if (!childrenMap.has(o.parentId)) childrenMap.set(o.parentId, []);
+      childrenMap.get(o.parentId)!.push(o.id);
+    }
+  }
+  const blocked = new Set<number>([selfId]);
+  const queue = [selfId];
+  while (queue.length) {
+    const cur = queue.shift()!;
+    for (const ch of childrenMap.get(cur) || []) {
+      if (!blocked.has(ch)) {
+        blocked.add(ch);
+        queue.push(ch);
+      }
+    }
+  }
+  return formasiOptions.value.filter((o) => !blocked.has(o.id));
+});
+
 const loadOptions = async () => {
   try {
-    const [salesman, types, divisis] = await Promise.all([
-      formasiFormApi.getSalesmanOptions(),
+    const [formasis, types, divisis] = await Promise.all([
+      formasiFormApi.getOptions(),
       formasiFormApi.getTypeOptions(),
       formasiFormApi.getDivisiOptions(),
     ]);
-    salesmanOptions.value = salesman;
+    formasiOptions.value = formasis;
     typeOptions.value = types;
     divisiOptions.value = divisis;
   } catch (e: any) {
@@ -94,7 +120,7 @@ const loadData = async () => {
       nama: data.nama,
       divisi: data.divisi,
       type: data.type,
-      atasanKode: data.atasanKode,
+      parentId: data.parentId ?? null,
     };
     areasList.value = data.areas || [];
     await loadTarget(data.id);
@@ -155,7 +181,7 @@ const confirmSave = async (action: "new" | "close") => {
 const resetForm = async () => {
   form.value = emptyForm();
   areasList.value = [];
-  await loadTarget(0);
+  await Promise.all([loadOptions(), loadTarget(0)]);
 };
 
 const { handlePostSave } = useAfterSave({ onReset: resetForm });
@@ -209,11 +235,11 @@ onMounted(() => {
         </select>
       </div>
       <div class="form-row">
-        <label class="form-label">Atasan</label>
-        <select v-model="form.atasanKode" class="form-input">
-          <option value="">- Pilih atasan -</option>
-          <option v-for="s in salesmanOptions" :key="s.kode" :value="s.kode">
-            {{ s.kode }} — {{ s.nama }}
+        <label class="form-label">Induk</label>
+        <select v-model="form.parentId" class="form-input">
+          <option :value="null">- Tanpa Induk -</option>
+          <option v-for="p in availableParentOptions" :key="p.id" :value="p.id">
+            {{ p.type ? `${p.nama} (${p.type})` : p.nama }}
           </option>
         </select>
       </div>

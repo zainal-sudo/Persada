@@ -92,7 +92,6 @@ const handleDelete = async (item: CostCenter) => {
     :can-edit="canEdit"
     :can-delete="canDelete"
     :can-export="canExport"
-    :show-refresh="false"
     search-placeholder="Cari nama atau kode cost center..."
     @refresh="fetchData"
     @add="openCreate"

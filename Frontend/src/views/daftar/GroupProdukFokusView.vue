@@ -53,7 +53,6 @@ const fmt = (v: number) => new Intl.NumberFormat("id-ID", { maximumFractionDigit
     :can-edit="canEdit"
     :can-delete="canDelete"
     :can-export="canExport"
-    :show-refresh="false"
     :fixed-layout="false"
     search-placeholder="Cari group produk fokus..."
     @refresh="fetchData"

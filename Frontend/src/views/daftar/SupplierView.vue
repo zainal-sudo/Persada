@@ -57,7 +57,6 @@ const onEdit = (item: SupplierRow) => {
     :can-edit="canEdit"
     :can-delete="canDelete"
     :can-export="canExport"
-    :show-refresh="false"
     search-placeholder="Cari supplier..."
     @refresh="fetchData"
     @add="onAdd"

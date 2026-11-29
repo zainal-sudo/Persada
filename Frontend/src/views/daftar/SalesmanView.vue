@@ -77,7 +77,6 @@ const fmtDate = (val: string | null) => {
     :can-edit="canEdit"
     :can-delete="canDelete"
     :can-export="canExport"
-    :show-refresh="false"
     search-placeholder="Cari area/rayon..."
     @refresh="fetchData"
     @add="onAdd"

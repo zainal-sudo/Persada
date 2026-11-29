@@ -1,6 +1,7 @@
-import { ref, computed, onMounted, type Ref } from "vue";
+import { ref, computed, onMounted, onActivated, type Ref } from "vue";
 import { useRoute } from "vue-router";
 import { usePermissionStore } from "@/stores/permissionStore";
+import { useTabsStore } from "@/stores/tabsStore";
 import { useToast } from "vue-toastification";
 import {
   exportStyledHeader,
@@ -30,6 +31,7 @@ interface UseBrowseOptions<T> {
 export function useBrowse<T = any>(options: UseBrowseOptions<T>) {
   const route = useRoute();
   const permissionStore = usePermissionStore();
+  const tabsStore = useTabsStore();
   const toast = useToast();
 
   const items = ref<T[]>([]) as Ref<T[]>;
@@ -235,8 +237,23 @@ export function useBrowse<T = any>(options: UseBrowseOptions<T>) {
     showExportDialog.value = true;
   };
 
+  let justMounted = false;
   onMounted(() => {
-    if (options.immediate === true) fetchData();
+    if (options.immediate === true) {
+      justMounted = true;
+      tabsStore.consumeDirty(route.path);
+      fetchData();
+    }
+  });
+
+  onActivated(() => {
+    if (justMounted) {
+      justMounted = false;
+      return;
+    }
+    if (tabsStore.consumeDirty(route.path)) {
+      fetchData();
+    }
   });
 
   return {

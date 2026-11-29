@@ -145,7 +145,6 @@ const fmtDate = (val: string | null) => {
     :can-edit="canEdit"
     :can-delete="canDelete"
     :can-export="canExport"
-    :show-refresh="false"
     :fixed-layout="false"
     :context-menu-items="contextMenuItems"
     search-placeholder="Cari customer..."

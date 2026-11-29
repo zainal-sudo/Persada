@@ -82,7 +82,6 @@ const onDelete = async (item: SalesmanAktifRow) => {
     :can-edit="canEdit"
     :can-delete="canDelete"
     :can-export="canExport"
-    :show-refresh="false"
     search-placeholder="salesman..."
     @refresh="fetchData"
     @add="onAdd"

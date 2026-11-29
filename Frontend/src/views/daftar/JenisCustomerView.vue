@@ -113,7 +113,6 @@ const handleSave = async () => {
     :can-edit="canEdit"
     :can-delete="canDelete"
     :can-export="canExport"
-    :show-refresh="false"
     search-placeholder="Cari jenis customer..."
     @refresh="fetchData"
     @add="openCreate"

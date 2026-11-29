@@ -156,7 +156,6 @@ const handleSave = async () => {
     :can-edit="canEdit"
     :can-delete="canDelete"
     :can-export="canExport"
-    :show-refresh="false"
     search-placeholder="Cari kendaraan..."
     @refresh="fetchData"
     @add="openCreate"

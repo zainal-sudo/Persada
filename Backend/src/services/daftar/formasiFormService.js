@@ -3,22 +3,15 @@ const db = require("../../config/database");
 
 const getOptions = async (search = "") => {
   const [rows] = await db.query(
-    `SELECT tf_id AS id, tf_nama AS nama
-       FROM tformasi
-      WHERE (? = '' OR tf_nama LIKE ?)
-      ORDER BY tf_nama`,
+    `SELECT f.tf_id AS id,
+            f.tf_nama AS nama,
+            IFNULL(f.tf_type, '') AS type,
+            f.tf_parent_id AS parentId
+       FROM tformasi f
+       LEFT JOIN ttype t ON t.tt_kode = f.tf_type
+      WHERE (? = '' OR f.tf_nama LIKE ?)
+      ORDER BY IFNULL(t.tt_level, 999), f.tf_nama`,
     [search, `%${search}%`]
-  );
-  return rows;
-};
-
-const getSalesmanOptions = async (search = "") => {
-  const [rows] = await db.query(
-    `SELECT sla_kode AS kode, sla_nama AS nama
-       FROM tsalesmanaktif
-      WHERE (? = '' OR sla_kode LIKE ? OR sla_nama LIKE ?)
-      ORDER BY sla_nama`,
-    [search, `%${search}%`, `%${search}%`]
   );
   return rows;
 };
@@ -55,7 +48,7 @@ const getDetailForm = async (id) => {
        f.tf_nama AS nama,
        IFNULL(f.tf_divisi, '') AS divisi,
        IFNULL(f.tf_type, '') AS type,
-       IFNULL(f.tf_atasan_kode, '') AS atasanKode
+       f.tf_parent_id AS parentId
      FROM tformasi f
      WHERE f.tf_id = ?`,
     [id]
@@ -113,13 +106,15 @@ const saveData = async (payload, user) => {
     nama,
     divisi,
     type,
-    atasanKode,
+    parentId,
     tahun,
     target,
   } = payload;
 
   if (!nama || !String(nama).trim())
     throw new Error("Nama formasi wajib diisi.");
+
+  const normalizedParentId = parentId ? Number(parentId) : null;
 
   const conn = await db.getConnection();
   await conn.beginTransaction();
@@ -134,17 +129,40 @@ const saveData = async (payload, user) => {
       );
       if (!exist) throw new Error("Formasi tidak ditemukan.");
 
+      if (normalizedParentId && normalizedParentId === Number(id)) {
+        throw new Error("Formasi tidak boleh menjadi induk bagi dirinya sendiri.");
+      }
+      if (normalizedParentId) {
+        const [allRows] = await conn.query(
+          `SELECT tf_id, tf_parent_id FROM tformasi`
+        );
+        const parentMap = new Map(
+          allRows.map((r) => [
+            Number(r.tf_id),
+            r.tf_parent_id ? Number(r.tf_parent_id) : null,
+          ])
+        );
+        let cur = normalizedParentId;
+        const seen = new Set([Number(id)]);
+        while (cur) {
+          if (seen.has(cur)) {
+            throw new Error("Relasi induk formasi tidak boleh membentuk siklus.");
+          }
+          seen.add(cur);
+          cur = parentMap.get(cur) || null;
+        }
+      }
+
       await conn.query(
         `UPDATE tformasi SET
-           tf_nama = ?, tf_divisi = ?, tf_type = ?,
-           tf_atasan_kode = ?,
+           tf_nama = ?, tf_divisi = ?, tf_type = ?, tf_parent_id = ?,
            date_modified = NOW(), user_modified = ?
          WHERE tf_id = ?`,
         [
           String(nama).trim(),
           String(divisi || "").trim(),
           String(type || "").trim(),
-          atasanKode || null,
+          normalizedParentId,
           user.kode,
           id,
         ]
@@ -152,14 +170,14 @@ const saveData = async (payload, user) => {
     } else {
       const [ins] = await conn.query(
         `INSERT INTO tformasi
-           (tf_nama, tf_divisi, tf_type, tf_atasan_kode,
+           (tf_nama, tf_divisi, tf_type, tf_parent_id,
             date_create, user_create)
          VALUES (?, ?, ?, ?, NOW(), ?)`,
         [
           String(nama).trim(),
           String(divisi || "").trim(),
           String(type || "").trim(),
-          atasanKode || null,
+          normalizedParentId,
           user.kode,
         ]
       );
@@ -211,7 +229,6 @@ const saveData = async (payload, user) => {
 
 module.exports = {
   getOptions,
-  getSalesmanOptions,
   getTypeOptions,
   getDivisiOptions,
   getDetailForm,

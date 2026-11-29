@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { useToast } from "vue-toastification";
 import { isAuthExpiredError } from "@/api/axios";
@@ -58,6 +58,11 @@ const expanded = ref<any[]>([]);
 const detailMap = ref<Record<string, SettingPackingDetailRow[]>>({});
 const expandedLoading = ref<Record<string, boolean>>({});
 
+watch(items, () => {
+  detailMap.value = {};
+  expanded.value = [];
+});
+
 const onUpdateExpanded = async (newExpanded: any[]) => {
   const keys = newExpanded.map((e) => (typeof e === "object" ? e.Nomor : e));
   expanded.value = newExpanded;
@@ -111,7 +116,6 @@ const fmtQty = (v: number) =>
     :can-edit="canEdit"
     :can-delete="canDelete"
     :can-export="canExport"
-    :show-refresh="false"
     :show-expand="true"
     :expanded="expanded"
     @update:expanded="onUpdateExpanded"
