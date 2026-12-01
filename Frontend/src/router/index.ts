@@ -657,6 +657,12 @@ const router = createRouter({
   meta: { layout: "DefaultLayout", requiresAuth: true, title: "Omset Penjualan vs Omset Kategori" },
 },
 {
+  path: "/laporan/penjualan-konsinyasi",
+  name: "penjualanKonsinyasiBrowse",
+  component: () => import("@/views/laporan/PenjualanKonsinyasiView.vue"),
+  meta: { layout: "DefaultLayout", requiresAuth: true, title: "Laporan Penjualan Barang Konsinyasi" },
+},
+{
   path: "/setting/perusahaan",
   name: "perusahaanSetting",
   component: () => import("@/views/setting/PerusahaanView.vue"),

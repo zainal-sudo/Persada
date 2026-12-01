@@ -118,7 +118,6 @@ const headers = computed(() => {
     { key: "Qty", title: "Qty", width: "80px", align: "end" as const },
     { key: "Nilai", title: "Nilai", width: "120px", align: "end" as const },
     { key: "Nilaiblmppn", title: "Nilai Blm Ppn", width: "120px", align: "end" as const },
-    { key: "Kontrak", title: "Kontrak", width: "100px", align: "end" as const },
   ];
 
   if (isFinance.value) {
@@ -130,15 +129,10 @@ const headers = computed(() => {
 
   base.push(
     { key: "biaya_promosi", title: "Biaya Promosi", width: "120px", align: "end" as const },
-    { key: "fee_marketing", title: "Fee Marketing", width: "120px", align: "end" as const },
     { key: "Nilai_Net", title: "Nilai Net", width: "120px", align: "end" as const },
     { key: "NilaiEkspedisi", title: "Nilai Ekspedisi", width: "110px", align: "end" as const },
     { key: "Group_produk", title: "Group Produk", width: "120px" },
     { key: "Pajak", title: "Pajak", width: "70px", align: "end" as const },
-    { key: "StatusHet", title: "Status Het", width: "110px" },
-    { key: "IsPf", title: "IsPF", width: "80px", align: "center" as const },
-    { key: "Eceran", title: "Eceran", width: "80px", align: "center" as const },
-    { key: "isCatalog", title: "Catalog", width: "80px", align: "center" as const },
   );
 
   return base;
@@ -378,7 +372,6 @@ const exportCols = computed<ExportColumn[]>(() => {
     { key: "Qty", title: "Qty", width: 12, numFmt: "#,##0" },
     { key: "Nilai", title: "Nilai", width: 16, numFmt: "#,##0" },
     { key: "Nilaiblmppn", title: "Nilai Blm Ppn", width: 16, numFmt: "#,##0" },
-    { key: "Kontrak", title: "Kontrak", width: 14, numFmt: "#,##0" },
   ];
 
   if (isFinance.value) {
@@ -390,15 +383,10 @@ const exportCols = computed<ExportColumn[]>(() => {
 
   cols.push(
     { key: "biaya_promosi", title: "Biaya Promosi", width: 16, numFmt: "#,##0" },
-    { key: "fee_marketing", title: "Fee Marketing", width: 16, numFmt: "#,##0" },
     { key: "Nilai_Net", title: "Nilai Net", width: 16, numFmt: "#,##0" },
     { key: "NilaiEkspedisi", title: "Nilai Ekspedisi", width: 16, numFmt: "#,##0" },
     { key: "Group_produk", title: "Group Produk", width: 15 },
     { key: "Pajak", title: "Pajak", width: 8, numFmt: "#,##0" },
-    { key: "StatusHet", title: "Status Het", width: 12 },
-    { key: "IsPf", title: "IsPF", width: 8, align: "center" },
-    { key: "Eceran", title: "Eceran", width: 8, align: "center" },
-    { key: "isCatalog", title: "Catalog", width: 8, align: "center" },
     { key: "Golongan", title: "Golongan", width: 10 },
     { key: "JenisCustomer", title: "Jenis Customer", width: 14 },
     { key: "SubDepartemen", title: "Sub Departemen", width: 14 },
@@ -547,16 +535,10 @@ const doExportPivot = async () => {
       <template #item.Pajak="{ value }">
         <span class="num-cell">{{ fmt(value) }}</span>
       </template>
-      <template #item.StatusHet="{ value }">
-        <span :class="value === 'Bawah Het' ? 'badge-bawah' : 'badge-diatas'">{{ value }}</span>
-      </template>
       <template #item.Nilai="{ value }">
         <span class="num-cell">{{ fmt(value) }}</span>
       </template>
       <template #item.Nilaiblmppn="{ value }">
-        <span class="num-cell">{{ fmt(value) }}</span>
-      </template>
-      <template #item.Kontrak="{ value }">
         <span class="num-cell">{{ fmt(value) }}</span>
       </template>
       <template v-if="isFinance" #item.hpp="{ value }">
@@ -566,9 +548,6 @@ const doExportPivot = async () => {
         <span class="num-cell">{{ fmt(value) }}</span>
       </template>
       <template #item.biaya_promosi="{ value }">
-        <span class="num-cell">{{ fmt(value) }}</span>
-      </template>
-      <template #item.fee_marketing="{ value }">
         <span class="num-cell">{{ fmt(value) }}</span>
       </template>
       <template #item.Nilai_Net="{ value }">

@@ -99,6 +99,7 @@ const perusahaanRoutes = require("./setting/perusahaanRoutes");
 const estimasiSalesRoutes = require("./laporan/estimasiSalesRoutes");
 const omsetVsKategoriRoutes = require("./laporan/omsetVsKategoriRoutes");
 const inkasoBawahHetRoutes = require("./laporan/inkasoBawahHetRoutes");
+const penjualanKonsinyasiRoutes = require("./laporan/penjualanKonsinyasiRoutes");
 
 const aiRoutes = require("./aiRoutes");
 
@@ -297,6 +298,7 @@ router.use("/laporan/item-margin-minus", itemMarginMinusRoutes);
 router.use("/laporan/estimasi-sales", estimasiSalesRoutes);
 router.use("/laporan/omset-vs-kategori", omsetVsKategoriRoutes);
 router.use("/laporan/inkaso-bawah-het", inkasoBawahHetRoutes);
+router.use("/laporan/penjualan-konsinyasi", penjualanKonsinyasiRoutes);
 
 // daftar
 router.use("/daftar/salesman", salesmanRoutes);
