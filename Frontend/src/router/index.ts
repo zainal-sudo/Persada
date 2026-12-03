@@ -663,6 +663,12 @@ const router = createRouter({
   meta: { layout: "DefaultLayout", requiresAuth: true, title: "Laporan Penjualan Barang Konsinyasi" },
 },
 {
+  path: "/laporan/pencapaian-formasi",
+  name: "pencapaianFormasiBrowse",
+  component: () => import("@/views/laporan/PencapaianFormasiView.vue"),
+  meta: { layout: "DefaultLayout", requiresAuth: true, title: "Laporan Pencapaian Penjualan Formasi" },
+},
+{
   path: "/setting/perusahaan",
   name: "perusahaanSetting",
   component: () => import("@/views/setting/PerusahaanView.vue"),
