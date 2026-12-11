@@ -94,6 +94,7 @@ const VIEW_STORAGE_KEYS: Record<string, string> = {
   "/laporan/inkaso-bawah-het": "laporan_inkasoBawahHet",
   "/laporan/omset-vs-kategori": "",
   "/laporan/penjualan-konsinyasi": "laporan_periode_penjualanKonsinyasi",
+  "/laporan/pencapaian-formasi": "laporan_periode_pencapaianFormasi",
 
   // ── Daftar ───────────────────────────────────────────────────────
   "/daftar/salesman": "",

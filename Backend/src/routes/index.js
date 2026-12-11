@@ -101,6 +101,7 @@ const estimasiSalesRoutes = require("./laporan/estimasiSalesRoutes");
 const omsetVsKategoriRoutes = require("./laporan/omsetVsKategoriRoutes");
 const inkasoBawahHetRoutes = require("./laporan/inkasoBawahHetRoutes");
 const penjualanKonsinyasiRoutes = require("./laporan/penjualanKonsinyasiRoutes");
+const pencapaianFormasiRoutes = require("./laporan/pencapaianFormasiRoutes");
 
 const aiRoutes = require("./aiRoutes");
 
@@ -301,6 +302,7 @@ router.use("/laporan/estimasi-sales", estimasiSalesRoutes);
 router.use("/laporan/omset-vs-kategori", omsetVsKategoriRoutes);
 router.use("/laporan/inkaso-bawah-het", inkasoBawahHetRoutes);
 router.use("/laporan/penjualan-konsinyasi", penjualanKonsinyasiRoutes);
+router.use("/laporan/pencapaian-formasi", pencapaianFormasiRoutes);
 
 // daftar
 router.use("/daftar/salesman", salesmanRoutes);
