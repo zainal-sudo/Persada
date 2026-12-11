@@ -379,6 +379,12 @@ const router = createRouter({
   component: () => import("@/views/penjualan/TTFakturFormView.vue"),
   meta: { layout: "DefaultLayout", requiresAuth: true, title: "Ubah TT Faktur", browseRoute: "ttFakturBrowse" },
 },
+{
+  path: "/penjualan/ubah-status-faktur",
+  name: "ubahStatusFaktur",
+  component: () => import("@/views/penjualan/UbahStatusFakturView.vue"),
+  meta: { layout: "DefaultLayout", requiresAuth: true, title: "Ubah Status Faktur" },
+},
 // ── Pembelian ───────────────────────────────────────────────────────
 {
   path: "/pembelian/po",

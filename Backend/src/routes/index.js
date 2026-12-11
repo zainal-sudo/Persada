@@ -71,6 +71,7 @@ const serahTerimaFakturFormRoutes = require("./penjualan/serahTerimaFakturFormRo
 const ttFakturRoutes = require("./penjualan/ttFakturRoutes");
 const ttFakturFormRoutes = require("./penjualan/ttFakturFormRoutes");
 const listJualPerItemRoutes = require("./penjualan/listJualPerItemRoutes");
+const ubahStatusFakturRoutes = require("./penjualan/ubahStatusFakturRoutes");
 const listJualPerFakturRoutes = require("./penjualan/listJualPerFakturRoutes");
 const listJualPerOutletRoutes = require("./penjualan/listJualPerOutletRoutes");
 const listJualPerItemAkumulatifRoutes = require("./penjualan/listJualPerItemAkumulatifRoutes");
@@ -271,6 +272,7 @@ router.use("/penjualan/serah-terima-faktur/form", serahTerimaFakturFormRoutes);
 router.use("/penjualan/tt-faktur", ttFakturRoutes);
 router.use("/penjualan/tt-faktur/form", ttFakturFormRoutes);
 router.use("/penjualan/list-jual-per-item", listJualPerItemRoutes);
+router.use("/penjualan/ubah-status-faktur", ubahStatusFakturRoutes);
 router.use("/penjualan/list-jual-per-faktur", listJualPerFakturRoutes);
 router.use("/penjualan/list-jual-per-outlet", listJualPerOutletRoutes);
 router.use("/penjualan/list-jual-per-item-akumulatif", listJualPerItemAkumulatifRoutes);
