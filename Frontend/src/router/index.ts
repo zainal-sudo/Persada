@@ -675,6 +675,12 @@ const router = createRouter({
   meta: { layout: "DefaultLayout", requiresAuth: true, title: "Laporan Pencapaian Penjualan Formasi" },
 },
 {
+  path: "/laporan/tracking-faktur",
+  name: "trackingFakturBrowse",
+  component: () => import("@/views/laporan/TrackingFakturView.vue"),
+  meta: { layout: "DefaultLayout", requiresAuth: true, title: "Laporan Tracking Faktur" },
+},
+{
   path: "/setting/perusahaan",
   name: "perusahaanSetting",
   component: () => import("@/views/setting/PerusahaanView.vue"),
