@@ -268,7 +268,7 @@ const searchStokKons = async (nomorSO, nomorDO, search = "") => {
           HAVING SUM(m2.mst_stok_in - m2.mst_stok_out) <> 0
         )
         AND (b.brg_nama LIKE ? OR b.brg_kode LIKE ?)`,
-    [nomorSO, nomorSO, nomorDO, q, q, nomorSO, nomorSO, nomorDO, q, q]
+    [nomorSO, nomorSO, nomorDO, q, q, nomorSO, nomorSO, nomorSO, nomorDO, q, q]
   );
   return rows;
 };
