@@ -57,6 +57,9 @@ const form = ref<DOForm>({
 
 // ── Lookup Options ───────────────────────────────────────────────────
 const gudangOptions = ref<any[]>([]);
+// Daftar gudang konsinyasi terpisah — tidak boleh ikut terfilter saat
+// user mencari gudang header (searchGudang mengganti gudangOptions).
+const konsinyasiGudangOptions = ref<any[]>([]);
 const driverOptions = ref<any[]>([]);
 const soOptions = ref<any[]>([]);
 
@@ -94,6 +97,9 @@ const loadOptions = async () => {
       doFormApi.getDriver(),
     ]);
     gudangOptions.value = gudang;
+    konsinyasiGudangOptions.value = gudang.filter(
+      (g: any) => Number(g.isKonsinyasi) === 1
+    );
     driverOptions.value = driver;
   } catch (e: any) {
     if (isAuthExpiredError(e)) return;
@@ -156,10 +162,6 @@ const selectGudang = (g: any) => {
 
 // ── Gudang Konsinyasi ────────────────────────────────────────────────
 // Item konsinyasi wajib punya gudang konsinyasi di tiap detail.
-const konsinyasiGudangOptions = computed(() =>
-  gudangOptions.value.filter((g: any) => Number(g.isKonsinyasi) === 1)
-);
-
 // Gudang header = hanya gudang yang BUKAN konsinyasi
 const headerGudangOptions = computed(() =>
   gudangOptions.value.filter((g: any) => Number(g.isKonsinyasi) !== 1)
