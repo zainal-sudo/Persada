@@ -36,6 +36,15 @@ const emptyForm = (): SupplierForm => ({
   bank: "",
   rekening: "",
   atasnama: "",
+  noIpak: "",
+  noPbf: "",
+  masaPbf: "",
+  noCdob: "",
+  masaCdob: "",
+  namaApj: "",
+  noSipa: "",
+  masaSipa: "",
+  catatan: "",
   cabang: authStore.cabangKode,
 });
 
@@ -224,6 +233,84 @@ onMounted(() => {
           placeholder="Atas nama rekening..."
         />
       </div>
+      <div class="form-row">
+        <label class="form-label">No. Izin IPAK/IDAK</label>
+        <input
+          v-model="form.noIpak"
+          class="form-input"
+          maxlength="20"
+          placeholder="No. izin IPAK/IDAK..."
+        />
+      </div>
+      <div class="form-row">
+        <label class="form-label">No. Izin PBF</label>
+        <input
+          v-model="form.noPbf"
+          class="form-input"
+          maxlength="20"
+          placeholder="No. izin PBF..."
+        />
+      </div>
+      <div class="form-row">
+        <label class="form-label">Masa Berlaku Izin PBF</label>
+        <input
+          v-model="form.masaPbf"
+          type="date"
+          class="form-input"
+        />
+      </div>
+      <div class="form-row">
+        <label class="form-label">No. Izin CDOB/CDAKB</label>
+        <input
+          v-model="form.noCdob"
+          class="form-input"
+          maxlength="20"
+          placeholder="No. izin CDOB/CDAKB..."
+        />
+      </div>
+      <div class="form-row">
+        <label class="form-label">Masa Berlaku Izin CDOB/CDAKB</label>
+        <input
+          v-model="form.masaCdob"
+          type="date"
+          class="form-input"
+        />
+      </div>
+      <div class="form-row">
+        <label class="form-label">Nama APJ</label>
+        <input
+          v-model="form.namaApj"
+          class="form-input"
+          maxlength="20"
+          placeholder="Nama APJ..."
+        />
+      </div>
+      <div class="form-row">
+        <label class="form-label">No. SIPA</label>
+        <input
+          v-model="form.noSipa"
+          class="form-input"
+          maxlength="20"
+          placeholder="No. SIPA..."
+        />
+      </div>
+      <div class="form-row">
+        <label class="form-label">Masa Berlaku SIPA</label>
+        <input
+          v-model="form.masaSipa"
+          type="date"
+          class="form-input"
+        />
+      </div>
+      <div class="form-row">
+        <label class="form-label">Catatan</label>
+        <input
+          v-model="form.catatan"
+          class="form-input"
+          maxlength="100"
+          placeholder="Catatan..."
+        />
+      </div>
     </div>
   </BaseForm>
 </template>
@@ -246,7 +333,7 @@ onMounted(() => {
 }
 
 .form-label {
-  width: 120px;
+  width: 185px;
   flex-shrink: 0;
   font-size: 11px;
   font-weight: 600;

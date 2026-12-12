@@ -29,6 +29,15 @@ const headers = [
   { key: "Alamat", title: "Alamat", minWidth: "220px" },
   { key: "Kota", title: "Kota", width: "120px" },
   { key: "Telp", title: "Telp", width: "120px" },
+  { key: "No_IPAK", title: "No. Izin IPAK/IDAK", width: "150px" },
+  { key: "No_PBF", title: "No. Izin PBF", width: "130px" },
+  { key: "Masa_PBF", title: "Masa Berlaku PBF", width: "135px", align: "center" as const },
+  { key: "No_CDOB", title: "No. Izin CDOB/CDAKB", width: "160px" },
+  { key: "Masa_CDOB", title: "Masa Berlaku CDOB", width: "145px", align: "center" as const },
+  { key: "Nama_APJ", title: "Nama APJ", width: "140px" },
+  { key: "No_SIPA", title: "No. SIPA", width: "130px" },
+  { key: "Masa_SIPA", title: "Masa Berlaku SIPA", width: "135px", align: "center" as const },
+  { key: "Catatan", title: "Catatan", minWidth: "200px" },
 ];
 
 const onAdd = () => {
