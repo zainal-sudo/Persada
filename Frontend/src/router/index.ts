@@ -379,6 +379,12 @@ const router = createRouter({
   component: () => import("@/views/penjualan/TTFakturFormView.vue"),
   meta: { layout: "DefaultLayout", requiresAuth: true, title: "Ubah TT Faktur", browseRoute: "ttFakturBrowse" },
 },
+{
+  path: "/penjualan/ubah-status-faktur",
+  name: "ubahStatusFaktur",
+  component: () => import("@/views/penjualan/UbahStatusFakturView.vue"),
+  meta: { layout: "DefaultLayout", requiresAuth: true, title: "Ubah Status Faktur" },
+},
 // ── Pembelian ───────────────────────────────────────────────────────
 {
   path: "/pembelian/po",
@@ -667,6 +673,12 @@ const router = createRouter({
   name: "pencapaianFormasiBrowse",
   component: () => import("@/views/laporan/PencapaianFormasiView.vue"),
   meta: { layout: "DefaultLayout", requiresAuth: true, title: "Laporan Pencapaian Penjualan Formasi" },
+},
+{
+  path: "/laporan/tracking-faktur",
+  name: "trackingFakturBrowse",
+  component: () => import("@/views/laporan/TrackingFakturView.vue"),
+  meta: { layout: "DefaultLayout", requiresAuth: true, title: "Laporan Tracking Faktur" },
 },
 {
   path: "/setting/perusahaan",

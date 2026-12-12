@@ -14,6 +14,15 @@ export interface SupplierForm {
   bank: string;
   rekening: string;
   atasnama: string;
+  noIpak: string;
+  noPbf: string;
+  masaPbf: string;
+  noCdob: string;
+  masaCdob: string;
+  namaApj: string;
+  noSipa: string;
+  masaSipa: string;
+  catatan: string;
   cabang: string;
 }
 

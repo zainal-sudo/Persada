@@ -243,6 +243,13 @@ const searchBarang = async (query: string) => {
 
 // ── Select ────────────────────────────────────────────────────────────
 const selectSupplier = (sup: any) => {
+  if (sup.izinBlocked) {
+    toast.error(
+      sup.izinMessage ||
+        "Supplier tidak bisa diorder karena perizinan sudah habis atau <= 3 bulan."
+    );
+    return;
+  }
   form.value.supKode = sup.kode;
   form.value.supNama = sup.nama;
   showSupplierModal.value = false;
@@ -622,6 +629,7 @@ useDetailGrid({
       { key: 'kode', title: 'Kode' },
       { key: 'nama', title: 'Nama' },
       { key: 'alamat', title: 'Alamat' },
+      { key: 'izinStatus', title: 'Status Izin' },
     ]"
     :server-search="true"
     search-placeholder="Cari supplier..."

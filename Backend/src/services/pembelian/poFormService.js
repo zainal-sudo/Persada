@@ -1,16 +1,82 @@
 // services/pembelian/poFormService.js
 const db = require("../../config/database");
 
+const formatIsoYmd = (d) => {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+};
+
+/**
+ * Validasi masa berlaku perizinan supplier (PBF, CDOB/CDAKB, SIPA).
+ * Supplier diblokir jika salah satu tanggal izin yang terisi sudah habis
+ * (< hari ini) atau akan habis dalam <= 3 bulan (<= hari ini + 3 bulan).
+ */
+const checkSupplierIzin = (sup) => {
+  if (!sup) {
+    return { blocked: false, issues: [], izinStatus: "Aman", message: "" };
+  }
+
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const threeMonthsLater = new Date(today);
+  threeMonthsLater.setMonth(threeMonthsLater.getMonth() + 3);
+
+  const todayStr = formatIsoYmd(today);
+  const limitStr = formatIsoYmd(threeMonthsLater);
+
+  const checks = [
+    { label: "Izin PBF", val: sup.masaPbf },
+    { label: "Izin CDOB/CDAKB", val: sup.masaCdob },
+    { label: "SIPA", val: sup.masaSipa },
+  ];
+
+  const issues = [];
+  for (const item of checks) {
+    const raw = item.val ? String(item.val).slice(0, 10) : "";
+    if (!raw) continue;
+    if (raw < todayStr) {
+      issues.push(`${item.label} sudah habis (${raw})`);
+    } else if (raw <= limitStr) {
+      issues.push(`${item.label} akan habis <= 3 bulan (${raw})`);
+    }
+  }
+
+  if (!issues.length) {
+    return { blocked: false, issues: [], izinStatus: "Aman", message: "" };
+  }
+
+  const supLabel = sup.nama || sup.supNama || sup.kode || "Supplier";
+  return {
+    blocked: true,
+    issues,
+    izinStatus: "Izin Expired / <= 3 Bln",
+    message: `Supplier ${supLabel} tidak bisa diorder: ${issues.join(", ")}.`,
+  };
+};
+
 // ── Lookup Supplier (paritas Delphi CDSSupplier) ──────────────────────
 const getSupplier = async (search = "") => {
   const [rows] = await db.query(
-    `SELECT sup_kode AS kode, sup_nama AS nama, sup_alamat AS alamat, sup_telp AS telp
+    `SELECT sup_kode AS kode, sup_nama AS nama, sup_alamat AS alamat, sup_telp AS telp,
+            IFNULL(DATE_FORMAT(sup_masa_pbf, '%Y-%m-%d'), '') AS masaPbf,
+            IFNULL(DATE_FORMAT(sup_masa_cdob, '%Y-%m-%d'), '') AS masaCdob,
+            IFNULL(DATE_FORMAT(sup_masa_sipa, '%Y-%m-%d'), '') AS masaSipa
      FROM tsupplier
      WHERE sup_nama LIKE ? OR sup_kode LIKE ?
      ORDER BY sup_nama LIMIT 50`,
     [`%${search}%`, `%${search}%`]
   );
-  return rows;
+  return rows.map((row) => {
+    const izin = checkSupplierIzin(row);
+    return {
+      ...row,
+      izinBlocked: izin.blocked,
+      izinStatus: izin.izinStatus,
+      izinMessage: izin.message,
+    };
+  });
 };
 
 // ── Lookup Barang (paritas Delphi initViewSKU — brg_isaktif=1) ────────
@@ -129,6 +195,23 @@ const saveData = async (payload, user) => {
   } = payload;
 
   if (!supKode) throw new Error("supplier belum di pilih");
+
+  const [[supRow]] = await db.query(
+    `SELECT sup_kode AS kode, sup_nama AS nama,
+            IFNULL(DATE_FORMAT(sup_masa_pbf, '%Y-%m-%d'), '') AS masaPbf,
+            IFNULL(DATE_FORMAT(sup_masa_cdob, '%Y-%m-%d'), '') AS masaCdob,
+            IFNULL(DATE_FORMAT(sup_masa_sipa, '%Y-%m-%d'), '') AS masaSipa
+     FROM tsupplier
+     WHERE sup_kode = ?
+     LIMIT 1`,
+    [supKode]
+  );
+  if (!supRow) throw new Error("Supplier tidak ditemukan.");
+  const izinCheck = checkSupplierIzin(supRow);
+  if (izinCheck.blocked) {
+    throw new Error(izinCheck.message);
+  }
+
   if (!Array.isArray(detail) || detail.length === 0)
     throw new Error("Detail barang belum diisi.");
 
@@ -232,6 +315,7 @@ const getRiwayatHarga = async (brgKode, supKode, excludeNomor = "") => {
 };
 
 module.exports = {
+  checkSupplierIzin,
   getSupplier,
   getBarang,
   getHitungStok,

@@ -16,6 +16,8 @@ export interface CustomerForm {
   shipAddress: string;
   gcKode: string;
   gcNama: string;
+  slsKode: string;
+  slsNama: string;
   npwp: string;
   namaNpwp: string;
   alamatNpwp: string;
@@ -33,6 +35,11 @@ export const customerFormApi = {
 
   getGolonganCustomer: async () => {
     const { data } = await api.get("/daftar/customer/form/golongan-customer");
+    return data.data as { kode: string; nama: string }[];
+  },
+
+  getArea: async () => {
+    const { data } = await api.get("/daftar/customer/form/area");
     return data.data as { kode: string; nama: string }[];
   },
 

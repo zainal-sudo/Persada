@@ -39,6 +39,8 @@ const form = ref<CustomerForm>({
   shipAddress: "",
   gcKode: "",
   gcNama: "",
+  slsKode: "",
+  slsNama: "",
   npwp: "",
   namaNpwp: "",
   alamatNpwp: "",
@@ -51,6 +53,7 @@ const form = ref<CustomerForm>({
 // ── Lookup Options ───────────────────────────────────────────────────
 const jenisCustomerOptions = ref<{ kode: string; nama: string }[]>([]);
 const golonganCustomerOptions = ref<{ kode: string; nama: string }[]>([]);
+const areaOptions = ref<{ kode: string; nama: string }[]>([]);
 const marketingOptions = ref<any[]>([]);
 const marketingLoading = ref(false);
 
@@ -69,12 +72,14 @@ const canEditTop = computed(() => {
 // ── Load Lookup Options ──────────────────────────────────────────────
 const loadOptions = async () => {
   try {
-    const [jenis, golongan] = await Promise.all([
+    const [jenis, golongan, area] = await Promise.all([
       customerFormApi.getJenisCustomer(),
       customerFormApi.getGolonganCustomer(),
+      customerFormApi.getArea(),
     ]);
     jenisCustomerOptions.value = jenis;
     golonganCustomerOptions.value = golongan;
+    areaOptions.value = area;
   } catch (e: any) {
     if (isAuthExpiredError(e)) return;
     toast.error("Gagal memuat data lookup.");
@@ -222,6 +227,8 @@ const resetForm = () => {
     shipAddress: "",
     gcKode: "",
     gcNama: "",
+    slsKode: "",
+    slsNama: "",
     npwp: "",
     namaNpwp: "",
     alamatNpwp: "",
@@ -367,6 +374,15 @@ onMounted(async () => {
               <option value="" disabled>-- Pilih Golongan --</option>
               <option v-for="gc in golonganCustomerOptions" :key="gc.kode" :value="gc.kode">
                 {{ gc.nama }}
+              </option>
+            </select>
+          </div>
+          <div class="f-row">
+            <label class="f-lbl">Area</label>
+            <select v-model="form.slsKode" class="f-inp">
+              <option value="">-- Pilih Area --</option>
+              <option v-for="a in areaOptions" :key="a.kode" :value="a.kode">
+                {{ a.nama ? `${a.nama} (${a.kode})` : a.kode }}
               </option>
             </select>
           </div>

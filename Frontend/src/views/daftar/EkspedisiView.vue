@@ -120,7 +120,6 @@ const handleSave = async () => {
     :can-edit="canEdit"
     :can-delete="canDelete"
     :can-export="canExport"
-    :show-refresh="false"
     search-placeholder="Cari ekspedisi..."
     :auto-summary="false"
     @refresh="fetchData"
