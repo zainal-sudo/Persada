@@ -42,6 +42,7 @@ const getBrowse = async () => {
           LIMIT 1), '%Y-%m-%d')                         AS last_paid,
        IFNULL(c.cus_top, 0)                             AS Top,
        IF(c.cus_locked = 0, 'Open', 'Locked')           AS Locked,
+       IFNULL(a.sls_nama, IFNULL(c.cus_sls_kode, ''))   AS Area,
        IFNULL(
          (SELECT s.sls_nama
           FROM tsalescustomer sc
@@ -51,6 +52,7 @@ const getBrowse = async () => {
      FROM tcustomer c
      LEFT JOIN tgolongancustomer g ON g.gc_kode = c.cus_gc_kode
      LEFT JOIN tjeniscustomer j ON j.jc_kode = c.cus_jc_kode
+     LEFT JOIN tsalesman a ON a.sls_kode = c.cus_sls_kode
      ORDER BY c.cus_kode`
   );
   return rows;

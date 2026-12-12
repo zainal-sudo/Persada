@@ -18,6 +18,15 @@ const getGolonganCustomer = async (req, res) => {
   }
 };
 
+const getArea = async (req, res) => {
+  try {
+    const data = await svc.getArea();
+    res.json({ success: true, data });
+  } catch (e) {
+    res.status(500).json({ success: false, message: e.message });
+  }
+};
+
 const getMarketing = async (req, res) => {
   try {
     const data = await svc.getMarketing(req.query.search || "");
@@ -48,6 +57,7 @@ const saveData = async (req, res) => {
 module.exports = {
   getJenisCustomer,
   getGolonganCustomer,
+  getArea,
   getMarketing,
   getDetailForm,
   saveData,

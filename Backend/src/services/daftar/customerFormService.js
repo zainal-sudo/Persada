@@ -20,6 +20,16 @@ const getGolonganCustomer = async () => {
   return rows;
 };
 
+// ── Lookup Area (tabel tsalesman) ────────────────────────────────────
+const getArea = async () => {
+  const [rows] = await db.query(
+    `SELECT sls_kode AS kode, IFNULL(sls_nama, '') AS nama
+     FROM tsalesman
+     ORDER BY sls_nama, sls_kode`
+  );
+  return rows;
+};
+
 // ── Lookup Marketing (Salesman Aktif) ────────────────────────────────
 // Delphi edtMarketingClickBtn:
 // SELECT Kode, Nama, Alamat FROM (
@@ -65,6 +75,8 @@ const getDetailForm = async (kode) => {
        IFNULL(c.cus_shipaddress, '') AS shipAddress,
        IFNULL(c.cus_gc_kode, '') AS gcKode,
        IFNULL(g.gc_nama, '') AS gcNama,
+       IFNULL(c.cus_sls_kode, '') AS slsKode,
+       IFNULL(a.sls_nama, '') AS slsNama,
        IFNULL(c.cus_npwp, '') AS npwp,
        IFNULL(c.cus_namanpwp, '') AS namaNpwp,
        IFNULL(c.cus_alamatnpwp, '') AS alamatNpwp,
@@ -76,6 +88,7 @@ const getDetailForm = async (kode) => {
      FROM tcustomer c
      LEFT JOIN tjeniscustomer j ON j.jc_kode = c.cus_jc_kode
      LEFT JOIN tgolongancustomer g ON g.gc_kode = c.cus_gc_kode
+     LEFT JOIN tsalesman a ON a.sls_kode = c.cus_sls_kode
      WHERE c.cus_kode = ?
      LIMIT 1`,
     [kode]
@@ -112,6 +125,7 @@ const saveData = async (payload, user) => {
     cp,
     shipAddress,
     gcKode,
+    slsKode,
     npwp,
     namaNpwp,
     alamatNpwp,
@@ -119,6 +133,8 @@ const saveData = async (payload, user) => {
     marketing,
     cabang,
   } = payload;
+
+  const areaKode = slsKode ? String(slsKode).trim() : null;
 
   // ── Validasi ────────────────────────────────────────────────────────
   // Kode wajib = paritas Delphi (ufrmCustomer.pas: "Kode Customer Belum
@@ -146,14 +162,14 @@ const saveData = async (payload, user) => {
         `UPDATE tcustomer SET
            cus_nama = ?, cus_alamat = ?, cus_kota = ?, cus_telp = ?,
            cus_fax = ?, cus_email = ?, cus_top = ?, cus_jc_kode = ?,
-           cus_CP = ?, cus_shipaddress = ?, cus_gc_kode = ?,
+           cus_CP = ?, cus_shipaddress = ?, cus_gc_kode = ?, cus_sls_kode = ?,
            cus_npwp = ?, cus_namanpwp = ?, cus_alamatnpwp = ?,
            cus_kotanpwp = ?, cus_cabang = ?,
            date_modified = NOW(), user_modified = ?
          WHERE cus_kode = ? AND cus_cabang = ?`,
         [
           nama, alamat, kota, telp, fax, email, top, jcKode,
-          cp, shipAddress, gcKode, npwp, namaNpwp, alamatNpwp,
+          cp, shipAddress, gcKode, areaKode, npwp, namaNpwp, alamatNpwp,
           kotaNpwp, cabang, user.kode, kode, cabang,
         ]
       );
@@ -163,12 +179,12 @@ const saveData = async (payload, user) => {
            (cus_kode, cus_nama, cus_kota, cus_alamat, cus_telp,
             cus_fax, cus_cp, cus_email, cus_jc_kode, cus_top,
             cus_shipaddress, cus_npwp, cus_namanpwp, cus_alamatnpwp,
-            cus_kotanpwp, cus_gc_kode, cus_cabang, date_create, user_create)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?)`,
+            cus_kotanpwp, cus_gc_kode, cus_sls_kode, cus_cabang, date_create, user_create)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?)`,
         [
           kode, nama, kota, alamat, telp, fax, cp, email, jcKode,
           top, shipAddress, npwp, namaNpwp, alamatNpwp, kotaNpwp,
-          gcKode, cabang, user.kode,
+          gcKode, areaKode, cabang, user.kode,
         ]
       );
     }
@@ -195,6 +211,7 @@ const saveData = async (payload, user) => {
 module.exports = {
   getJenisCustomer,
   getGolonganCustomer,
+  getArea,
   getMarketing,
   getDetailForm,
   saveData,
