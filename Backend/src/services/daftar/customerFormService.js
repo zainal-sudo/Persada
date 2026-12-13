@@ -1,5 +1,46 @@
 const db = require("../../config/database");
 
+const MAX_DOC_BYTES = 5 * 1024 * 1024; // 5 MB
+
+const DOC_COLUMN_MAP = {
+  sia: { col: "cus_blob_sia", label: "SIA/SIOP" },
+  sipa: { col: "cus_blob_sipa", label: "SIPA/APJ" },
+  spesimen: { col: "cus_blob_spesimen", label: "Spesimen" },
+  npwp: { col: "cus_blob_npwp", label: "NPWP" },
+  ktp: { col: "cus_blob_ktp", label: "KTP" },
+};
+
+const detectAllowedMime = (buf) => {
+  if (!Buffer.isBuffer(buf) || buf.length < 4) return null;
+  if (buf.length >= 5 && buf.subarray(0, 5).toString("ascii") === "%PDF-") {
+    return { mime: "application/pdf", ext: "pdf" };
+  }
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
+    return { mime: "image/jpeg", ext: "jpg" };
+  }
+  if (
+    buf.length >= 8 &&
+    buf[0] === 0x89 &&
+    buf[1] === 0x50 &&
+    buf[2] === 0x4e &&
+    buf[3] === 0x47 &&
+    buf[4] === 0x0d &&
+    buf[5] === 0x0a &&
+    buf[6] === 0x1a &&
+    buf[7] === 0x0a
+  ) {
+    return { mime: "image/png", ext: "png" };
+  }
+  if (
+    buf.length >= 12 &&
+    buf.subarray(0, 4).toString("ascii") === "RIFF" &&
+    buf.subarray(8, 12).toString("ascii") === "WEBP"
+  ) {
+    return { mime: "image/webp", ext: "webp" };
+  }
+  return null;
+};
+
 // ── Lookup Jenis Customer ────────────────────────────────────────────
 const getJenisCustomer = async () => {
   const [rows] = await db.query(
@@ -81,6 +122,17 @@ const getDetailForm = async (kode) => {
        IFNULL(c.cus_namanpwp, '') AS namaNpwp,
        IFNULL(c.cus_alamatnpwp, '') AS alamatNpwp,
        IFNULL(c.cus_kotanpwp, '') AS kotaNpwp,
+       IFNULL(c.cus_no_sipnap, '') AS noSipnap,
+       IFNULL(c.cus_no_sia, '') AS noSia,
+       IFNULL(DATE_FORMAT(c.cus_masa_sia, '%Y-%m-%d'), '') AS masaSia,
+       IFNULL(c.cus_nama_apj, '') AS namaApj,
+       IFNULL(c.cus_no_sipa, '') AS noSipa,
+       IFNULL(DATE_FORMAT(c.cus_masa_sipa, '%Y-%m-%d'), '') AS masaSipa,
+       IFNULL(OCTET_LENGTH(c.cus_blob_sia), 0) AS blobSiaSize,
+       IFNULL(OCTET_LENGTH(c.cus_blob_sipa), 0) AS blobSipaSize,
+       IFNULL(OCTET_LENGTH(c.cus_blob_spesimen), 0) AS blobSpesimenSize,
+       IFNULL(OCTET_LENGTH(c.cus_blob_npwp), 0) AS blobNpwpSize,
+       IFNULL(OCTET_LENGTH(c.cus_blob_ktp), 0) AS blobKtpSize,
        c.cus_cabang AS cabang,
        IFNULL(
          (SELECT sc_sls_kode FROM tsalescustomer
@@ -130,11 +182,22 @@ const saveData = async (payload, user) => {
     namaNpwp,
     alamatNpwp,
     kotaNpwp,
+    noSipnap,
+    noSia,
+    masaSia,
+    namaApj,
+    noSipa,
+    masaSipa,
     marketing,
     cabang,
   } = payload;
 
   const areaKode = slsKode ? String(slsKode).trim() : null;
+  const toText20 = (val) => String(val || "").trim().slice(0, 20);
+  const toDateOrNull = (val) => {
+    const cleaned = String(val || "").trim();
+    return cleaned ? cleaned.slice(0, 10) : null;
+  };
 
   // ── Validasi ────────────────────────────────────────────────────────
   // Kode wajib = paritas Delphi (ufrmCustomer.pas: "Kode Customer Belum
@@ -164,13 +227,17 @@ const saveData = async (payload, user) => {
            cus_fax = ?, cus_email = ?, cus_top = ?, cus_jc_kode = ?,
            cus_CP = ?, cus_shipaddress = ?, cus_gc_kode = ?, cus_sls_kode = ?,
            cus_npwp = ?, cus_namanpwp = ?, cus_alamatnpwp = ?,
-           cus_kotanpwp = ?, cus_cabang = ?,
+           cus_kotanpwp = ?, cus_no_sipnap = ?, cus_no_sia = ?,
+           cus_masa_sia = ?, cus_nama_apj = ?, cus_no_sipa = ?,
+           cus_masa_sipa = ?, cus_cabang = ?,
            date_modified = NOW(), user_modified = ?
          WHERE cus_kode = ? AND cus_cabang = ?`,
         [
           nama, alamat, kota, telp, fax, email, top, jcKode,
           cp, shipAddress, gcKode, areaKode, npwp, namaNpwp, alamatNpwp,
-          kotaNpwp, cabang, user.kode, kode, cabang,
+          kotaNpwp, toText20(noSipnap), toText20(noSia), toDateOrNull(masaSia),
+          toText20(namaApj), toText20(noSipa), toDateOrNull(masaSipa),
+          cabang, user.kode, kode, cabang,
         ]
       );
     } else {
@@ -179,12 +246,16 @@ const saveData = async (payload, user) => {
            (cus_kode, cus_nama, cus_kota, cus_alamat, cus_telp,
             cus_fax, cus_cp, cus_email, cus_jc_kode, cus_top,
             cus_shipaddress, cus_npwp, cus_namanpwp, cus_alamatnpwp,
-            cus_kotanpwp, cus_gc_kode, cus_sls_kode, cus_cabang, date_create, user_create)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?)`,
+            cus_kotanpwp, cus_gc_kode, cus_sls_kode, cus_no_sipnap,
+            cus_no_sia, cus_masa_sia, cus_nama_apj, cus_no_sipa,
+            cus_masa_sipa, cus_cabang, date_create, user_create)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?)`,
         [
           kode, nama, kota, alamat, telp, fax, cp, email, jcKode,
           top, shipAddress, npwp, namaNpwp, alamatNpwp, kotaNpwp,
-          gcKode, areaKode, cabang, user.kode,
+          gcKode, areaKode, toText20(noSipnap), toText20(noSia),
+          toDateOrNull(masaSia), toText20(namaApj), toText20(noSipa),
+          toDateOrNull(masaSipa), cabang, user.kode,
         ]
       );
     }
@@ -208,6 +279,81 @@ const saveData = async (payload, user) => {
   }
 };
 
+// ── Upload / Ambil / Hapus Dokumen BLOB Perizinan ────────────────────
+const getDocMeta = (field) => {
+  const meta = DOC_COLUMN_MAP[String(field || "").trim().toLowerCase()];
+  if (!meta) throw new Error("Jenis dokumen tidak valid.");
+  return meta;
+};
+
+const uploadDokumen = async (kode, field, buffer, user) => {
+  const meta = getDocMeta(field);
+  if (!Buffer.isBuffer(buffer) || buffer.length === 0) {
+    throw new Error(`File ${meta.label} kosong atau tidak valid.`);
+  }
+  if (buffer.length > MAX_DOC_BYTES) {
+    throw new Error(`Ukuran file ${meta.label} maksimal 5 MB.`);
+  }
+  const detected = detectAllowedMime(buffer);
+  if (!detected) {
+    throw new Error(
+      `Format file ${meta.label} tidak didukung. Hanya PDF, JPG, PNG, atau WEBP yang diperbolehkan.`
+    );
+  }
+
+  const [[existing]] = await db.query(
+    `SELECT cus_kode FROM tcustomer WHERE cus_kode = ? LIMIT 1`,
+    [kode]
+  );
+  if (!existing) throw new Error("Customer tidak ditemukan.");
+
+  await db.query(
+    `UPDATE tcustomer
+     SET ${meta.col} = ?, date_modified = NOW(), user_modified = ?
+     WHERE cus_kode = ?`,
+    [buffer, user?.kode || "SYSTEM", kode]
+  );
+
+  return {
+    field,
+    size: buffer.length,
+    mime: detected.mime,
+  };
+};
+
+const getDokumen = async (kode, field) => {
+  const meta = getDocMeta(field);
+  const [[row]] = await db.query(
+    `SELECT ${meta.col} AS data FROM tcustomer WHERE cus_kode = ? LIMIT 1`,
+    [kode]
+  );
+  if (!row || !row.data) {
+    throw new Error(`Dokumen ${meta.label} belum diunggah.`);
+  }
+  const buffer = Buffer.isBuffer(row.data) ? row.data : Buffer.from(row.data);
+  const detected = detectAllowedMime(buffer) || {
+    mime: "application/octet-stream",
+    ext: "bin",
+  };
+  const safeKode = String(kode).replace(/[^a-zA-Z0-9_-]/g, "_");
+  return {
+    buffer,
+    mime: detected.mime,
+    filename: `${safeKode}_${field}.${detected.ext}`,
+  };
+};
+
+const deleteDokumen = async (kode, field, user) => {
+  const meta = getDocMeta(field);
+  await db.query(
+    `UPDATE tcustomer
+     SET ${meta.col} = NULL, date_modified = NOW(), user_modified = ?
+     WHERE cus_kode = ?`,
+    [user?.kode || "SYSTEM", kode]
+  );
+  return { field };
+};
+
 module.exports = {
   getJenisCustomer,
   getGolonganCustomer,
@@ -215,4 +361,7 @@ module.exports = {
   getMarketing,
   getDetailForm,
   saveData,
+  uploadDokumen,
+  getDokumen,
+  deleteDokumen,
 };

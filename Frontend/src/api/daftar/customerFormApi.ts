@@ -1,5 +1,7 @@
 import api from "@/api/axios";
 
+export type CustomerDocField = "sia" | "sipa" | "spesimen" | "npwp" | "ktp";
+
 export interface CustomerForm {
   isEdit: boolean;
   kode: string;
@@ -22,6 +24,17 @@ export interface CustomerForm {
   namaNpwp: string;
   alamatNpwp: string;
   kotaNpwp: string;
+  noSipnap: string;
+  noSia: string;
+  masaSia: string;
+  namaApj: string;
+  noSipa: string;
+  masaSipa: string;
+  blobSiaSize?: number;
+  blobSipaSize?: number;
+  blobSpesimenSize?: number;
+  blobNpwpSize?: number;
+  blobKtpSize?: number;
   marketing: string;
   namaMarketing: string;
   cabang: string;
@@ -59,6 +72,34 @@ export const customerFormApi = {
 
   save: async (payload: CustomerForm) => {
     const { data } = await api.post("/daftar/customer/form/save", payload);
+    return data;
+  },
+
+  uploadDokumen: async (kode: string, field: CustomerDocField, file: File) => {
+    const { data } = await api.put(
+      `/daftar/customer/form/${encodeURIComponent(kode)}/dokumen/${field}`,
+      file,
+      {
+        headers: {
+          "Content-Type": file.type || "application/octet-stream",
+        },
+      }
+    );
+    return data;
+  },
+
+  getDokumenBlob: async (kode: string, field: CustomerDocField): Promise<Blob> => {
+    const { data } = await api.get<Blob>(
+      `/daftar/customer/form/${encodeURIComponent(kode)}/dokumen/${field}`,
+      { responseType: "blob" }
+    );
+    return data;
+  },
+
+  deleteDokumen: async (kode: string, field: CustomerDocField) => {
+    const { data } = await api.delete(
+      `/daftar/customer/form/${encodeURIComponent(kode)}/dokumen/${field}`
+    );
     return data;
   },
 };

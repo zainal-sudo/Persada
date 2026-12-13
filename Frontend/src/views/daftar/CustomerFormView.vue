@@ -9,6 +9,7 @@ import SearchModal from "@/components/SearchModal.vue";
 import { IconUsers, IconSearch } from "@tabler/icons-vue";
 import {
   customerFormApi,
+  type CustomerDocField,
   type CustomerForm,
 } from "@/api/daftar/customerFormApi";
 import { useAfterSave } from "@/composables/useAfterSave";
@@ -21,6 +22,7 @@ const authStore = useAuthStore();
 const isEdit = computed(() => !!route.params.kode);
 const isLoading = ref(false);
 const isSaving = ref(false);
+const activeTab = ref<"utama" | "perizinan">("utama");
 
 // ── Form State ───────────────────────────────────────────────────────
 const form = ref<CustomerForm>({
@@ -45,6 +47,12 @@ const form = ref<CustomerForm>({
   namaNpwp: "",
   alamatNpwp: "",
   kotaNpwp: "",
+  noSipnap: "",
+  noSia: "",
+  masaSia: "",
+  namaApj: "",
+  noSipa: "",
+  masaSipa: "",
   marketing: "",
   namaMarketing: "",
   cabang: authStore.userCabang || "P01",
@@ -167,29 +175,136 @@ const selectMarketing = (item: any) => {
 // (Solo 2.235, Jogja 884, Madiun 396) sehingga record itu tidak bisa dikunci.
 const validateSave = (): boolean => {
   if (!form.value.kode.trim()) {
+    activeTab.value = "utama";
     toast.warning("Kode Customer belum diisi.");
     return false;
   }
   if (!form.value.nama.trim()) {
+    activeTab.value = "utama";
     toast.warning("Nama Customer belum diisi.");
     return false;
   }
   if (!form.value.gcKode) {
+    activeTab.value = "utama";
     toast.warning("Golongan Customer belum dipilih.");
     return false;
   }
   if (!form.value.isEdit) {
     const t = form.value.telp.trim();
     if (!t) {
+      activeTab.value = "utama";
       toast.warning("Nomor telp wajib diisi.");
       return false;
     }
     if (t.length < 6) {
+      activeTab.value = "utama";
       toast.warning("Nomor telp minimal 6 karakter.");
       return false;
     }
   }
   return true;
+};
+
+const MAX_DOC_BYTES = 5 * 1024 * 1024;
+const ALLOWED_MIME = new Set([
+  "application/pdf",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+]);
+const ALLOWED_EXT_RE = /\.(pdf|jpe?g|png|webp)$/i;
+
+const DOC_FIELDS: {
+  key: CustomerDocField;
+  sizeKey: "blobSiaSize" | "blobSipaSize" | "blobSpesimenSize" | "blobNpwpSize" | "blobKtpSize";
+  label: string;
+}[] = [
+  { key: "sia", sizeKey: "blobSiaSize", label: "SIA/SIOP" },
+  { key: "sipa", sizeKey: "blobSipaSize", label: "SIPA/APJ" },
+  { key: "spesimen", sizeKey: "blobSpesimenSize", label: "Spesimen" },
+  { key: "npwp", sizeKey: "blobNpwpSize", label: "NPWP" },
+  { key: "ktp", sizeKey: "blobKtpSize", label: "KTP" },
+];
+
+const pendingFiles = ref<Partial<Record<CustomerDocField, File>>>({});
+const removedDocs = ref<Partial<Record<CustomerDocField, boolean>>>({});
+
+const formatFileSize = (bytes: number) => {
+  if (!bytes) return "";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+};
+
+const getDocStatusText = (doc: (typeof DOC_FIELDS)[number]): string => {
+  const pending = pendingFiles.value[doc.key];
+  if (pending) return `Akan diunggah: ${pending.name} (${formatFileSize(pending.size)})`;
+  if (removedDocs.value[doc.key]) return "Akan dihapus saat simpan";
+  const savedSize = Number(form.value[doc.sizeKey] || 0);
+  if (savedSize > 0) return `Tersimpan (${formatFileSize(savedSize)})`;
+  return "Belum ada file";
+};
+
+const hasDocContent = (doc: (typeof DOC_FIELDS)[number]): boolean => {
+  if (pendingFiles.value[doc.key]) return true;
+  if (removedDocs.value[doc.key]) return false;
+  return Number(form.value[doc.sizeKey] || 0) > 0;
+};
+
+const onSelectDocFile = (doc: (typeof DOC_FIELDS)[number], event: Event) => {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  if (!file) return;
+
+  const mimeOk = ALLOWED_MIME.has(file.type);
+  const extOk = ALLOWED_EXT_RE.test(file.name);
+  if (!mimeOk && !extOk) {
+    toast.error(`Format file ${doc.label} harus PDF, JPG, PNG, atau WEBP.`);
+    input.value = "";
+    return;
+  }
+  if (file.type && !mimeOk) {
+    toast.error(`Format file ${doc.label} harus PDF, JPG, PNG, atau WEBP.`);
+    input.value = "";
+    return;
+  }
+  if (file.size > MAX_DOC_BYTES) {
+    toast.error(`Ukuran file ${doc.label} maksimal 5 MB.`);
+    input.value = "";
+    return;
+  }
+
+  pendingFiles.value = { ...pendingFiles.value, [doc.key]: file };
+  removedDocs.value = { ...removedDocs.value, [doc.key]: false };
+  input.value = "";
+};
+
+const clearDocFile = (doc: (typeof DOC_FIELDS)[number]) => {
+  const nextPending = { ...pendingFiles.value };
+  delete nextPending[doc.key];
+  pendingFiles.value = nextPending;
+
+  if (Number(form.value[doc.sizeKey] || 0) > 0) {
+    removedDocs.value = { ...removedDocs.value, [doc.key]: true };
+  }
+};
+
+const previewDocFile = async (doc: (typeof DOC_FIELDS)[number]) => {
+  const pending = pendingFiles.value[doc.key];
+  if (pending) {
+    const url = URL.createObjectURL(pending);
+    window.open(url, "_blank", "noopener");
+    return;
+  }
+  if (!form.value.kode || removedDocs.value[doc.key]) return;
+  try {
+    const blob = await customerFormApi.getDokumenBlob(form.value.kode, doc.key);
+    const url = URL.createObjectURL(blob);
+    window.open(url, "_blank", "noopener");
+  } catch (e: any) {
+    if (isAuthExpiredError(e)) return;
+    toast.error(`Gagal membuka dokumen ${doc.label}.`);
+  }
 };
 
 // ── Save ─────────────────────────────────────────────────────────────
@@ -199,6 +314,22 @@ const confirmSave = async (action: "new" | "close") => {
   isSaving.value = true;
   try {
     await customerFormApi.save(form.value);
+
+    const kode = form.value.kode.trim();
+    for (const doc of DOC_FIELDS) {
+      if (removedDocs.value[doc.key] && !pendingFiles.value[doc.key]) {
+        await customerFormApi.deleteDokumen(kode, doc.key);
+      }
+      const file = pendingFiles.value[doc.key];
+      if (file) {
+        await customerFormApi.uploadDokumen(kode, doc.key, file);
+      }
+    }
+    pendingFiles.value = {};
+    removedDocs.value = {};
+    if (action === "close") {
+      /* tetap rapi */
+    }
     handlePostSave(action, form.value.kode);
   } catch (e: any) {
     if (isAuthExpiredError(e)) return;
@@ -233,10 +364,23 @@ const resetForm = () => {
     namaNpwp: "",
     alamatNpwp: "",
     kotaNpwp: "",
+    noSipnap: "",
+    noSia: "",
+    masaSia: "",
+    namaApj: "",
+    noSipa: "",
+    masaSipa: "",
+    blobSiaSize: 0,
+    blobSipaSize: 0,
+    blobSpesimenSize: 0,
+    blobNpwpSize: 0,
+    blobKtpSize: 0,
     marketing: "",
     namaMarketing: "",
     cabang: authStore.userCabang || "P01",
   };
+  pendingFiles.value = {};
+  removedDocs.value = {};
 };
 
 const { handlePostSave } = useAfterSave({ onReset: resetForm });
@@ -258,8 +402,29 @@ onMounted(async () => {
     @save-action="confirmSave"
   >
     <div class="cust-form">
+      <div class="cust-tabs" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          class="cust-tab"
+          :class="{ 'cust-tab-active': activeTab === 'utama' }"
+          @click="activeTab = 'utama'"
+        >
+          Data Customer
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="cust-tab"
+          :class="{ 'cust-tab-active': activeTab === 'perizinan' }"
+          @click="activeTab = 'perizinan'"
+        >
+          Data Perizinan
+        </button>
+      </div>
+
       <!-- ═══ DATA CUSTOMER ═══ -->
-      <fieldset class="cust-groupbox">
+      <fieldset v-show="activeTab === 'utama'" class="cust-groupbox">
         <legend class="cust-legend">Data Customer</legend>
         <div class="cust-groupbody">
           <div class="f-row">
@@ -414,7 +579,7 @@ onMounted(async () => {
       </fieldset>
 
       <!-- ═══ DATA PAJAK ═══ -->
-      <fieldset class="cust-groupbox">
+      <fieldset v-show="activeTab === 'utama'" class="cust-groupbox">
         <legend class="cust-legend">Data Pajak</legend>
         <div class="cust-groupbody">
           <div class="f-row">
@@ -462,6 +627,110 @@ onMounted(async () => {
               maxlength="100"
               placeholder="Kota NPWP..."
             />
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- ═══ DATA PERIZINAN ═══ -->
+      <fieldset v-show="activeTab === 'perizinan'" class="cust-groupbox cust-perizinan">
+        <legend class="cust-legend">Data Perizinan</legend>
+        <div class="cust-groupbody">
+          <div class="f-row">
+            <label class="f-lbl izin-lbl">No. SIPNAP</label>
+            <input
+              v-model="form.noSipnap"
+              class="f-inp"
+              maxlength="20"
+              placeholder="No. SIPNAP..."
+            />
+          </div>
+          <div class="f-row">
+            <label class="f-lbl izin-lbl">No. Izin SIA/SIOP</label>
+            <input
+              v-model="form.noSia"
+              class="f-inp"
+              maxlength="20"
+              placeholder="No. Izin SIA/SIOP..."
+            />
+          </div>
+          <div class="f-row">
+            <label class="f-lbl izin-lbl">Masa berlaku SIA/SIOP</label>
+            <input
+              v-model="form.masaSia"
+              type="date"
+              class="f-inp"
+            />
+          </div>
+          <div class="f-row">
+            <label class="f-lbl izin-lbl">Nama APJ</label>
+            <input
+              v-model="form.namaApj"
+              class="f-inp"
+              maxlength="20"
+              placeholder="Nama APJ..."
+            />
+          </div>
+          <div class="f-row">
+            <label class="f-lbl izin-lbl">No. SIPA APJ</label>
+            <input
+              v-model="form.noSipa"
+              class="f-inp"
+              maxlength="20"
+              placeholder="No. SIPA APJ..."
+            />
+          </div>
+          <div class="f-row">
+            <label class="f-lbl izin-lbl">Masa berlaku SIPA</label>
+            <input
+              v-model="form.masaSipa"
+              type="date"
+              class="f-inp"
+            />
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset v-show="activeTab === 'perizinan'" class="cust-groupbox cust-perizinan">
+        <legend class="cust-legend">Dokumen Perizinan (PDF, JPG, PNG, WEBP — Maks. 5 MB)</legend>
+        <div class="cust-groupbody">
+          <div v-for="doc in DOC_FIELDS" :key="doc.key" class="f-row doc-row">
+            <label class="f-lbl izin-lbl">{{ doc.label }}</label>
+            <div class="doc-ctrl">
+              <label class="btn-upload">
+                Pilih File
+                <input
+                  type="file"
+                  accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
+                  class="hidden-file"
+                  @change="onSelectDocFile(doc, $event)"
+                />
+              </label>
+              <span
+                class="doc-status"
+                :class="{
+                  'doc-status-ok': hasDocContent(doc),
+                  'doc-status-del': !!removedDocs[doc.key] && !pendingFiles[doc.key],
+                }"
+              >
+                {{ getDocStatusText(doc) }}
+              </span>
+              <button
+                v-if="hasDocContent(doc)"
+                type="button"
+                class="btn-doc-act"
+                @click="previewDocFile(doc)"
+              >
+                Lihat
+              </button>
+              <button
+                v-if="hasDocContent(doc)"
+                type="button"
+                class="btn-doc-act btn-doc-del"
+                @click="clearDocFile(doc)"
+              >
+                Hapus
+              </button>
+            </div>
           </div>
         </div>
       </fieldset>
@@ -581,5 +850,108 @@ onMounted(async () => {
 
 .btn-search:hover {
   background: var(--ds-primary-dark, #0369a1);
+}
+
+.cust-tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--ds-border, #a0aab8);
+  padding: 0 2px;
+  flex-shrink: 0;
+}
+
+.cust-tab {
+  padding: 5px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ds-text-secondary, #5a6a7e);
+  background: var(--ds-surface, #f0f3f8);
+  border: 1px solid var(--ds-border, #a0aab8);
+  border-bottom: none;
+  cursor: pointer;
+}
+
+.cust-tab:hover {
+  background: #e4ebf4;
+}
+
+.cust-tab-active {
+  background: #fdfdfe;
+  color: var(--ds-primary, #0284c7);
+  border-top: 2px solid var(--ds-primary, #0284c7);
+  margin-bottom: -1px;
+  padding-bottom: 6px;
+}
+
+.izin-lbl {
+  min-width: 155px !important;
+}
+
+.doc-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  flex-wrap: wrap;
+}
+
+.hidden-file {
+  display: none;
+}
+
+.btn-upload {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--ds-primary, #0284c7);
+  border: 1px solid var(--ds-primary-dark, #0369a1);
+  cursor: pointer;
+}
+
+.btn-upload:hover {
+  background: var(--ds-primary-dark, #0369a1);
+}
+
+.doc-status {
+  font-size: 11px;
+  color: var(--ds-text-muted, #8494a7);
+}
+
+.doc-status-ok {
+  color: #15803d;
+  font-weight: 600;
+}
+
+.doc-status-del {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.btn-doc-act {
+  height: 22px;
+  padding: 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--ds-border, #a0aab8);
+  background: #ffffff;
+  color: #1f2937;
+  cursor: pointer;
+}
+
+.btn-doc-act:hover {
+  background: #f3f4f6;
+}
+
+.btn-doc-del {
+  color: #b91c1c;
+  border-color: #fca5a5;
+}
+
+.btn-doc-del:hover {
+  background: #fee2e2;
 }
 </style>

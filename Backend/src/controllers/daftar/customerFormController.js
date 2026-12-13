@@ -54,6 +54,47 @@ const saveData = async (req, res) => {
   }
 };
 
+const uploadDokumen = async (req, res) => {
+  try {
+    const data = await svc.uploadDokumen(
+      decodeURIComponent(req.params.kode),
+      req.params.field,
+      req.body,
+      req.user
+    );
+    res.json({ success: true, data, message: "Dokumen berhasil diunggah." });
+  } catch (e) {
+    res.status(400).json({ success: false, message: e.message });
+  }
+};
+
+const getDokumen = async (req, res) => {
+  try {
+    const doc = await svc.getDokumen(
+      decodeURIComponent(req.params.kode),
+      req.params.field
+    );
+    res.setHeader("Content-Type", doc.mime);
+    res.setHeader("Content-Disposition", `inline; filename="${doc.filename}"`);
+    res.send(doc.buffer);
+  } catch (e) {
+    res.status(404).json({ success: false, message: e.message });
+  }
+};
+
+const deleteDokumen = async (req, res) => {
+  try {
+    const data = await svc.deleteDokumen(
+      decodeURIComponent(req.params.kode),
+      req.params.field,
+      req.user
+    );
+    res.json({ success: true, data, message: "Dokumen berhasil dihapus." });
+  } catch (e) {
+    res.status(400).json({ success: false, message: e.message });
+  }
+};
+
 module.exports = {
   getJenisCustomer,
   getGolonganCustomer,
@@ -61,4 +102,7 @@ module.exports = {
   getMarketing,
   getDetailForm,
   saveData,
+  uploadDokumen,
+  getDokumen,
+  deleteDokumen,
 };
