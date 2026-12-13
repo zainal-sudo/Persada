@@ -983,7 +983,11 @@ watch(
         <div class="grid-bar">
           <div class="grid-bar-left">
             <MsIcon name="table_rows" :size="14" />
-            <span class="grid-bar-title">Daftar {{ props.title }}</span>
+            <span class="grid-bar-title">{{
+              /^daftar\b/i.test(String(props.title || "").trim())
+                ? props.title
+                : `Daftar ${props.title}`
+            }}</span>
             <span class="grid-bar-sep"></span>
             <!-- Instant search (sunken) -->
             <div class="grid-search-wrap">

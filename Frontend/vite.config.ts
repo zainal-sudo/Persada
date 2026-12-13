@@ -14,6 +14,7 @@ export default defineConfig({
     inject({
       $: "jquery",
       jQuery: "jquery",
+      include: ["**/*.js", "**/*.mjs", "**/*.cjs", "**/*.ts", "**/*.vue"],
     }),
   ],
   resolve: {
