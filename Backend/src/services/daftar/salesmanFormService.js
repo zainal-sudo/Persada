@@ -72,7 +72,20 @@ const getDetailForm = async (kode) => {
 
   if (!row) throw new Error("Salesman tidak ditemukan.");
 
-  return row;
+  const [outlets] = await db.query(
+    `SELECT
+       c.cus_kode AS kode,
+       IFNULL(c.cus_nama, '') AS nama,
+       IFNULL(c.cus_alamat, '') AS alamat,
+       IFNULL(c.cus_kota, '') AS kota,
+       IFNULL(c.cus_telp, '') AS telp
+     FROM tcustomer c
+     WHERE c.cus_sls_kode = ?
+     ORDER BY c.cus_nama, c.cus_kode`,
+    [kode]
+  );
+
+  return { ...row, outlets };
 };
 
 // ── Save Data ────────────────────────────────────────────────────────

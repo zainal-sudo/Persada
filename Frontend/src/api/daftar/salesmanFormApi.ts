@@ -1,5 +1,13 @@
 import api from "@/api/axios";
 
+export interface AreaOutlet {
+  kode: string;
+  nama: string;
+  alamat: string;
+  kota: string;
+  telp: string;
+}
+
 export interface SalesmanForm {
   isEdit: boolean;
   kode: string;
@@ -11,6 +19,7 @@ export interface SalesmanForm {
   cabang: string;
   formasiId: number;
   formasiNama?: string;
+  outlets?: AreaOutlet[];
 }
 
 export interface TargetBulanan {

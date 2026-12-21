@@ -751,7 +751,7 @@ const router = createRouter({
     component: () => import("@/views/utility/PenugasanDriverView.vue"),
     meta: { layout: "DefaultLayout", requiresAuth: true, title: "Penugasan Driver" },
   },
-// ── Daftar Salesman ──────────────────────────────────────────────
+// ── Daftar Area/Rayon ────────────────────────────────────────────
 {
   path: "/daftar/salesman",
   name: "salesmanBrowse",
@@ -759,7 +759,7 @@ const router = createRouter({
   meta: {
     layout: "DefaultLayout",
     requiresAuth: true,
-    title: "Daftar Salesman",
+    title: "Daftar Area/Rayon",
   },
 },
 {
@@ -769,7 +769,7 @@ const router = createRouter({
   meta: {
     layout: "DefaultLayout",
     requiresAuth: true,
-    title: "Tambah Salesman",
+    title: "Tambah Area/Rayon",
     browseRoute: "salesmanBrowse",
   },
 },
@@ -780,7 +780,7 @@ const router = createRouter({
   meta: {
     layout: "DefaultLayout",
     requiresAuth: true,
-    title: "Ubah Salesman",
+    title: "Ubah Area/Rayon",
     browseRoute: "salesmanBrowse",
   },
 },

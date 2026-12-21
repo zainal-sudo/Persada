@@ -8,6 +8,7 @@ import BaseForm from "@/components/BaseForm.vue";
 import { IconUsers } from "@tabler/icons-vue";
 import {
   salesmanFormApi,
+  type AreaOutlet,
   type SalesmanForm,
   type FormasiOption,
 } from "@/api/daftar/salesmanFormApi";
@@ -40,6 +41,7 @@ const emptyForm = (): SalesmanForm => ({
 
 const form = ref<SalesmanForm>(emptyForm());
 const formasiOptions = ref<FormasiOption[]>([]);
+const outletList = ref<AreaOutlet[]>([]);
 
 // ── Load Data ────────────────────────────────────────────────────────
 const loadFormasiOptions = async () => {
@@ -70,6 +72,7 @@ const loadData = async () => {
       kode: data.kode || kode,
       formasiId: Number(data.formasiId) || 0,
     };
+    outletList.value = Array.isArray(data.outlets) ? data.outlets : [];
   } catch (e: any) {
     if (isAuthExpiredError(e)) return;
     toast.error(e.response?.data?.message || "Gagal memuat data area/rayon.");
@@ -107,6 +110,7 @@ const confirmSave = async (action: "new" | "close") => {
 
 const resetForm = () => {
   form.value = emptyForm();
+  outletList.value = [];
   loadMaxKode();
 };
 
@@ -183,6 +187,43 @@ onMounted(() => {
         <DsDatePicker v-model="form.tglMasuk" variant="form" class="form-input" />
       </div>
     </div>
+
+    <!-- ═══ DAFTAR OUTLET DALAM AREA (READ-ONLY) ═══ -->
+    <div class="outlet-section">
+      <div class="outlet-header">
+        <span class="outlet-title">Daftar Outlet dalam Area</span>
+        <span class="outlet-count">{{ outletList.length }} outlet</span>
+      </div>
+      <div class="outlet-table-wrap">
+        <table class="outlet-table">
+          <thead>
+            <tr>
+              <th style="width: 48px" class="tc">No</th>
+              <th style="width: 130px">Kode Outlet</th>
+              <th style="min-width: 200px">Nama Outlet</th>
+              <th style="min-width: 240px">Alamat</th>
+              <th style="width: 130px">Kota</th>
+              <th style="width: 130px">Telp</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(item, idx) in outletList" :key="item.kode">
+              <td class="tc">{{ idx + 1 }}</td>
+              <td class="mono">{{ item.kode }}</td>
+              <td>{{ item.nama }}</td>
+              <td>{{ item.alamat }}</td>
+              <td>{{ item.kota }}</td>
+              <td>{{ item.telp }}</td>
+            </tr>
+            <tr v-if="!outletList.length">
+              <td colspan="6" class="empty-outlet">
+                Belum ada outlet dalam area ini.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </BaseForm>
 </template>
 
@@ -236,5 +277,91 @@ onMounted(() => {
 .readonly {
   background: #f3f4f6;
   color: #6b7280;
+}
+
+.outlet-section {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 180px;
+  padding: 12px 16px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.outlet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.outlet-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ds-primary, #0284c7);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.outlet-count {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ds-text-muted, #6b7280);
+}
+
+.outlet-table-wrap {
+  flex: 1;
+  overflow: auto;
+  border: 1px solid var(--ds-border, #a0aab8);
+}
+
+.outlet-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.outlet-table thead tr {
+  position: sticky;
+  top: 0;
+  background: var(--ds-primary, #0284c7);
+  color: #ffffff;
+  z-index: 1;
+}
+
+.outlet-table th {
+  padding: 6px 8px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  border-right: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.outlet-table td {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--ds-border-light, #e5e7eb);
+  border-right: 1px solid var(--ds-border-light, #e5e7eb);
+  white-space: nowrap;
+}
+
+.outlet-table tbody tr:hover td {
+  background: #f0f7ff;
+}
+
+.tc {
+  text-align: center !important;
+}
+
+.mono {
+  font-family: monospace;
+}
+
+.empty-outlet {
+  text-align: center !important;
+  color: #9ca3af;
+  font-style: italic;
+  padding: 16px 8px !important;
 }
 </style>
