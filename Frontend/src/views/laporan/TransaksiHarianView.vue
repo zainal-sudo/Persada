@@ -95,7 +95,7 @@ const headers: {
 }[] = [
   { key: "Tanggal", title: "Tanggal", width: "110px", align: "center" },
   { key: "Nomor", title: "Nomor", minWidth: "110px" },
-  { key: "Customer", title: "Customer", minWidth: "90px" },
+  { key: "Customer", title: "Outlet", minWidth: "90px" },
   { key: "Nama", title: "Nama", minWidth: "160px" },
   { key: "Tax", title: "Tax", width: "90px", align: "end" },
   { key: "Bruto", title: "Bruto", width: "110px", align: "end" },
@@ -127,7 +127,7 @@ const isExporting = ref(false);
 const exportColumns: ExportColumn[] = [
   { key: "Tanggal", title: "Tanggal", width: 14, align: "center" },
   { key: "Nomor", title: "Nomor", width: 16 },
-  { key: "Customer", title: "Customer", width: 12 },
+  { key: "Customer", title: "Outlet", width: 12 },
   { key: "Nama", title: "Nama", width: 22 },
   { key: "Tax", title: "Tax", width: 8, align: "center" },
   { key: "Bruto", title: "Bruto", width: 14, numFmt: "#,##0" },
@@ -334,7 +334,7 @@ const fmtDate = (val: string | null) => {
           <DsDatePicker v-model="startDate" variant="toolbar" />
           <span class="filter-sep">s/d</span>
           <DsDatePicker v-model="endDate" variant="toolbar" />
-          <span class="filter-lbl">Customer</span>
+          <span class="filter-lbl">Outlet</span>
           <input v-model="customerFilter" class="cust-inp" placeholder="Gunakan kode" />
         </div>
       
@@ -441,7 +441,7 @@ const fmtDate = (val: string | null) => {
         </div>
         <div v-else class="chart-wrap">
           <div class="chart-header">
-            <div class="chart-title">Transaksi berdasarkan Customer (Total, 20 terbesar)</div>
+            <div class="chart-title">Transaksi berdasarkan Outlet (Total, 20 terbesar)</div>
             <select v-model="chartType" class="chart-type-select">
               <option value="column">Column</option>
               <option value="bar">Bar</option>

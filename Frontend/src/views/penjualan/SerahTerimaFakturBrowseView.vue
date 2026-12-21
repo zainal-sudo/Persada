@@ -82,7 +82,7 @@ const {
     { key: "Tanggal", title: "Tanggal", width: 12, align: "center" },
     { key: "JthTempo", title: "Jth Tempo", width: 12, align: "center" },
     { key: "Nilai", title: "Nilai", width: 16, numFmt: "#,##0" },
-    { key: "Customer", title: "Customer", width: 25 },
+    { key: "Customer", title: "Outlet", width: 25 },
   ],
 });
 
@@ -302,7 +302,7 @@ const fmtDate = (val: string | null) => {
               <th style="width: 100px" class="tc">Tanggal</th>
               <th style="width: 100px" class="tc">Jth Tempo</th>
               <th style="width: 120px" class="tr">Nilai</th>
-              <th style="min-width: 180px">Customer</th>
+              <th style="min-width: 180px">Outlet</th>
             </tr>
           </thead>
           <tbody>

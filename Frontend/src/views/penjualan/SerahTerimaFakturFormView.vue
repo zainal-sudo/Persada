@@ -264,7 +264,7 @@ const DETAIL_COLS: {
   { key: "tanggal", title: "Tanggal Faktur", width: "100px", cls: "tc", filterType: "date" },
   { key: "ppn", title: "PPN", width: "100px", cls: "tr", filterType: "number" },
   { key: "nilai", title: "Nilai", width: "120px", cls: "tr", filterType: "number" },
-  { key: "customer", title: "Customer", minWidth: "180px", filterType: "text" },
+  { key: "customer", title: "Outlet", minWidth: "180px", filterType: "text" },
   { key: "check", title: "Check", width: "60px", cls: "tc", filterType: "select" },
 ];
 

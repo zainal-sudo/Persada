@@ -69,7 +69,7 @@ onMounted(async () => {
       <!-- 3. Field data -->
       <div class="info-row">
         <div class="info-customer">
-          Customer : <strong>{{ data.cusNama }}</strong>
+          Outlet : <strong>{{ data.cusNama }}</strong>
           <span v-if="data.rekNama" class="info-rek"> ({{ data.rekNama }})</span>
         </div>
         <table class="info-right">

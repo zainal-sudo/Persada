@@ -213,7 +213,7 @@ const fmtDate = (val: string | null) => {
           <tr>
             <th style="width: 36px" class="tc">No</th>
             <th style="width: 120px">Salesman</th>
-            <th style="min-width: 150px">Customer</th>
+            <th style="min-width: 150px">Outlet</th>
             <th style="width: 150px">Invoice</th>
             <th style="width: 100px" class="tc">Tgl Faktur</th>
             <th style="width: 100px" class="tr">PPN</th>

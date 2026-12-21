@@ -204,7 +204,7 @@ const searchCustomer = async (query: string) => {
     customerOptions.value = await penerimaanLainFormApi.searchCustomer(query || "");
   } catch (e: any) {
     if (isAuthExpiredError(e)) return;
-    toast.error("Gagal mencari customer.");
+    toast.error("Gagal mencari outlet.");
   } finally {
     customerLoading.value = false;
   }
@@ -371,7 +371,7 @@ const validateSave = async (): Promise<boolean> => {
       // Cek customer wajib
       const needCustomer = await penerimaanLainFormApi.cekBiaya(d.account);
       if (needCustomer && !d.customer) {
-        toast.warning(`Customer UM DAN PROMOSI harus diisi (baris ${i + 1}).`);
+        toast.warning(`Outlet UM DAN PROMOSI harus diisi (baris ${i + 1}).`);
         return false;
       }
     }
@@ -584,7 +584,7 @@ const isActiveCell = (r: number, c: string) =>
                 <th style="width: 120px" class="tr">Nilai</th>
                 <th style="width: 200px">Keterangan</th>
                 <th style="width: 120px">Cost Center</th>
-                <th style="width: 130px">Customer</th>
+                <th style="width: 130px">Outlet</th>
                 <th style="width: 30px" class="tc"></th>
               </tr>
             </thead>
@@ -617,7 +617,7 @@ const isActiveCell = (r: number, c: string) =>
                 </td>
                 <td>
                   <div class="cell-search" :id="plCellId('customer', idx)" :class="{ 'cell-active': isActiveCell(idx, 'customer') }">
-                    <input :value="d.customer" class="cell-inp readonly-bg" readonly placeholder="Customer..." />
+                    <input :value="d.customer" class="cell-inp readonly-bg" readonly placeholder="Outlet..." />
                     <button class="cell-btn" type="button" @click="openCustomerModal(idx)">
                       <IconSearch :size="11" />
                     </button>
@@ -681,15 +681,15 @@ const isActiveCell = (r: number, c: string) =>
   <!-- ═══ MODAL SEARCH CUSTOMER ═══ -->
   <SearchModal
     v-model="showCustomerModal"
-    title="Pilih Customer"
+    title="Pilih Outlet"
     :columns="[
       { key: 'kode', title: 'Kode', width: '100px' },
-      { key: 'nama', title: 'Nama Customer' },
+      { key: 'nama', title: 'Nama Outlet' },
     ]"
     :items="customerOptions"
     :loading="customerLoading"
     :server-search="true"
-    search-placeholder="Cari customer..."
+    search-placeholder="Cari outlet..."
     @select="selectCustomer"
     @search="searchCustomer"
   />

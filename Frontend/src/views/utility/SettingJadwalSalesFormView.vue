@@ -57,7 +57,7 @@ const pilihCustomer = (c: { kode: string; nama: string }) => {
     (r) => r.kode.toUpperCase() === c.kode.toUpperCase()
   );
   if (dup) {
-    toast.error("Customer ada yang sama dengan baris lain");
+    toast.error("Outlet ada yang sama dengan baris lain");
     return;
   }
   rows.value.push({ slsKode: salesman.value, kode: c.kode, nama: c.nama });
@@ -207,14 +207,14 @@ onMounted(async () => {
       </fieldset>
 
       <fieldset class="group-box">
-        <legend>Customer untuk jadwal ini</legend>
+        <legend>Outlet untuk jadwal ini</legend>
         <div class="tbl-wrap">
           <table class="grid-table">
             <thead>
               <tr>
                 <th class="col-no">No</th>
                 <th class="col-kode">Kode</th>
-                <th class="col-nama">Nama Customer</th>
+                <th class="col-nama">Nama Outlet</th>
                 <th class="col-aksi"></th>
               </tr>
   </thead>
@@ -230,13 +230,13 @@ onMounted(async () => {
                 </td>
               </tr>
               <tr v-if="!rows.length">
-                <td colspan="4" class="empty-row">Belum ada customer — klik Tambah Customer.</td>
+                <td colspan="4" class="empty-row">Belum ada outlet — klik Tambah Outlet.</td>
               </tr>
             </tbody>
           </table>
         </div>
         <div class="tbl-actions">
-          <button type="button" class="btn-load" @click="openCustomerPicker">+ Tambah Customer</button>
+          <button type="button" class="btn-load" @click="openCustomerPicker">+ Tambah Outlet</button>
         </div>
       </fieldset>
 
@@ -270,7 +270,7 @@ onMounted(async () => {
   <!-- Picker customer (Delphi: clCustomerPropertiesButtonClick) -->
   <v-dialog v-model="showCustomerPicker" width="520">
     <div class="picker-box">
-      <h3 class="picker-title">Pilih Customer</h3>
+      <h3 class="picker-title">Pilih Outlet</h3>
       <input v-model="pickerSearch" class="field-input picker-search" placeholder="Cari kode / nama…" />
       <div class="picker-list">
         <button v-for="c in filteredCustomer" :key="c.kode" type="button" class="picker-item" @click="pilihCustomer(c)">
@@ -289,7 +289,7 @@ onMounted(async () => {
       <p class="confirm-text">
         Yakin ingin simpan? Jadwal <strong>{{ namaJadwal }}</strong> untuk salesman
         <strong>{{ salesmanNama || salesman }}</strong> dengan
-        <strong>{{ rows.length }}</strong> customer akan disimpan
+        <strong>{{ rows.length }}</strong> outlet akan disimpan
         (tambahan baru + penghapusan baris yang dicopot dari daftar).
       </p>
       <div class="confirm-actions">

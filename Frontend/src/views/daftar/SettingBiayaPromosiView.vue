@@ -38,7 +38,7 @@ const {
   columns: [
     { key: "Nomor", title: "Nomor", width: 10 },
     { key: "Kode", title: "Kode", width: 10 },
-    { key: "Customer", title: "Customer", width: 30 },
+    { key: "Customer", title: "Outlet", width: 30 },
   ],
   detailColumns: [
     { key: "Nomor", title: "Nomor", width: 10 },
@@ -53,7 +53,7 @@ const {
 const headers = [
   { key: "Nomor", title: "Nomor", width: "80px" },
   { key: "Kode", title: "Kode", width: "80px" },
-  { key: "Customer", title: "Customer", width: "200px" },
+  { key: "Customer", title: "Outlet", width: "200px" },
 ];
 
 const expanded = ref<any[]>([]);

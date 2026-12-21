@@ -88,7 +88,7 @@ const headers = [
   { key: "Kredit", title: "Kredit", width: "120px", align: "right" as const },
   { key: "Kelompok", title: "Kelompok", width: "100px" },
   { key: "CostCenter", title: "Cost Center", width: "100px" },
-  { key: "Customer", title: "Customer", width: "150px" },
+  { key: "Customer", title: "Outlet", width: "150px" },
   { key: "nopol", title: "No. Polisi", width: "100px" },
   { key: "ekspedisi", title: "Ekspedisi", width: "100px" },
 ];
@@ -354,7 +354,7 @@ const exportCols: ExportColumn[] = [
   { key: "Kredit", title: "Kredit", width: 16, numFmt: "#,##0" },
   { key: "Kelompok", title: "Kelompok", width: 12 },
   { key: "CostCenter", title: "Cost Center", width: 12 },
-  { key: "Customer", title: "Customer", width: 18 },
+  { key: "Customer", title: "Outlet", width: 18 },
   { key: "nopol", title: "No. Polisi", width: 12 },
   { key: "ekspedisi", title: "Ekspedisi", width: 12 },
 ];

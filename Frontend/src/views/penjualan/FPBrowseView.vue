@@ -87,7 +87,7 @@ const {
     { key: "Tax", title: "Tax", width: 8, align: "center" },
     { key: "Salesman", title: "Salesman", width: 15 },
     { key: "Kode_Cust", title: "Kode Cust", width: 10 },
-    { key: "Customer", title: "Customer", width: 25 },
+    { key: "Customer", title: "Outlet", width: 25 },
     { key: "Total", title: "Total", width: 16, numFmt: "#,##0" },
     { key: "Ppn", title: "PPN", width: 14, numFmt: "#,##0" },
     { key: "Retur", title: "Retur", width: 14, numFmt: "#,##0" },
@@ -132,7 +132,7 @@ const headers = [
   { key: "Tax", title: "Tax", width: "70px", align: "center" as const },
   { key: "Salesman", title: "Salesman", width: "130px" },
   { key: "Kode_Cust", title: "Kode Cust", width: "80px" },
-  { key: "Customer", title: "Customer", minWidth: "150px" },
+  { key: "Customer", title: "Outlet", minWidth: "150px" },
   { key: "Total", title: "Total", width: "120px", align: "right" as const },
   { key: "Ppn", title: "PPN", width: "110px", align: "right" as const },
   { key: "Retur", title: "Retur", width: "100px", align: "right" as const },
@@ -738,7 +738,7 @@ const rowPropsFn = (data: any) => {
         <div v-if="jtLoading" class="modal-loading">Memuat...</div>
         <template v-else-if="jtData">
           <div class="jt-info">
-            <span><strong>Customer:</strong> {{ jtData.cusNama }}</span>
+            <span><strong>Outlet:</strong> {{ jtData.cusNama }}</span>
             <span><strong>Total FP:</strong> {{ fmtJt(jtData.amount) }}</span>
             <span><strong>Jth Tempo:</strong> {{ jtData.jthTempo }}</span>
           </div>
@@ -802,7 +802,7 @@ const rowPropsFn = (data: any) => {
         <div v-if="discOffLoading" class="modal-loading">Memuat...</div>
         <template v-else-if="discOffData">
           <div class="jt-info">
-            <span><strong>Customer:</strong> {{ discOffData.customer }}</span>
+            <span><strong>Outlet:</strong> {{ discOffData.customer }}</span>
             <span><strong>Tanggal:</strong> {{ discOffData.tanggal }}</span>
             <span><strong>Total FP:</strong> {{ fmtJt(discOffData.amount) }}</span>
           </div>

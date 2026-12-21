@@ -219,7 +219,7 @@ const onKey = (e: KeyboardEvent) => {
           <ul>
             <li>"Bagaimana realisasi penjualan bulan ini?"</li>
             <li>"Faktur mana yang sudah lewat jatuh tempo?"</li>
-            <li>"Siapa customer dengan saldo piutang terbesar?"</li>
+            <li>"Siapa outlet dengan saldo piutang terbesar?"</li>
             <li>"Stok barang apa yang paling banyak keluar?"</li>
           </ul>
         </div>

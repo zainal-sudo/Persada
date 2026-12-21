@@ -35,8 +35,8 @@ const {
   columns: [
     { key: "jd_sls_kode", title: "Kode Salesman", width: 16 },
     { key: "salesman", title: "Salesman", width: 24 },
-    { key: "jd_cus_kode", title: "Kode Customer", width: 16 },
-    { key: "customer", title: "Customer", width: 28 },
+    { key: "jd_cus_kode", title: "Kode Outlet", width: 16 },
+    { key: "customer", title: "Outlet", width: 28 },
     { key: "Nama", title: "Nama Jadwal", width: 22 },
   ],
 });
@@ -92,8 +92,8 @@ const runDelete = async () => {
     :headers="[
       { key: 'jd_sls_kode', title: 'Kode Salesman', width: '160px' },
       { key: 'salesman', title: 'Salesman', width: '220px' },
-      { key: 'jd_cus_kode', title: 'Kode Customer', width: '140px' },
-      { key: 'customer', title: 'Customer', minWidth: '220px' },
+      { key: 'jd_cus_kode', title: 'Kode Outlet', width: '140px' },
+      { key: 'customer', title: 'Outlet', minWidth: '220px' },
       { key: 'Nama', title: 'Nama Jadwal', width: '180px' },
     ]"
     :items="items"

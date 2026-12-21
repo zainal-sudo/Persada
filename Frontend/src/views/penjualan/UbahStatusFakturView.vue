@@ -83,7 +83,7 @@ const {
     { key: "Nomor", title: "Nomor Faktur", width: 20 },
     { key: "Tanggal", title: "Tanggal", width: 12, align: "center" },
     { key: "JthTempo", title: "Jth Tempo", width: 12, align: "center" },
-    { key: "Customer", title: "Customer", width: 28 },
+    { key: "Customer", title: "Outlet", width: 28 },
     { key: "Salesman", title: "Salesman", width: 18 },
     { key: "Total", title: "Total", width: 16, numFmt: "#,##0" },
     { key: "Status_Bayar", title: "Status Bayar", width: 13, align: "center" },
@@ -126,7 +126,7 @@ const headers = [
   { title: "Nomor Faktur", key: "Nomor", width: "160px" },
   { title: "Tanggal", key: "Tanggal", width: "102px", align: "center" },
   { title: "Jth Tempo", key: "JthTempo", width: "102px", align: "center" },
-  { title: "Customer", key: "Customer", minWidth: "200px" },
+  { title: "Outlet", key: "Customer", minWidth: "200px" },
   { title: "Salesman", key: "Salesman", width: "145px" },
   { title: "Total", key: "Total", width: "130px", align: "right" },
   { title: "Bayar", key: "Status_Bayar", width: "86px", align: "center" },
@@ -336,7 +336,7 @@ const countFakturSudah = (list: UbahStatusFakturRow[]) =>
     :headers="headers"
     :items="items"
     :is-loading="isLoading"
-    search-placeholder="Cari nomor faktur, customer, salesman..."
+    search-placeholder="Cari nomor faktur, outlet, salesman..."
     item-value="Nomor"
     v-model:selected="selected"
     :row-props-fn="rowPropsFn"

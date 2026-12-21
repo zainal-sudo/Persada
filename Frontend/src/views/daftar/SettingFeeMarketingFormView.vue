@@ -95,7 +95,7 @@ const searchCustomer = async (query: string) => {
     customerOptions.value = await settingFeeMarketingFormApi.getCustomer(query || "");
   } catch (e: any) {
     if (isAuthExpiredError(e)) return;
-    toast.error("Gagal mencari customer.");
+    toast.error("Gagal mencari outlet.");
   } finally {
     customerLoading.value = false;
   }
@@ -170,14 +170,14 @@ const ubahSemua = () => {
 // ── All Item ─────────────────────────────────────────────────────────
 const allItem = async () => {
   if (!form.value.cusKode) {
-    toast.warning("Customer belum dipilih.");
+    toast.warning("Outlet belum dipilih.");
     return;
   }
 
   try {
     const items = await settingFeeMarketingFormApi.getAllItem(form.value.cusKode);
     if (items.length === 0) {
-      toast.info("Tidak ada item untuk customer ini.");
+      toast.info("Tidak ada item untuk outlet ini.");
       return;
     }
 
@@ -237,13 +237,13 @@ onMounted(() => {
     <div class="fm-header">
       <div class="header-left">
         <div class="f-row">
-          <label class="f-lbl">Customer <span class="req">*</span></label>
+          <label class="f-lbl">Outlet <span class="req">*</span></label>
           <div class="search-group">
             <input
               :value="form.cusNama"
               class="f-inp w-300 readonly"
               readonly
-              placeholder="Pilih customer..."
+              placeholder="Pilih outlet..."
             />
             <button class="btn-search" type="button" @click="showCustomerModal = true; searchCustomer('')">
               <IconSearch :size="14" />
@@ -346,16 +346,16 @@ onMounted(() => {
   <!-- ═══ MODAL SEARCH CUSTOMER ═══ -->
   <SearchModal
     v-model="showCustomerModal"
-    title="Pilih Customer"
+    title="Pilih Outlet"
     :columns="[
       { key: 'kode', title: 'Kode', width: '100px' },
-      { key: 'customer', title: 'Customer' },
+      { key: 'customer', title: 'Outlet' },
       { key: 'alamat', title: 'Alamat' },
     ]"
     :items="customerOptions"
     :loading="customerLoading"
     :server-search="true"
-    search-placeholder="Cari customer..."
+    search-placeholder="Cari outlet..."
     @select="selectCustomer"
     @search="searchCustomer"
   />

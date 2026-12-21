@@ -129,7 +129,7 @@ const pilihCustomer = (c: { kode: string; nama: string }) => {
     (r, i) => i !== idx && r.kode.toUpperCase() === c.kode.toUpperCase()
   );
   if (dup >= 0) {
-    toast.error(`Customer ada yang sama dengan baris ${dup + 1}`);
+    toast.error(`Outlet ada yang sama dengan baris ${dup + 1}`);
     return;
   }
   if (idx >= 0 && idx < rows.value.length) {
@@ -281,14 +281,14 @@ onActivated(() => {
       </fieldset>
 
       <fieldset class="group-box">
-        <legend>Detail Estimasi per Customer</legend>
+        <legend>Detail Estimasi per Outlet</legend>
         <div class="tbl-wrap">
           <table class="grid-table">
             <thead>
               <tr>
                 <th class="col-no">No</th>
                 <th class="col-kode">Kode</th>
-                <th class="col-nama">Nama Customer</th>
+                <th class="col-nama">Nama Outlet</th>
                 <th class="col-num">Target Sales</th>
                 <th class="col-num">Avg Sales</th>
                 <th class="col-num">Estimasi Sales</th>
@@ -352,7 +352,7 @@ onActivated(() => {
             </tfoot>
           </table>
         </div>
-        <button type="button" class="btn-load" @click="tambahBaris">+ Tambah Customer</button>
+        <button type="button" class="btn-load" @click="tambahBaris">+ Tambah Outlet</button>
       </fieldset>
 
       <div class="btn-row">
@@ -397,7 +397,7 @@ onActivated(() => {
   <!-- Picker customer (Delphi: clCustomerPropertiesButtonClick) -->
   <v-dialog v-model="showCustomerPicker" width="520">
     <div class="picker-box">
-      <h3 class="picker-title">Pilih Customer</h3>
+      <h3 class="picker-title">Pilih Outlet</h3>
       <input v-model="pickerSearch" class="field-input picker-search" placeholder="Cari kode / nama…" />
       <div class="picker-list">
         <button

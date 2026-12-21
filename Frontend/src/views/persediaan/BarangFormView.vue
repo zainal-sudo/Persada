@@ -401,14 +401,14 @@ const fmt = (v: number) => new Intl.NumberFormat("id-ID", { maximumFractionDigit
 
       <!-- ═══ GRID HARGA JUAL PER JENIS CUSTOMER ═══ -->
       <fieldset class="bg-groupbox bg-detail-group">
-        <legend class="bg-legend">Harga Jual per Jenis Customer</legend>
+        <legend class="bg-legend">Harga Jual per Jenis Outlet</legend>
         <div class="detail-table-wrap">
           <table class="detail-table">
             <thead>
               <tr>
                 <th style="width: 36px" class="tc">No</th>
                 <th style="width: 100px" class="tc">Kode Jenis</th>
-                <th style="min-width: 200px">Jenis Customer</th>
+                <th style="min-width: 200px">Jenis Outlet</th>
                 <th style="width: 160px" class="tr">Harga Jual</th>
               </tr>
             </thead>

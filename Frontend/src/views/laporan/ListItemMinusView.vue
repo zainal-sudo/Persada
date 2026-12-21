@@ -96,7 +96,7 @@ const headers: {
   { key: "Nomor_DO", title: "Nomor DO", width: "140px" },
   { key: "Nomor", title: "Nomor", minWidth: "130px" },
   { key: "Tanggal", title: "Tanggal", width: "110px", align: "center" },
-  { key: "Customer", title: "Customer", minWidth: "170px" },
+  { key: "Customer", title: "Outlet", minWidth: "170px" },
   ...(isFinanceUser.value
     ? [
         { key: "hpp", title: "HPP", width: "120px", align: "end" as const },
@@ -128,7 +128,7 @@ const isExporting = ref(false);
 const exportColumns: ExportColumn[] = [
   { key: "Tanggal", title: "Tanggal", width: 14, align: "center" },
   { key: "Nomor", title: "Nomor", width: 16 },
-  { key: "Customer", title: "Customer", width: 22 },
+  { key: "Customer", title: "Outlet", width: 22 },
   { key: "Salesman", title: "Salesman", width: 14 },
   { key: "SKU", title: "SKU", width: 12 },
   { key: "NamaBarang", title: "Nama Barang", width: 25 },
@@ -415,7 +415,7 @@ const hasChartData = computed(() => chartData.value.labels.length > 0);
         </div>
         <div v-else class="chart-wrap">
           <div class="chart-header">
-            <div class="chart-title">Net penjualan below-cost berdasarkan Customer (20 terbesar)</div>
+            <div class="chart-title">Net penjualan below-cost berdasarkan Outlet (20 terbesar)</div>
             <select v-model="chartType" class="chart-type-select">
               <option value="column">Column</option>
               <option value="bar">Bar</option>

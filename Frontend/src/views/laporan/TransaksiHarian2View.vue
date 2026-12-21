@@ -14,7 +14,7 @@ import DsDatePicker from "@/components/DsDatePicker.vue";
 const toast = useToast();
 // ── Export Pivot ────────────────────────────────────────────────────
 const { pivotRef, isPivotExporting, doExportPivot } = usePivotExport({
-  title: "List Transaksi Harian by Customer",
+  title: "List Transaksi Harian by Outlet",
   subtitle: () => `Periode ${startDate.value} s/d ${endDate.value}`,
   fileName: "TransaksiHarian2_Pivot",
 });
@@ -95,7 +95,7 @@ const headers: {
 }[] = [
   { key: "Tanggal", title: "Tanggal", width: "110px", align: "center" },
   { key: "Salesman", title: "Salesman", minWidth: "130px" },
-  { key: "Customer", title: "Customer", minWidth: "90px" },
+  { key: "Customer", title: "Outlet", minWidth: "90px" },
   { key: "Nama", title: "Nama", minWidth: "160px" },
   { key: "Tax", title: "Tax", width: "90px", align: "end" },
   { key: "Bruto", title: "Bruto", width: "110px", align: "end" },
@@ -124,7 +124,7 @@ const isExporting = ref(false);
 const exportColumns: ExportColumn[] = [
   { key: "Tanggal", title: "Tanggal", width: 14, align: "center" },
   { key: "Salesman", title: "Salesman", width: 15 },
-  { key: "Customer", title: "Customer", width: 12 },
+  { key: "Customer", title: "Outlet", width: 12 },
   { key: "Nama", title: "Nama", width: 22 },
   { key: "Tax", title: "Tax", width: 8, align: "center" },
   { key: "Bruto", title: "Bruto", width: 14, numFmt: "#,##0" },
@@ -152,7 +152,7 @@ const doExport = async () => {
   isExporting.value = true;
   try {
     const exportItems = items.value.map((r) => ({ ...r, Tanggal: fmtDate(r.Tanggal) }));
-    await exportStyledHeader({ title: "List Transaksi Harian by Customer", subtitle: `Periode: ${filterState.value.startDate} s/d ${filterState.value.endDate}`, columns: exportColumns, items: exportItems as unknown as Record<string, any>[], fileName: "TransaksiHarian2" });
+    await exportStyledHeader({ title: "List Transaksi Harian by Outlet", subtitle: `Periode: ${filterState.value.startDate} s/d ${filterState.value.endDate}`, columns: exportColumns, items: exportItems as unknown as Record<string, any>[], fileName: "TransaksiHarian2" });
     toast.success("Berhasil export ke Excel.");
   } catch { toast.error("Gagal export Excel."); } finally { isExporting.value = false; }
 };
@@ -356,7 +356,7 @@ const fmtDate = (val: string | null) => {
           <DsDatePicker v-model="startDate" variant="toolbar" />
           <span class="filter-sep">s/d</span>
           <DsDatePicker v-model="endDate" variant="toolbar" />
-          <span class="filter-lbl">Customer</span>
+          <span class="filter-lbl">Outlet</span>
           <input v-model="customerFilter" class="cust-inp" placeholder="Gunakan kode" />
         </div>
       
@@ -392,7 +392,7 @@ const fmtDate = (val: string | null) => {
   <div v-show="activeTab === 'grid'" class="grid-tab">
     <BaseBrowse
       :show-filter-bar="false"
-      title="List Transaksi Harian by Customer"
+      title="List Transaksi Harian by Outlet"
       :icon="IconFileInvoice"
       :headers="headers"
       :items="items"

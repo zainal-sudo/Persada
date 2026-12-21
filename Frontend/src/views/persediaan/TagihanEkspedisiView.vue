@@ -280,7 +280,7 @@ const doExportDetail = async () => {
             <tr>
               <th style="width: 80px">Nomor</th>
               <th style="width: 120px">Nomor FP</th>
-              <th style="min-width: 200px">Customer</th>
+              <th style="min-width: 200px">Outlet</th>
               <th style="width: 100px" class="tc">Tanggal FP</th>
               <th style="width: 100px" class="tr">Nilai</th>
               <th style="width: 100px" class="tr">Biaya</th>

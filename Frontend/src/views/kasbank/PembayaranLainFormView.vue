@@ -203,7 +203,7 @@ const searchCustomer = async (query: string) => {
     customerOptions.value = await pembayaranLainFormApi.searchCustomer(query || "");
   } catch (e: any) {
     if (isAuthExpiredError(e)) return;
-    toast.error("Gagal mencari customer.");
+    toast.error("Gagal mencari outlet.");
   } finally {
     customerLoading.value = false;
   }
@@ -486,7 +486,7 @@ const validateSave = async (): Promise<boolean> => {
       return false;
     }
     if (cek.needCustomer && !d.customer) {
-      toast.warning(`Customer Biaya UM DAN PROMOSI harus diisi (baris ${i + 1}).`);
+      toast.warning(`Outlet Biaya UM DAN PROMOSI harus diisi (baris ${i + 1}).`);
       return false;
     }
     if (cek.needKendaraan && !d.kendaraan) {
@@ -657,7 +657,7 @@ const onNilaiInput = (e: Event, d: any, idx: number, field: string) => {
                 <th style="width: 120px" class="tr">Nilai</th>
                 <th style="width: 200px">Keterangan</th>
                 <th style="width: 120px">Cost Center</th>
-                <th style="width: 130px">Customer</th>
+                <th style="width: 130px">Outlet</th>
                 <th style="width: 80px">Kendaraan</th>
                 <th style="width: 90px" class="tr">Kilometer</th>
                 <th style="width: 100px">Ekspedisi</th>
@@ -693,7 +693,7 @@ const onNilaiInput = (e: Event, d: any, idx: number, field: string) => {
                 </td>
                 <td>
                   <div class="cell-search" :id="pblCellId('customer', idx)" :class="{ 'cell-active': isActiveCell(idx, 'customer') }">
-                    <input :value="d.customer" class="cell-inp readonly-bg" readonly placeholder="Customer..." />
+                    <input :value="d.customer" class="cell-inp readonly-bg" readonly placeholder="Outlet..." />
                     <button class="cell-btn" type="button" @click="openCustomerModal(idx)">
                       <IconSearch :size="11" />
                     </button>
@@ -776,15 +776,15 @@ const onNilaiInput = (e: Event, d: any, idx: number, field: string) => {
   <!-- ═══ MODAL SEARCH CUSTOMER ═══ -->
   <SearchModal
     v-model="showCustomerModal"
-    title="Pilih Customer"
+    title="Pilih Outlet"
     :columns="[
       { key: 'kode', title: 'Kode', width: '100px' },
-      { key: 'nama', title: 'Nama Customer' },
+      { key: 'nama', title: 'Nama Outlet' },
     ]"
     :items="customerOptions"
     :loading="customerLoading"
     :server-search="true"
-    search-placeholder="Cari customer..."
+    search-placeholder="Cari outlet..."
     @select="selectCustomer"
     @search="searchCustomer"
   />

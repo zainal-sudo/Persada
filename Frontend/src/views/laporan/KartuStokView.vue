@@ -142,7 +142,7 @@ const detailHeaders = [
   { key: "_OUT", title: "Keluar", align: "end" as const, width: "100px" },
   { key: "Expired", title: "Expired", align: "center" as const, width: "110px" },
   { key: "Hargabeli", title: "Harga Beli", align: "end" as const, width: "120px" },
-  { key: "Customer", title: "Customer", minWidth: "140px" },
+  { key: "Customer", title: "Outlet", minWidth: "140px" },
   { key: "no_Faktur", title: "No. Faktur", minWidth: "100px" },
 ];
 

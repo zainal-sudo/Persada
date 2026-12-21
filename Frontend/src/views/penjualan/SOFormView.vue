@@ -106,7 +106,7 @@ const riwayatHargaIndex = ref(-1);
 const openRiwayatHargaModal = async (idx: number) => {
   const d = form.value.detail[idx];
   if (!d.brgKode || !form.value.cusKode) {
-    toast.warning("Customer dan barang harus dipilih dulu.");
+    toast.warning("Outlet dan barang harus dipilih dulu.");
     return;
   }
   riwayatHargaIndex.value = idx;
@@ -376,7 +376,7 @@ const searchCustomer = async (query: string) => {
     customerOptions.value = await soFormApi.getCustomer(query || "");
   } catch (e: any) {
     if (isAuthExpiredError(e)) return;
-    toast.error("Gagal mencari customer.");
+    toast.error("Gagal mencari outlet.");
   } finally {
     customerLoading.value = false;
   }
@@ -415,7 +415,7 @@ const selectCustomer = async (cust: any) => {
   try {
     const res = await soFormApi.checkCustomerLocked(cust.kode);
     if (res.locked) {
-      toast.warning("Customer ini terkunci!");
+      toast.warning("Outlet ini terkunci!");
       return;
     }
   } catch (e: any) {
@@ -570,7 +570,7 @@ const addBrgRow = (brg: any): boolean => {
 
 const openTambahDetail = async () => {
   if (!form.value.cusKode) {
-    toast.warning("Pilih customer dahulu.");
+    toast.warning("Pilih outlet dahulu.");
     return;
   }
   if (!form.value.divKode) {
@@ -841,7 +841,7 @@ const validateSave = async () => {
     return;
   }
   if (!form.value.cusKode) {
-    toast.warning("Customer belum dipilih.");
+    toast.warning("Outlet belum dipilih.");
     return;
   }
   if (!form.value.slaKode) {
@@ -953,7 +953,7 @@ const selectAmbilSO = async (item: any) => {
     try {
       const lockRes = await soFormApi.checkCustomerLocked(item.so_cus_kode);
       if (lockRes.locked) {
-        toast.warning("Customer ini terkunci!");
+        toast.warning("Outlet ini terkunci!");
         return;
       }
     } catch (e: any) {
@@ -1172,13 +1172,13 @@ onMounted(async () => {
       <div class="so-header-grid">
         <!-- Customer Info -->
         <fieldset class="so-groupbox">
-          <legend class="so-legend">Informasi Customer</legend>
+          <legend class="so-legend">Informasi Outlet</legend>
           <div class="so-groupbody">
             <div class="f-row" :class="{ 'field-error': cusError }">
-              <label class="f-lbl">Customer <span class="req">*</span></label>
+              <label class="f-lbl">Outlet <span class="req">*</span></label>
               <div class="search-group">
                 <input :value="form.cusKode" class="f-inp w-20 readonly-bg" readonly placeholder="Kode" />
-                <input :value="form.cusNama" class="f-inp w-80 readonly-bg" readonly placeholder="Pilih Customer..." />
+                <input :value="form.cusNama" class="f-inp w-80 readonly-bg" readonly placeholder="Pilih Outlet..." />
                 <button class="btn-search" type="button" @click="showCustomerModal = true; searchCustomer('')">
                   <IconSearch :size="13" />
                 </button>
@@ -1465,16 +1465,16 @@ onMounted(async () => {
 
   <SearchModal
     v-model="showCustomerModal"
-    title="Pilih Customer"
+    title="Pilih Outlet"
     :columns="[
       { key: 'kode', title: 'Kode', width: '100px' },
-      { key: 'nama', title: 'Nama Customer' },
+      { key: 'nama', title: 'Nama Outlet' },
       { key: 'alamat', title: 'Alamat' },
     ]"
     :items="customerOptions"
     :loading="customerLoading"
     :server-search="true"
-    search-placeholder="Cari customer..."
+    search-placeholder="Cari outlet..."
     @select="selectCustomer"
     @search="searchCustomer"
   />
@@ -1595,7 +1595,7 @@ onMounted(async () => {
             v-model="ambilSOSearch"
             type="text"
             class="ambil-so-search-input"
-            placeholder="Cari No. SO atau Customer..."
+            placeholder="Cari No. SO atau Outlet..."
           />
         </div>
         <div v-if="ambilSOLoading" class="modal-loading">Memuat...</div>
@@ -1614,7 +1614,7 @@ onMounted(async () => {
                 </th>
                 <th>
                   <div class="th-inner">
-                    <span>Customer</span>
+                    <span>Outlet</span>
                     <button class="col-filter-btn" :class="{ active: ambilSOColHasFilter('cus_nama') }" @click.stop="openAmbilSOColFilter('cus_nama', $event)">
                       <IconFilter v-if="ambilSOColHasFilter('cus_nama')" :size="9" :stroke-width="2.2" />
                       <IconAdjustmentsHorizontal v-else :size="9" :stroke-width="2.2" />
@@ -1720,7 +1720,7 @@ onMounted(async () => {
               </tr>
               <tr v-if="riwayatHargaItems.length === 0">
                 <td colspan="6" class="empty-state">
-                  Tidak ada riwayat harga untuk barang dan customer ini.
+                  Tidak ada riwayat harga untuk barang dan outlet ini.
                 </td>
               </tr>
             </tbody>

@@ -87,7 +87,7 @@ const loadData = async () => {
 const headers: {
   key: string; title: string; width?: string; minWidth?: string; align?: "start" | "end" | "center";
 }[] = [
-  { key: "Customer", title: "Customer", width: "110px" },
+  { key: "Customer", title: "Outlet", width: "110px" },
   { key: "Nama", title: "Nama", minWidth: "200px" },
   { key: "Tax", title: "Tax", width: "70px", align: "center" },
   { key: "Saldo_Awal", title: "Saldo Awal", width: "130px", align: "end" },
@@ -109,7 +109,7 @@ const headers: {
 // ── Export
 const isExporting = ref(false);
 const exportColumns: ExportColumn[] = [
-  { key: "Customer", title: "Customer", width: 12 },
+  { key: "Customer", title: "Outlet", width: 12 },
   { key: "Nama", title: "Nama", width: 25 },
   { key: "Tax", title: "Tax", width: 8, align: "center" },
   { key: "Saldo_Awal", title: "Saldo Awal", width: 16, numFmt: "#,##0" },
@@ -401,7 +401,7 @@ const hasChartData = computed(() => chartData.value.labels.length > 0);
         </div>
         <div v-else class="chart-wrap">
           <div class="chart-header">
-            <div class="chart-title">Saldo Akhir berdasarkan Customer (20 terbesar)</div>
+            <div class="chart-title">Saldo Akhir berdasarkan Outlet (20 terbesar)</div>
             <select v-model="chartType" class="chart-type-select">
               <option value="column">Column</option>
               <option value="bar">Bar</option>

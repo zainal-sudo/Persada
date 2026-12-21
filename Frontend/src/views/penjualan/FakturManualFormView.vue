@@ -440,7 +440,7 @@ const activeHargaDetailIdx = ref(-1);
 const openHargaHistori = async (idx: number) => {
   const d = form.value.detail[idx];
   if (!d || !d.brgKode || !form.value.cusKode) {
-    toast.warning("Pilih SKU dan Customer terlebih dahulu.");
+    toast.warning("Pilih SKU dan Outlet terlebih dahulu.");
     return;
   }
   activeHargaDetailIdx.value = idx;
@@ -468,7 +468,7 @@ const selectHargaHistori = (item: any) => {
 
 const validateSave = () => {
   if (!form.value.cusKode) {
-    toast.warning("Customer belum dipilih.");
+    toast.warning("Outlet belum dipilih.");
     return;
   }
   if (!form.value.nomor.trim()) {
@@ -574,7 +574,7 @@ const fmt = (v: number) => new Intl.NumberFormat("id-ID", { maximumFractionDigit
       <div class="fpm-header-grid">
         <!-- Customer Info -->
         <fieldset class="fpm-groupbox">
-          <legend class="fpm-legend">Informasi Customer</legend>
+          <legend class="fpm-legend">Informasi Outlet</legend>
           <div class="fpm-groupbody">
             <div class="f-row">
               <label class="f-lbl">Nomor SO</label>
@@ -586,7 +586,7 @@ const fmt = (v: number) => new Intl.NumberFormat("id-ID", { maximumFractionDigit
               </div>
             </div>
             <div class="f-row">
-              <label class="f-lbl">Customer</label>
+              <label class="f-lbl">Outlet</label>
               <input :value="form.cusNama" class="f-inp readonly-bg" readonly />
             </div>
             <div class="f-row">
@@ -823,7 +823,7 @@ const fmt = (v: number) => new Intl.NumberFormat("id-ID", { maximumFractionDigit
     :columns="[
       { key: 'nomor', title: 'Nomor SO', width: '170px' },
       { key: 'tanggal', title: 'Tanggal', width: '100px', align: 'center' },
-      { key: 'customer', title: 'Customer' },
+      { key: 'customer', title: 'Outlet' },
     ]"
     :items="doOptions"
     :loading="doLoading"

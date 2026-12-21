@@ -161,7 +161,7 @@ onMounted(async () => {
               <th>Nomor</th>
               <th>Tanggal</th>
               <th>Jt Tempo</th>
-              <th>Customer</th>
+              <th>Outlet</th>
               <th class="tr">Total</th>
               <th class="tr">Bayar</th>
               <th class="tr">Retur</th>

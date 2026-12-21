@@ -58,7 +58,7 @@ const {
   exportTitle: "Laporan Tracking Faktur",
   columns: [
     { key: "no_faktur", title: "No Faktur", width: 20 },
-    { key: "customer", title: "Customer", width: 30 },
+    { key: "customer", title: "Outlet", width: 30 },
     { key: "sales", title: "Sales", width: 20 },
     { key: "nilai_faktur", title: "Nilai Faktur", width: 18, numFmt: "#,##0" },
     { key: "status_pelunasan", title: "Status Pelunasan", width: 16, align: "center" },
@@ -83,7 +83,7 @@ watch([startDate, endDate, filterPelunasan, filterSp, filterFaktur, filterFinanc
 
 const headers = [
   { title: "No Faktur", key: "no_faktur", width: "160px" },
-  { title: "Customer", key: "customer", minWidth: "200px" },
+  { title: "Outlet", key: "customer", minWidth: "200px" },
   { title: "Sales", key: "sales", width: "150px" },
   { title: "Nilai Faktur", key: "nilai_faktur", width: "135px", align: "right" },
   { title: "Status Pelunasan", key: "status_pelunasan", width: "130px", align: "center" },
@@ -108,7 +108,7 @@ const fmtPercent = (val?: number | null) => {
     :headers="headers"
     :items="items"
     :is-loading="isLoading"
-    search-placeholder="Cari no faktur, customer, sales..."
+    search-placeholder="Cari no faktur, outlet, sales..."
     item-value="no_faktur"
     :can-insert="false"
     :can-edit="false"

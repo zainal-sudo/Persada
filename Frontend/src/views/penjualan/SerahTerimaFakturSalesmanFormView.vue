@@ -189,7 +189,7 @@ const DETAIL_COLS: {
   filterType: FilterType;
 }[] = [
   { key: "no", title: "No", width: "36px", cls: "tc", filterType: "select" },
-  { key: "customer", title: "Customer", minWidth: "180px", filterType: "select" },
+  { key: "customer", title: "Outlet", minWidth: "180px", filterType: "select" },
   { key: "faktur", title: "Faktur", width: "150px", filterType: "select" },
   { key: "tanggal", title: "Tgl Faktur", width: "100px", cls: "tc", filterType: "date" },
   { key: "ppn", title: "PPN", width: "90px", cls: "tr", filterType: "number" },

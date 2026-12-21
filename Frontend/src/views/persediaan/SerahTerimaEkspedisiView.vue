@@ -76,7 +76,7 @@ const {
   ],
   detailColumns: [
     { key: "NomorFP", title: "NomorFP", width: 20 },
-    { key: "Customer", title: "Customer", width: 30 },
+    { key: "Customer", title: "Outlet", width: 30 },
     { key: "TanggalFP", title: "TanggalFP", width: 14, align: "center" },
     { key: "Nilai", title: "Nilai", width: 16, numFmt: "#,##0" },
     { key: "Berat", title: "Berat", width: 12, numFmt: "#,##0.00" },
@@ -262,7 +262,7 @@ const fmtDate = (val: string | null) => {
           <thead>
             <tr>
               <th style="width: 150px">Nomor</th>
-              <th style="min-width: 170px">Customer</th>
+              <th style="min-width: 170px">Outlet</th>
               <th style="width: 100px" class="tc">Tanggal FP</th>
               <th style="width: 120px" class="tr">Nilai</th>
               <th style="width: 90px" class="tr">Berat</th>

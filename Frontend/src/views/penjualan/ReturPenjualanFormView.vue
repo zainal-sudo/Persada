@@ -535,7 +535,7 @@ const hitung = () => {
 // ── Validasi (paritas cekdata Delphi) ─────────────────────────────────
 const validateSave = async (): Promise<boolean> => {
   if (!form.value.cusKode) {
-    toast.warning("Customer belum di pilih.");
+    toast.warning("Outlet belum di pilih.");
     return false;
   }
   if (!form.value.nomorFaktur) {
@@ -652,7 +652,7 @@ const fmt = (v: number) => new Intl.NumberFormat("id-ID", { maximumFractionDigit
               </div>
             </div>
             <div class="f-row">
-              <label class="f-lbl">Customer</label>
+              <label class="f-lbl">Outlet</label>
               <input :value="form.cusNama" class="f-inp readonly-bg" readonly />
             </div>
             <div class="f-row">
@@ -888,7 +888,7 @@ const fmt = (v: number) => new Intl.NumberFormat("id-ID", { maximumFractionDigit
     :columns="[
       { key: 'nomor', title: 'Nomor Faktur', width: '170px' },
       { key: 'tanggal', title: 'Tanggal', width: '100px', align: 'center' },
-      { key: 'customer', title: 'Customer' },
+      { key: 'customer', title: 'Outlet' },
       { key: 'total', title: 'Total', width: '120px', align: 'right' },
     ]"
     :items="fpOptions"

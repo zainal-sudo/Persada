@@ -55,13 +55,13 @@ const {
   fetchApi: () => bayarCustomerApi.getBrowse(startDate.value, endDate.value),
   deleteApi: (nomor: string) => bayarCustomerApi.delete(nomor),
   getDetailApi: (nomor: string) => bayarCustomerApi.getDetail(nomor),
-  exportTitle: "Bayar Customer",
+  exportTitle: "Bayar Outlet",
   columns: [
     { key: "Nomor", title: "Nomor", width: 18 },
     { key: "Tanggal", title: "Tanggal", width: 12, align: "center" },
     { key: "Status", title: "Status", width: 10, align: "center" },
     { key: "Kode_Cust", title: "Kode Cust", width: 10 },
-    { key: "Customer", title: "Customer", width: 25 },
+    { key: "Customer", title: "Outlet", width: 25 },
     { key: "Salesman", title: "Salesman", width: 15 },
     { key: "Cash", title: "Cash", width: 14, numFmt: "#,##0" },
     { key: "Transfer", title: "Transfer", width: 14, numFmt: "#,##0" },
@@ -100,7 +100,7 @@ const headers = [
   { key: "Tanggal", title: "Tanggal", width: "100px", align: "center" as const },
   { key: "Status", title: "Status", width: "80px", align: "center" as const },
   { key: "Kode_Cust", title: "Kode Cust", width: "80px" },
-  { key: "Customer", title: "Customer", minWidth: "180px" },
+  { key: "Customer", title: "Outlet", minWidth: "180px" },
   { key: "Salesman", title: "Salesman", width: "130px" },
   { key: "Cash", title: "Cash", width: "110px", align: "right" as const },
   { key: "Transfer", title: "Transfer", width: "110px", align: "right" as const },
@@ -145,7 +145,7 @@ const onEdit = (item: BayarCustomerRow) => router.push(`/penjualan/bayar-custome
 // ── Cetak Penerimaan Customer (browser print, paritas doslip BYC) ──
 const doCetak = () => {
   if (!isSingleSelected.value) {
-    toast.warning("Pilih satu data Bayar Customer terlebih dahulu.");
+    toast.warning("Pilih satu data Bayar Outlet terlebih dahulu.");
     return;
   }
   const item = selected.value[0];
@@ -184,7 +184,7 @@ const rowPropsFn = (data: any) => {
 
 <template>
   <BaseBrowse
-    title="Bayar Customer"
+    title="Bayar Outlet"
     :icon="IconCash"
     :headers="headers"
     :items="items"

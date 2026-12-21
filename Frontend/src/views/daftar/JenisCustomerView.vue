@@ -54,7 +54,7 @@ const openCreate = async () => {
   try {
     form.value.kode = await jenisCustomerFormApi.getMaxKode();
   } catch (e: any) {
-    toast.error("Gagal generate kode jenis customer.");
+    toast.error("Gagal generate kode jenis outlet.");
   } finally {
     isLoadingForm.value = false;
   }
@@ -88,7 +88,7 @@ const handleSave = async () => {
   isSaving.value = true;
   try {
     await jenisCustomerFormApi.save(form.value);
-    toast.success("Data jenis customer berhasil disimpan.");
+    toast.success("Data jenis outlet berhasil disimpan.");
     dialog.value = false;
     await fetchData();
   } catch (e: any) {
@@ -101,7 +101,7 @@ const handleSave = async () => {
 
 <template>
   <BaseBrowse
-    title="Daftar Jenis Customer"
+    title="Daftar Jenis Outlet"
     :icon="IconCategory"
     :headers="headers"
     :items="items"
@@ -113,7 +113,7 @@ const handleSave = async () => {
     :can-edit="canEdit"
     :can-delete="canDelete"
     :can-export="canExport"
-    search-placeholder="Cari jenis customer..."
+    search-placeholder="Cari jenis outlet..."
     @refresh="fetchData"
     @add="openCreate"
     @edit="openEdit"
@@ -144,7 +144,7 @@ const handleSave = async () => {
         v-model="form.nama"
         class="fd-input"
         maxlength="30"
-        placeholder="Nama jenis customer..."
+        placeholder="Nama jenis outlet..."
       />
     </div>
   </FormDialog>

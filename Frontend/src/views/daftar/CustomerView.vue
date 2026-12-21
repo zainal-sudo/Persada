@@ -40,7 +40,7 @@ const headers = [
   { key: "Fax", title: "Fax", width: "100px" },
   { key: "Contact", title: "Contact", width: "100px" },
   { key: "Piutang", title: "Piutang", width: "140px", align: "right" as const },
-  { key: "Jenis_Customer", title: "Jenis Customer", width: "120px" },
+  { key: "Jenis_Customer", title: "Jenis Outlet", width: "120px" },
   { key: "NPWP", title: "NPWP", width: "140px" },
   { key: "NAMANPWP", title: "Nama NPWP", width: "180px" },
   { key: "ALAMATNPWP", title: "Alamat NPWP", minWidth: "200px" },
@@ -66,7 +66,7 @@ const onEdit = (item: CustomerRow) => {
 const doLock = async (item: CustomerRow) => {
   try {
     await customerApi.updateLocked(item.Kode, 1);
-    toast.success(`Customer ${item.Kode} dikunci.`);
+    toast.success(`Outlet ${item.Kode} dikunci.`);
     await fetchData();
   } catch (e: any) {
     if (isAuthExpiredError(e)) return;
@@ -96,7 +96,7 @@ const onOtorisasiSuccess = async () => {
   showOtorisasiDialog.value = false;
   try {
     await customerApi.updateLocked(pendingOpenKode.value, 0);
-    toast.success(`Customer ${pendingOpenKode.value} dibuka.`);
+    toast.success(`Outlet ${pendingOpenKode.value} dibuka.`);
     await fetchData();
   } catch (e: any) {
     if (isAuthExpiredError(e)) return;
@@ -134,7 +134,7 @@ const fmtDate = (val: string | null) => {
 
 <template>
   <BaseBrowse
-    title="Daftar Customer"
+    title="Daftar Outlet"
     :icon="IconUsers"
     :headers="headers"
     :items="items"
@@ -148,7 +148,7 @@ const fmtDate = (val: string | null) => {
     :can-export="canExport"
     :fixed-layout="false"
     :context-menu-items="contextMenuItems"
-    search-placeholder="Cari customer..."
+    search-placeholder="Cari outlet..."
     summary-key="Piutang"
     summary-label="Total Piutang"
     @refresh="fetchData"
@@ -193,7 +193,7 @@ const fmtDate = (val: string | null) => {
 
   <OtorisasiDialog
     v-model="showOtorisasiDialog"
-    title="Otorisasi Buka Customer"
+    title="Otorisasi Buka Outlet"
     :variant="1"
     :konteks="otorisasiKonteks"
     @success="onOtorisasiSuccess"

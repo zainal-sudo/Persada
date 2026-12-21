@@ -69,7 +69,7 @@ const searchCustomer = async (query: string) => {
     customerOptions.value = await ttFakturFormApi.getCustomer(query || "");
   } catch (e: any) {
     if (isAuthExpiredError(e)) return;
-    toast.error("Gagal mencari customer.");
+    toast.error("Gagal mencari outlet.");
   } finally {
     customerLoading.value = false;
   }
@@ -83,7 +83,7 @@ const selectCustomer = (cust: any) => {
 
 const loadInvoice = async () => {
   if (!form.value.cusKode) {
-    toast.warning("Pilih customer dahulu.");
+    toast.warning("Pilih outlet dahulu.");
     return;
   }
 
@@ -226,7 +226,7 @@ const validateSave = () => {
     return;
   }
   if (!form.value.cusKode) {
-    toast.warning("Customer harus diisi.");
+    toast.warning("Outlet harus diisi.");
     return;
   }
 
@@ -309,10 +309,10 @@ const fmt = (v: number) => new Intl.NumberFormat("id-ID", { maximumFractionDigit
             </div>
           </div>
           <div class="f-row">
-            <label class="f-lbl">Customer</label>
+            <label class="f-lbl">Outlet</label>
             <div class="search-group">
               <input :value="form.cusKode" class="f-inp w-20 readonly-bg" readonly placeholder="Kode" />
-              <input :value="form.cusNama" class="f-inp w-80 readonly-bg" readonly placeholder="Pilih Customer..." />
+              <input :value="form.cusNama" class="f-inp w-80 readonly-bg" readonly placeholder="Pilih Outlet..." />
               <button class="btn-search" type="button" @click="showCustomerModal = true; searchCustomer('')" :disabled="isEdit">
                 <IconSearch :size="13" />
               </button>
@@ -373,7 +373,7 @@ const fmt = (v: number) => new Intl.NumberFormat("id-ID", { maximumFractionDigit
                 </tr>
                 <tr v-if="form.detail.length === 0">
                   <td colspan="7" class="empty-state">
-                    Pilih customer dan klik Load untuk memuat data.
+                    Pilih outlet dan klik Load untuk memuat data.
                   </td>
                 </tr>
               </tbody>
@@ -400,16 +400,16 @@ const fmt = (v: number) => new Intl.NumberFormat("id-ID", { maximumFractionDigit
   <!-- ═══ MODAL CUSTOMER ═══ -->
   <SearchModal
     v-model="showCustomerModal"
-    title="Pilih Customer"
+    title="Pilih Outlet"
     :columns="[
       { key: 'kode', title: 'Kode', width: '100px' },
-      { key: 'nama', title: 'Nama Customer' },
+      { key: 'nama', title: 'Nama Outlet' },
       { key: 'alamat', title: 'Alamat' },
     ]"
     :items="customerOptions"
     :loading="customerLoading"
     :server-search="true"
-    search-placeholder="Cari customer..."
+    search-placeholder="Cari outlet..."
     @select="selectCustomer"
     @search="searchCustomer"
   />

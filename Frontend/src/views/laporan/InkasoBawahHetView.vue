@@ -96,7 +96,7 @@ const headers: {
   { key: "Tanggal_Faktur", title: "Tgl Faktur", width: "100px", align: "center" },
   { key: "SelisihHari", title: "Selisih Hari", width: "110px", align: "end" },
   { key: "pengurang", title: "Pengurang", width: "130px", align: "end" },
-  { key: "Customer", title: "Customer", minWidth: "200px" },
+  { key: "Customer", title: "Outlet", minWidth: "200px" },
 ];
 
 const detailHeaders = [
@@ -118,7 +118,7 @@ const exportColumns: ExportColumn[] = [
   { key: "Tanggal_Faktur", title: "Tgl Faktur", width: 14, align: "center" },
   { key: "SelisihHari", title: "Selisih Hari", width: 12, numFmt: "#,##0" },
   { key: "pengurang", title: "Pengurang", width: 14, numFmt: "#,##0" },
-  { key: "Customer", title: "Customer", width: 22 },
+  { key: "Customer", title: "Outlet", width: 22 },
 ];
 const doExport = async () => {
   if (!items.value?.length) { toast.warning("Tidak ada data untuk diexport."); return; }

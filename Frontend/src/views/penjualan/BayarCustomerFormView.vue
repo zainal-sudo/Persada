@@ -154,7 +154,7 @@ const searchCustomer = async (query: string) => {
     customerOptions.value = await bayarCustomerFormApi.getCustomer(query || "");
   } catch (e: any) {
     if (isAuthExpiredError(e)) return;
-    toast.error("Gagal mencari customer.");
+    toast.error("Gagal mencari outlet.");
   } finally {
     customerLoading.value = false;
   }
@@ -464,7 +464,7 @@ const selisihMetode = computed(
 const validateSave = async (): Promise<boolean> => {
   // 1. Customer
   if (!form.value.cusKode) {
-    toast.warning("customer belum di pilih");
+    toast.warning("outlet belum di pilih");
     return false;
   }
 
@@ -658,7 +658,7 @@ onMounted(async () => {
 
 <template>
   <BaseForm
-    :title="isEdit ? 'Ubah Pembayaran Customer' : 'Tambah Pembayaran Customer Baru'"
+    :title="isEdit ? 'Ubah Pembayaran Outlet' : 'Tambah Pembayaran Outlet Baru'"
     :icon="IconCash"
     :is-loading="isLoading"
     :is-saving="isSaving"
@@ -670,13 +670,13 @@ onMounted(async () => {
       <div class="byc-header-grid">
         <!-- Customer Info -->
         <fieldset class="byc-groupbox">
-          <legend class="byc-legend">Informasi Customer</legend>
+          <legend class="byc-legend">Informasi Outlet</legend>
           <div class="byc-groupbody">
             <div class="f-row">
-              <label class="f-lbl">Customer</label>
+              <label class="f-lbl">Outlet</label>
               <div class="search-group">
                 <input :value="form.cusKode" class="f-inp w-20 readonly-bg" readonly placeholder="Kode" />
-                <input :value="form.cusNama" class="f-inp w-80 readonly-bg" readonly placeholder="Pilih Customer..." />
+                <input :value="form.cusNama" class="f-inp w-80 readonly-bg" readonly placeholder="Pilih Outlet..." />
                 <button class="btn-search" type="button" @click="showCustomerModal = true; searchCustomer('')">
                   <IconSearch :size="13" />
                 </button>
@@ -889,7 +889,7 @@ onMounted(async () => {
                 </tr>
                 <tr v-if="form.detail.length === 0">
                   <td colspan="12" class="empty-state">
-                    Pilih customer untuk memuat invoice.
+                    Pilih outlet untuk memuat invoice.
                   </td>
                 </tr>
               </tbody>
@@ -911,16 +911,16 @@ onMounted(async () => {
   <!-- ═══ MODALS ═══ -->
   <SearchModal
     v-model="showCustomerModal"
-    title="Pilih Customer"
+    title="Pilih Outlet"
     :columns="[
       { key: 'kode', title: 'Kode', width: '100px' },
-      { key: 'nama', title: 'Nama Customer' },
+      { key: 'nama', title: 'Nama Outlet' },
       { key: 'alamat', title: 'Alamat' },
     ]"
     :items="customerOptions"
     :loading="customerLoading"
     :server-search="true"
-    search-placeholder="Cari customer..."
+    search-placeholder="Cari outlet..."
     @select="selectCustomer"
     @search="searchCustomer"
   />

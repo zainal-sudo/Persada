@@ -59,7 +59,7 @@ const {
   columns: [
     { key: "Nomor", title: "Nomor", width: 18 },
     { key: "Tanggal", title: "Tanggal", width: 12, align: "center" },
-    { key: "Customer", title: "Customer", width: 25 },
+    { key: "Customer", title: "Outlet", width: 25 },
     { key: "Salesman", title: "Salesman", width: 15 },
     { key: "Nilai", title: "Nilai", width: 16, numFmt: "#,##0" },
     { key: "Rekening", title: "Rekening", width: 20 },
@@ -85,7 +85,7 @@ watch([startDate, endDate], ([s, e]) => {
 const headers = [
   { key: "Nomor", title: "Nomor", width: "170px" },
   { key: "Tanggal", title: "Tanggal", width: "100px", align: "center" as const },
-  { key: "Customer", title: "Customer", minWidth: "180px" },
+  { key: "Customer", title: "Outlet", minWidth: "180px" },
   { key: "Salesman", title: "Salesman", width: "130px" },
   { key: "Nilai", title: "Nilai", width: "120px", align: "right" as const },
   { key: "Rekening", title: "Rekening", width: "150px" },

@@ -358,10 +358,10 @@ const deltaClass = computed(() => {
       <!-- Tabel -->
       <div class="db-tables">
         <div class="panel">
-          <div class="panel-title">Top 5 Customer ({{ periodeLabelLower }})</div>
+          <div class="panel-title">Top 5 Outlet ({{ periodeLabelLower }})</div>
           <table class="db-table">
             <thead>
-              <tr><th>Customer</th><th class="r">Qty</th><th class="r">Nilai</th><th v-if="summary.topCustomer.some((c) => c.margin !== undefined)" class="r">Margin</th></tr>
+              <tr><th>Outlet</th><th class="r">Qty</th><th class="r">Nilai</th><th v-if="summary.topCustomer.some((c) => c.margin !== undefined)" class="r">Margin</th></tr>
             </thead>
             <tbody>
               <tr v-if="!summary.topCustomer.length"><td colspan="4" class="empty">Belum ada transaksi bulan ini.</td></tr>

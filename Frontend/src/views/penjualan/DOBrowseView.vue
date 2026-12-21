@@ -78,7 +78,7 @@ const {
     { key: "Tanggal", title: "Tanggal", width: 12, align: "center" },
     { key: "Nomor_SO", title: "Nomor SO", width: 18 },
     { key: "Salesman", title: "Salesman", width: 15 },
-    { key: "Customer", title: "Customer", width: 25 },
+    { key: "Customer", title: "Outlet", width: 25 },
     { key: "Invoiced", title: "Invoiced", width: 10, align: "center" },
     { key: "Kembali", title: "Kembali", width: 10, align: "center" },
   ],
@@ -108,7 +108,7 @@ const headers = [
   { key: "Tanggal", title: "Tanggal", width: "100px", align: "center" as const },
   { key: "Nomor_SO", title: "Nomor SO", width: "170px" },
   { key: "Salesman", title: "Salesman", width: "140px" },
-  { key: "Customer", title: "Customer", minWidth: "180px" },
+  { key: "Customer", title: "Outlet", minWidth: "180px" },
   { key: "Invoiced", title: "Invoiced", width: "80px", align: "center" as const },
   { key: "Kembali", title: "Kembali", width: "80px", align: "center" as const },
 ];

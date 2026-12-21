@@ -95,7 +95,7 @@ const headers = [
 ];
 
 const detailHeaders = [
-  { key: "Customer", title: "Customer", minWidth: "220px" },
+  { key: "Customer", title: "Outlet", minWidth: "220px" },
   { key: "Harga", title: "Harga", width: "110px", align: "end" as const },
   { key: "Disc", title: "Disc", width: "80px", align: "end" as const },
   { key: "Kontrak", title: "Kontrak", width: "90px", align: "end" as const },

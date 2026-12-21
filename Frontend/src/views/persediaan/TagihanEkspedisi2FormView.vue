@@ -318,7 +318,7 @@ const fmtUOC = (v: number) => new Intl.NumberFormat("id-ID", { maximumFractionDi
                 <tr>
                   <th :style="detailColWidthStyle('no')" class="tc">No</th>
                   <th :style="detailColWidthStyle('nomor')">Nomor</th>
-                  <th :style="detailColWidthStyle('nama')">Nama Customer</th>
+                  <th :style="detailColWidthStyle('nama')">Nama Outlet</th>
                   <th :style="detailColWidthStyle('tanggal')" class="tc">Tanggal</th>
                   <th :style="detailColWidthStyle('ste')">STE</th>
                   <th :style="detailColWidthStyle('nilai')" class="tr">Nilai Belum PPn</th>

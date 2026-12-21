@@ -79,7 +79,7 @@ onMounted(async () => {
           <div>{{ data.perusahaan.alamat }}</div>
           <div>Telp : {{ data.perusahaan.notelp }} / Fax : {{ data.perusahaan.nofax }}</div>
         </div>
-        <div class="doc-title">PENERIMAAN CUSTOMER</div>
+        <div class="doc-title">PENERIMAAN OUTLET</div>
       </div>
 
       <!-- 2. Rekening yang dipakai — hanya yang ada nilainya -->
@@ -93,7 +93,7 @@ onMounted(async () => {
       <!-- 3. Kotak data customer + info dokumen -->
       <div class="info-box">
         <div class="info-left">
-          <div class="info-label">Customer</div>
+          <div class="info-label">Outlet</div>
           <div class="cus-nama">{{ data.cusNama }}</div>
           <div class="cus-alamat">{{ data.cusAlamat }}</div>
         </div>

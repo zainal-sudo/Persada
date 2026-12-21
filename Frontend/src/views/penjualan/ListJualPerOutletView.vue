@@ -97,7 +97,7 @@ const isExporting = ref(false);
 
 const exportColumns: ExportColumn[] = [
   { key: "Salesman", title: "Salesman", width: 15 },
-  { key: "Customer", title: "Customer", width: 25 },
+  { key: "Customer", title: "Outlet", width: 25 },
   { key: "Golongan", title: "Golongan", width: 12 },
   { key: "Bulan", title: "Bulan", width: 8, align: "center" },
   { key: "Tahun", title: "Tahun", width: 8, align: "center" },
@@ -135,7 +135,7 @@ const headers: {
   key: string; title: string; width?: string; minWidth?: string; align?: "start" | "end" | "center";
 }[] = [
   { key: "Salesman", title: "Salesman", width: "120px" },
-  { key: "Customer", title: "Customer", minWidth: "180px" },
+  { key: "Customer", title: "Outlet", minWidth: "180px" },
   { key: "Golongan", title: "Golongan", width: "100px" },
   { key: "Bulan", title: "Bulan", width: "50px", align: "center" },
   { key: "Tahun", title: "Tahun", width: "60px", align: "center" },

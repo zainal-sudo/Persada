@@ -2182,7 +2182,7 @@ export const exportPembayaranCustomer = async (
   endDate: string,
 ) => {
   const wb = new ExcelJS.Workbook();
-  const ws = wb.addWorksheet("Pembayaran Customer");
+  const ws = wb.addWorksheet("Pembayaran Outlet");
 
   const borderAll: Partial<ExcelJS.Borders> = {
     top: { style: "thin" },
@@ -2230,7 +2230,7 @@ export const exportPembayaranCustomer = async (
   };
 
   ws.mergeCells("A1:L1");
-  ws.getCell("A1").value = "Posting Pembayaran Customer";
+  ws.getCell("A1").value = "Posting Pembayaran Outlet";
   ws.getCell("A1").font = { bold: true, size: 12 };
   ws.mergeCells("A2:L2");
   ws.getCell("A2").value = `Periode : ${startDate} s/d ${endDate}`;
@@ -2347,7 +2347,7 @@ export const exportPembayaranCustomerDetail = async (
   };
 
   ws.mergeCells("A1:G1");
-  ws.getCell("A1").value = "Detail Posting Pembayaran Customer";
+  ws.getCell("A1").value = "Detail Posting Pembayaran Outlet";
   ws.getCell("A1").font = { bold: true, size: 12 };
   ws.mergeCells("A2:G2");
   ws.getCell("A2").value = `Periode : ${startDate} s/d ${endDate}`;
@@ -2451,7 +2451,7 @@ export const exportPembayaranCustKaosan = async (
   };
 
   ws.mergeCells("A1:N1");
-  ws.getCell("A1").value = "Posting Pembayaran Customer Kaosan";
+  ws.getCell("A1").value = "Posting Pembayaran Outlet Kaosan";
   ws.getCell("A1").font = { bold: true, size: 12 };
   ws.mergeCells("A2:N2");
   ws.getCell("A2").value = `Periode : ${startDate} s/d ${endDate}`;
@@ -2471,7 +2471,7 @@ export const exportPembayaranCustKaosan = async (
     "Keterangan",
     "Nominal",
     "Cabang",
-    "Customer",
+    "Outlet",
     "Trs",
   ];
   const hRow = ws.addRow(cols);
@@ -2569,7 +2569,7 @@ export const exportPembayaranCustKaosanDetail = async (
   };
 
   ws.mergeCells("A1:G1");
-  ws.getCell("A1").value = "Detail Posting Pembayaran Customer Kaosan";
+  ws.getCell("A1").value = "Detail Posting Pembayaran Outlet Kaosan";
   ws.getCell("A1").font = { bold: true, size: 12 };
   ws.mergeCells("A2:G2");
   ws.getCell("A2").value = `Periode : ${startDate} s/d ${endDate}`;
@@ -4530,7 +4530,7 @@ export const exportRiwayatPenjualan = async (
   const headers = [
     "No. Nota", 
     "Tanggal", 
-    "Customer", 
+    "Outlet", 
     "Kasir", 
     "Total Bruto", 
     "Total Diskon", 

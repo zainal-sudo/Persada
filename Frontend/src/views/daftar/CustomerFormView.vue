@@ -133,7 +133,7 @@ const onKodeBlur = async () => {
       isEdit: true,
       kode: data.kode,
     };
-    toast.info(`Data customer "${data.nama}" ditemukan. Mode edit.`);
+    toast.info(`Data outlet "${data.nama}" ditemukan. Mode edit.`);
   } catch (e: any) {
     // Kode tidak ditemukan → mode insert baru
     form.value.isEdit = false;
@@ -176,17 +176,17 @@ const selectMarketing = (item: any) => {
 const validateSave = (): boolean => {
   if (!form.value.kode.trim()) {
     activeTab.value = "utama";
-    toast.warning("Kode Customer belum diisi.");
+    toast.warning("Kode Outlet belum diisi.");
     return false;
   }
   if (!form.value.nama.trim()) {
     activeTab.value = "utama";
-    toast.warning("Nama Customer belum diisi.");
+    toast.warning("Nama Outlet belum diisi.");
     return false;
   }
   if (!form.value.gcKode) {
     activeTab.value = "utama";
-    toast.warning("Golongan Customer belum dipilih.");
+    toast.warning("Golongan Outlet belum dipilih.");
     return false;
   }
   if (!form.value.isEdit) {
@@ -394,7 +394,7 @@ onMounted(async () => {
 
 <template>
   <BaseForm
-    :title="isEdit ? 'Ubah Customer' : 'Tambah Customer Baru'"
+    :title="isEdit ? 'Ubah Outlet' : 'Tambah Outlet Baru'"
     :icon="IconUsers"
     :is-loading="isLoading"
     :is-saving="isSaving"
@@ -410,7 +410,7 @@ onMounted(async () => {
           :class="{ 'cust-tab-active': activeTab === 'utama' }"
           @click="activeTab = 'utama'"
         >
-          Data Customer
+          Data Outlet
         </button>
         <button
           type="button"
@@ -425,7 +425,7 @@ onMounted(async () => {
 
       <!-- ═══ DATA CUSTOMER ═══ -->
       <fieldset v-show="activeTab === 'utama'" class="cust-groupbox">
-        <legend class="cust-legend">Data Customer</legend>
+        <legend class="cust-legend">Data Outlet</legend>
         <div class="cust-groupbody">
           <div class="f-row">
             <label class="f-lbl">Kode <span class="req">*</span></label>
@@ -446,7 +446,7 @@ onMounted(async () => {
               v-model="form.nama"
               class="f-inp"
               maxlength="50"
-              placeholder="Nama customer..."
+              placeholder="Nama outlet..."
             />
           </div>
           <div class="f-row">
@@ -589,7 +589,7 @@ onMounted(async () => {
                 type="checkbox"
                 @change="onSameAsCustomer"
               />
-              Sama dengan data Customer
+              Sama dengan data Outlet
             </label>
           </div>
           <div class="f-row">

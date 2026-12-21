@@ -88,7 +88,7 @@ onMounted(async () => {
         <thead>
           <tr>
             <th style="width: 140px">Nomor FP</th>
-            <th>Customer</th>
+            <th>Outlet</th>
             <th style="width: 100px">Tanggal</th>
             <th style="width: 130px" class="tr">Nilai</th>
             <th style="width: 110px" class="tr">Biaya</th>

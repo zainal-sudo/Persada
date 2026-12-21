@@ -656,7 +656,7 @@ const validateQty = async (d: DODetail): Promise<boolean> => {
 const validateSave = async (): Promise<boolean> => {
   attemptedSave.value = true;
   if (!form.value.cusKode) {
-    toast.warning("Customer belum dipilih.");
+    toast.warning("Outlet belum dipilih.");
     return false;
   }
   if (!form.value.nomorSO) {
@@ -865,7 +865,7 @@ onMounted(async () => {
       <div class="do-header-grid">
         <!-- SO & Customer Info -->
         <fieldset class="do-groupbox">
-          <legend class="do-legend">Informasi SO & Customer</legend>
+          <legend class="do-legend">Informasi SO & Outlet</legend>
           <div class="do-groupbody">
             <div class="f-row">
               <label class="f-lbl">Nomor SO</label>
@@ -877,7 +877,7 @@ onMounted(async () => {
               </div>
             </div>
             <div class="f-row">
-              <label class="f-lbl">Customer</label>
+              <label class="f-lbl">Outlet</label>
               <input :value="form.cusNama" class="f-inp readonly-bg" readonly />
             </div>
             <div class="f-row">
@@ -1035,11 +1035,11 @@ onMounted(async () => {
     :columns="[
       { key: 'nomor', title: 'Nomor SO', width: '170px' },
       { key: 'tanggal', title: 'Tanggal', width: '100px', align: 'center' },
-      { key: 'customer', title: 'Customer' },
+      { key: 'customer', title: 'Outlet' },
     ]"
     :items="soOptions"
     :server-search="true"
-    search-placeholder="Cari nomor SO atau customer..."
+    search-placeholder="Cari nomor SO atau outlet..."
     @select="selectSO"
     @search="searchSO"
   />

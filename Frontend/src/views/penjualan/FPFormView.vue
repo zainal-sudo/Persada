@@ -101,7 +101,7 @@ const riwayatHargaIndex = ref(-1);
 const openRiwayatHargaModal = async (idx: number) => {
   const d = form.value.detail[idx];
   if (!d.brgKode || !form.value.cusKode) {
-    toast.warning("Customer dan barang harus dipilih dulu.");
+    toast.warning("Outlet dan barang harus dipilih dulu.");
     return;
   }
   riwayatHargaIndex.value = idx;
@@ -523,7 +523,7 @@ const validateMarginHET = async (d: FPDetail): Promise<boolean> => {
 // ── Validasi Form ────────────────────────────────────────────────────
 const validateSave = async (): Promise<boolean> => {
   if (!form.value.cusKode) {
-    toast.warning("Customer belum dipilih.");
+    toast.warning("Outlet belum dipilih.");
     return false;
   }
   if (form.value.detail.length === 0) {
@@ -963,7 +963,7 @@ watch(() => form.value.detail, applyDetailWidth, { deep: true });
       <div class="fp-header-grid">
         <!-- SO & Customer Info -->
         <fieldset class="fp-groupbox">
-          <legend class="fp-legend">Informasi SO & Customer</legend>
+          <legend class="fp-legend">Informasi SO & Outlet</legend>
           <div class="fp-groupbody">
             <div class="f-row">
               <label class="f-lbl">Nomor SO</label>
@@ -975,7 +975,7 @@ watch(() => form.value.detail, applyDetailWidth, { deep: true });
               </div>
             </div>
             <div class="f-row">
-              <label class="f-lbl">Customer</label>
+              <label class="f-lbl">Outlet</label>
               <input :value="form.cusNama" class="f-inp readonly-bg" readonly />
             </div>
             <div class="f-row">
@@ -1171,12 +1171,12 @@ watch(() => form.value.detail, applyDetailWidth, { deep: true });
     :columns="[
       { key: 'nomor', title: 'Nomor SO', width: '170px' },
       { key: 'tanggal', title: 'Tanggal', width: '100px', align: 'center' },
-      { key: 'customer', title: 'Customer' },
+      { key: 'customer', title: 'Outlet' },
     ]"
     :items="doOptions"
     :loading="doLoading"
     :server-search="true"
-    search-placeholder="Cari nomor SO atau customer..."
+    search-placeholder="Cari nomor SO atau outlet..."
     @select="selectSO"
     @search="searchSO"
   />
@@ -1212,7 +1212,7 @@ watch(() => form.value.detail, applyDetailWidth, { deep: true });
               </tr>
               <tr v-if="riwayatHargaItems.length === 0">
                 <td colspan="6" class="empty-state">
-                  Tidak ada riwayat harga untuk barang dan customer ini.
+                  Tidak ada riwayat harga untuk barang dan outlet ini.
                 </td>
               </tr>
             </tbody>

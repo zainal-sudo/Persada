@@ -153,7 +153,7 @@ onMounted(loadLookups);
           </select>
         </div>
         <div class="field-row">
-          <label class="field-label">Customer</label>
+          <label class="field-label">Outlet</label>
           <select v-model="customer" class="field-input w-220">
             <option value="">(Semua)</option>
             <option v-for="c in customerList" :key="c.kode" :value="c.kode">{{ c.nama }}</option>
@@ -205,7 +205,7 @@ onMounted(loadLookups);
                 <th class="col-kode">Nomor DO</th>
                 <th class="col-kode">Nomor Faktur</th>
                 <th class="col-tgl">Tanggal</th>
-                <th class="col-nama">Customer</th>
+                <th class="col-nama">Outlet</th>
                 <th class="col-nama">Alamat</th>
               </tr>
             </thead>

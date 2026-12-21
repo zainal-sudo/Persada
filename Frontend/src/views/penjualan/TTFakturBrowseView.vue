@@ -61,7 +61,7 @@ const {
     { key: "Nomor", title: "Nomor", width: 18 },
     { key: "Tanggal", title: "Tanggal", width: 12, align: "center" },
     { key: "Salesman", title: "Salesman", width: 18 },
-    { key: "Customer", title: "Customer", width: 25 },
+    { key: "Customer", title: "Outlet", width: 25 },
     { key: "Total", title: "Total", width: 16, numFmt: "#,##0" },
   ],
   detailColumns: [
@@ -106,7 +106,7 @@ const headers = [
   { key: "Nomor", title: "Nomor", width: "170px" },
   { key: "Tanggal", title: "Tanggal", width: "100px", align: "center" as const },
   { key: "Salesman", title: "Salesman", width: "150px" },
-  { key: "Customer", title: "Customer", minWidth: "180px" },
+  { key: "Customer", title: "Outlet", minWidth: "180px" },
   { key: "Total", title: "Total", width: "130px", align: "right" as const },
 ];
 

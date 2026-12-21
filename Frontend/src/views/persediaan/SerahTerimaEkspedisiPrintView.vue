@@ -100,7 +100,7 @@ onMounted(async () => {
           <tr>
             <th>No </th>
             <th>INVOICE</th>
-            <th>NAMA CUSTOMER</th>
+            <th>NAMA OUTLET</th>
             <th class="tc">BERAT (KG)</th>
             <th class="tc">KUBIKASI (M3)</th>
           </tr>
@@ -172,7 +172,7 @@ onMounted(async () => {
         <div class="m" style="left: 608.70903px; top: 3.77953px; width: 64.25201px">Diterima</div>
         <div class="m sig" style="left: 24.62214px">____________________<br />Branch Manager</div>
         <div class="m sig" style="left: 192.19697px">____________________<br />Gudang</div>
-        <div class="m sig" style="left: 374.17347px">____________________<br />Customer</div>
+        <div class="m sig" style="left: 374.17347px">____________________<br />Outlet</div>
         <div class="m sig" style="left: 563.14997px">____________________<br />Ekspedisi</div>
       </div>
     </div>

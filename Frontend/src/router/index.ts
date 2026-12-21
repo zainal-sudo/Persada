@@ -183,26 +183,26 @@ const router = createRouter({
   path: "/penjualan/bayar-customer",
   name: "bayarCustomerBrowse",
   component: () => import("@/views/penjualan/BayarCustomerBrowseView.vue"),
-  meta: { layout: "DefaultLayout", requiresAuth: true, title: "Bayar Customer" },
+  meta: { layout: "DefaultLayout", requiresAuth: true, title: "Bayar Outlet" },
 },
 {
   path: "/penjualan/bayar-customer/create",
   name: "bayarCustomerCreate",
   component: () => import("@/views/penjualan/BayarCustomerFormView.vue"),
-  meta: { layout: "DefaultLayout", requiresAuth: true, title: "Tambah Bayar Customer", browseRoute: "bayarCustomerBrowse" },
+  meta: { layout: "DefaultLayout", requiresAuth: true, title: "Tambah Bayar Outlet", browseRoute: "bayarCustomerBrowse" },
 },
 {
   path: "/penjualan/bayar-customer/edit/:nomor",
   name: "bayarCustomerEdit",
   component: () => import("@/views/penjualan/BayarCustomerFormView.vue"),
-  meta: { layout: "DefaultLayout", requiresAuth: true, title: "Ubah Bayar Customer", browseRoute: "bayarCustomerBrowse" },
+  meta: { layout: "DefaultLayout", requiresAuth: true, title: "Ubah Bayar Outlet", browseRoute: "bayarCustomerBrowse" },
 },
 // ── Cetak Penerimaan Customer (browser print, paritas BYC.fr3) ──────
 {
   path: "/penjualan/bayar-customer/print/:nomor",
   name: "bayarCustomerPrint",
   component: () => import("@/views/penjualan/BayarCustomerPrintView.vue"),
-  meta: { layout: "BlankLayout", requiresAuth: true, requiresPermission: false, title: "Cetak Penerimaan Customer" },
+  meta: { layout: "BlankLayout", requiresAuth: true, requiresPermission: false, title: "Cetak Penerimaan Outlet" },
 },
 // router/index.ts
 {
@@ -624,7 +624,7 @@ const router = createRouter({
   path: "/laporan/transaksi-harian2",
   name: "transaksiHarian2Browse",
   component: () => import("@/views/laporan/TransaksiHarian2View.vue"),
-  meta: { layout: "DefaultLayout", requiresAuth: true, title: "List Transaksi Harian by Customer" },
+  meta: { layout: "DefaultLayout", requiresAuth: true, title: "List Transaksi Harian by Outlet" },
 },
 {
   path: "/laporan/saldo-piutang",
@@ -892,7 +892,7 @@ const router = createRouter({
   meta: {
     layout: "DefaultLayout",
     requiresAuth: true,
-    title: "Daftar Customer",
+    title: "Daftar Outlet",
   },
 },
 {
@@ -902,7 +902,7 @@ const router = createRouter({
   meta: {
     layout: "DefaultLayout",
     requiresAuth: true,
-    title: "Tambah Customer",
+    title: "Tambah Outlet",
     browseRoute: "customerBrowse",
   },
 },
@@ -913,7 +913,7 @@ const router = createRouter({
   meta: {
     layout: "DefaultLayout",
     requiresAuth: true,
-    title: "Ubah Customer",
+    title: "Ubah Outlet",
     browseRoute: "customerBrowse",
   },
 },
@@ -925,7 +925,7 @@ const router = createRouter({
   meta: {
     layout: "DefaultLayout",
     requiresAuth: true,
-    title: "Daftar Jenis Customer",
+    title: "Daftar Jenis Outlet",
   },
 },
 // ── Daftar Cost Center ─────────────────────────────────────────

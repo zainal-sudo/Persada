@@ -250,8 +250,8 @@ const fmt = (v: number) => new Intl.NumberFormat("id-ID", { maximumFractionDigit
       { key: 'nogiro', title: 'No. Giro', width: '150px' },
       { key: 'nilai', title: 'Nilai', width: '120px', align: 'right' },
       { key: 'tanggal', title: 'Tanggal', width: '100px', align: 'center' },
-      { key: 'kode', title: 'Kode Customer', width: '100px' },
-      { key: 'nama', title: 'Nama Customer' },
+      { key: 'kode', title: 'Kode Outlet', width: '100px' },
+      { key: 'nama', title: 'Nama Outlet' },
     ]"
     :items="giroOptions"
     :loading="giroLoading"

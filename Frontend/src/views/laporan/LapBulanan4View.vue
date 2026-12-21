@@ -112,7 +112,7 @@ const bands = [
     { key: "riilsdbulaninilalunonn3", title: "Riil Omset" },
     { key: "growth2nonn3", title: "Growth" },
   ]},
-  { band: "New Customer", span: 1, cols: [{ key: "newcustomer", title: "New Customer" }] },
+  { band: "New Customer", span: 1, cols: [{ key: "newcustomer", title: "New Outlet" }] },
   { band: "Rs,Pusk, Klinik", span: 1, cols: [{ key: "rsklinik", title: "Rs,Pusk, Klinik" }] },
 ];
 
