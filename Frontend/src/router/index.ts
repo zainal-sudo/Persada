@@ -476,6 +476,24 @@ const router = createRouter({
   component: () => import("@/views/pembelian/ReturBeliFormView.vue"),
   meta: { layout: "DefaultLayout", requiresAuth: true, title: "Ubah Retur Pembelian", browseRoute: "returBeliBrowse" },
 },
+{
+  path: "/pembelian/generate-po-bpb-konsinyasi",
+  name: "generatePoBpbKonsinyasi",
+  component: () => import("@/views/pembelian/GeneratePoBpbKonsinyasiView.vue"),
+  meta: { layout: "DefaultLayout", requiresAuth: true, title: "Generate PO & BPB Konsinyasi" },
+},
+{
+  path: "/pembelian/generate-po-bpb-konsinyasi/create",
+  name: "generatePoBpbKonsinyasiCreate",
+  component: () => import("@/views/pembelian/GeneratePoBpbKonsinyasiFormView.vue"),
+  meta: { layout: "DefaultLayout", requiresAuth: true, title: "Tambah Generate PO & BPB Konsinyasi", browseRoute: "generatePoBpbKonsinyasi" },
+},
+{
+  path: "/pembelian/generate-po-bpb-konsinyasi/edit/:nomor",
+  name: "generatePoBpbKonsinyasiEdit",
+  component: () => import("@/views/pembelian/GeneratePoBpbKonsinyasiFormView.vue"),
+  meta: { layout: "DefaultLayout", requiresAuth: true, title: "Ubah PO & BPB Konsinyasi", browseRoute: "generatePoBpbKonsinyasi" },
+},
 // router/index.ts
 {
   path: "/penjualan/list-jual-per-item",

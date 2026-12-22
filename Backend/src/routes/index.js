@@ -30,6 +30,7 @@ const bayarSupplierRoutes = require("./pembelian/bayarSupplierRoutes");
 const bayarSupplierFormRoutes = require("./pembelian/bayarSupplierFormRoutes");
 const returBeliRoutes = require("./pembelian/returBeliRoutes");
 const returBeliFormRoutes = require("./pembelian/returBeliFormRoutes");
+const generatePoBpbKonsinyasiRoutes = require("./pembelian/generatePoBpbKonsinyasiRoutes");
 
 // ── Daftar Routes ──
 const costCenterRoutes = require("./daftar/costCenterRoutes");
@@ -235,6 +236,7 @@ router.use("/pembelian/bayar-supplier", bayarSupplierRoutes);
 router.use("/pembelian/bayar-supplier/form", bayarSupplierFormRoutes);
 router.use("/pembelian/retur-beli", returBeliRoutes);
 router.use("/pembelian/retur-beli/form", returBeliFormRoutes);
+router.use("/pembelian/generate-po-bpb-konsinyasi", generatePoBpbKonsinyasiRoutes);
 
 // ── Transaksi ──
 router.use("/penjualan/so", soRoutes);
