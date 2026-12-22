@@ -118,6 +118,7 @@ const getDetailForm = async (kode) => {
        IFNULL(g.gc_nama, '') AS gcNama,
        IFNULL(c.cus_sls_kode, '') AS slsKode,
        IFNULL(a.sls_nama, '') AS slsNama,
+       IFNULL(c.ispanel, 0) AS ispanel,
        IFNULL(c.cus_npwp, '') AS npwp,
        IFNULL(c.cus_namanpwp, '') AS namaNpwp,
        IFNULL(c.cus_alamatnpwp, '') AS alamatNpwp,
@@ -158,7 +159,7 @@ const getDetailForm = async (kode) => {
     namaMarketing = mkt?.nama || "";
   }
 
-  return { ...row, namaMarketing };
+  return { ...row, ispanel: Boolean(row.ispanel), namaMarketing };
 };
 
 // ── Save Data ────────────────────────────────────────────────────────
@@ -178,6 +179,7 @@ const saveData = async (payload, user) => {
     shipAddress,
     gcKode,
     slsKode,
+    ispanel,
     npwp,
     namaNpwp,
     alamatNpwp,
@@ -193,6 +195,8 @@ const saveData = async (payload, user) => {
   } = payload;
 
   const areaKode = slsKode ? String(slsKode).trim() : null;
+  const isPanelBool =
+    ispanel === true || ispanel === 1 || ispanel === "1" || ispanel === "true";
   const toText20 = (val) => String(val || "").trim().slice(0, 20);
   const toDateOrNull = (val) => {
     const cleaned = String(val || "").trim();
@@ -210,6 +214,10 @@ const saveData = async (payload, user) => {
     throw new Error("Nama Customer belum diisi.");
   if (!gcKode)
     throw new Error("Golongan Customer belum dipilih.");
+  if (isPanelBool && areaKode)
+    throw new Error("Jika Panel dicentang, Area harus kosong.");
+  if (!isPanelBool && !areaKode)
+    throw new Error("Jika Panel tidak dicentang, Area wajib diisi.");
   if (!isEdit) {
     const t = String(telp || "").trim();
     if (!t) throw new Error("Nomor telp wajib diisi.");
@@ -226,6 +234,7 @@ const saveData = async (payload, user) => {
            cus_nama = ?, cus_alamat = ?, cus_kota = ?, cus_telp = ?,
            cus_fax = ?, cus_email = ?, cus_top = ?, cus_jc_kode = ?,
            cus_CP = ?, cus_shipaddress = ?, cus_gc_kode = ?, cus_sls_kode = ?,
+           ispanel = ?,
            cus_npwp = ?, cus_namanpwp = ?, cus_alamatnpwp = ?,
            cus_kotanpwp = ?, cus_no_sipnap = ?, cus_no_sia = ?,
            cus_masa_sia = ?, cus_nama_apj = ?, cus_no_sipa = ?,
@@ -234,7 +243,7 @@ const saveData = async (payload, user) => {
          WHERE cus_kode = ? AND cus_cabang = ?`,
         [
           nama, alamat, kota, telp, fax, email, top, jcKode,
-          cp, shipAddress, gcKode, areaKode, npwp, namaNpwp, alamatNpwp,
+          cp, shipAddress, gcKode, areaKode, isPanelBool ? 1 : 0, npwp, namaNpwp, alamatNpwp,
           kotaNpwp, toText20(noSipnap), toText20(noSia), toDateOrNull(masaSia),
           toText20(namaApj), toText20(noSipa), toDateOrNull(masaSipa),
           cabang, user.kode, kode, cabang,
@@ -246,14 +255,14 @@ const saveData = async (payload, user) => {
            (cus_kode, cus_nama, cus_kota, cus_alamat, cus_telp,
             cus_fax, cus_cp, cus_email, cus_jc_kode, cus_top,
             cus_shipaddress, cus_npwp, cus_namanpwp, cus_alamatnpwp,
-            cus_kotanpwp, cus_gc_kode, cus_sls_kode, cus_no_sipnap,
+            cus_kotanpwp, cus_gc_kode, cus_sls_kode, ispanel, cus_no_sipnap,
             cus_no_sia, cus_masa_sia, cus_nama_apj, cus_no_sipa,
             cus_masa_sipa, cus_cabang, date_create, user_create)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?)`,
         [
           kode, nama, kota, alamat, telp, fax, cp, email, jcKode,
           top, shipAddress, npwp, namaNpwp, alamatNpwp, kotaNpwp,
-          gcKode, areaKode, toText20(noSipnap), toText20(noSia),
+          gcKode, areaKode, isPanelBool ? 1 : 0, toText20(noSipnap), toText20(noSia),
           toDateOrNull(masaSia), toText20(namaApj), toText20(noSipa),
           toDateOrNull(masaSipa), cabang, user.kode,
         ]

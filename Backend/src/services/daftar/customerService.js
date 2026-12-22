@@ -42,6 +42,7 @@ const getBrowse = async () => {
           LIMIT 1), '%Y-%m-%d')                         AS last_paid,
        IFNULL(c.cus_top, 0)                             AS Top,
        IF(c.cus_locked = 0, 'Open', 'Locked')           AS Locked,
+       IF(IFNULL(c.ispanel, 0) = 1, 'Ya', 'Tidak')      AS Panel,
        IFNULL(a.sls_nama, IFNULL(c.cus_sls_kode, ''))   AS Area,
        IFNULL(
          (SELECT s.sls_nama

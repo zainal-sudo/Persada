@@ -17,6 +17,7 @@ export interface CustomerRow {
   last_paid: string | null;
   Top: number;
   Locked: string;
+  Panel: string;
   Area: string;
   Marketing: string;
 }

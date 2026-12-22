@@ -47,6 +47,7 @@ const headers = [
   { key: "last_paid", title: "Last Paid", width: "100px", align: "center" as const },
   { key: "Top", title: "TOP", width: "60px", align: "center" as const },
   { key: "Locked", title: "Locked", width: "80px", align: "center" as const },
+  { key: "Panel", title: "Panel", width: "70px", align: "center" as const },
   { key: "Area", title: "Area", width: "140px" },
   { key: "Marketing", title: "Marketing", width: "150px" },
 ];

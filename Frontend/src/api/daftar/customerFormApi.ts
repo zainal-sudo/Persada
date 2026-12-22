@@ -20,6 +20,7 @@ export interface CustomerForm {
   gcNama: string;
   slsKode: string;
   slsNama: string;
+  ispanel: boolean;
   npwp: string;
   namaNpwp: string;
   alamatNpwp: string;

@@ -43,6 +43,7 @@ const form = ref<CustomerForm>({
   gcNama: "",
   slsKode: "",
   slsNama: "",
+  ispanel: false,
   npwp: "",
   namaNpwp: "",
   alamatNpwp: "",
@@ -111,6 +112,7 @@ const loadData = async () => {
       ...data,
       isEdit: true,
       kode: data.kode || kode,
+      ispanel: Boolean(data.ispanel),
     };
   } catch (e: any) {
     if (isAuthExpiredError(e)) return;
@@ -132,6 +134,7 @@ const onKodeBlur = async () => {
       ...data,
       isEdit: true,
       kode: data.kode,
+      ispanel: Boolean(data.ispanel),
     };
     toast.info(`Data outlet "${data.nama}" ditemukan. Mode edit.`);
   } catch (e: any) {
@@ -168,6 +171,12 @@ const selectMarketing = (item: any) => {
   showMarketingModal.value = false;
 };
 
+const onPanelChange = () => {
+  if (form.value.ispanel) {
+    form.value.slsKode = "";
+  }
+};
+
 // ── Validasi ────────────────────────────────────────────────────────
 // Kode wajib = paritas Delphi (ufrmCustomer.pas: "Kode Customer Belum diisi").
 // Golongan & Telp lebih ketat dari legacy (Delphi tidak memvalidasi keduanya).
@@ -187,6 +196,16 @@ const validateSave = (): boolean => {
   if (!form.value.gcKode) {
     activeTab.value = "utama";
     toast.warning("Golongan Outlet belum dipilih.");
+    return false;
+  }
+  if (form.value.ispanel && form.value.slsKode) {
+    activeTab.value = "utama";
+    toast.warning("Jika Panel dicentang, Area harus kosong.");
+    return false;
+  }
+  if (!form.value.ispanel && !form.value.slsKode) {
+    activeTab.value = "utama";
+    toast.warning("Jika Panel tidak dicentang, Area wajib diisi.");
     return false;
   }
   if (!form.value.isEdit) {
@@ -360,6 +379,7 @@ const resetForm = () => {
     gcNama: "",
     slsKode: "",
     slsNama: "",
+    ispanel: false,
     npwp: "",
     namaNpwp: "",
     alamatNpwp: "",
@@ -543,8 +563,19 @@ onMounted(async () => {
             </select>
           </div>
           <div class="f-row">
-            <label class="f-lbl">Area</label>
-            <select v-model="form.slsKode" class="f-inp">
+            <label class="f-lbl">Panel</label>
+            <label class="check-lbl">
+              <input
+                v-model="form.ispanel"
+                type="checkbox"
+                @change="onPanelChange"
+              />
+              Panel
+            </label>
+          </div>
+          <div class="f-row">
+            <label class="f-lbl">Area <span v-if="!form.ispanel" class="req">*</span></label>
+            <select v-model="form.slsKode" class="f-inp" :disabled="form.ispanel">
               <option value="">-- Pilih Area --</option>
               <option v-for="a in areaOptions" :key="a.kode" :value="a.kode">
                 {{ a.nama ? `${a.nama} (${a.kode})` : a.kode }}
