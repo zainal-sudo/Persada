@@ -1,5 +1,25 @@
+const crypto = require("crypto");
+const bcrypt = require("bcryptjs");
 const db = require("../config/database");
 const jwt = require("jsonwebtoken");
+
+const BCRYPT_RE = /^\$2[aby]\$\d{2}\$/;
+
+const isBcryptHash = (val) => typeof val === "string" && BCRYPT_RE.test(val);
+
+const safePlainEqual = (a, b) => {
+  const bufA = Buffer.from(String(a || ""), "utf8");
+  const bufB = Buffer.from(String(b || ""), "utf8");
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+};
+
+const verifyUserPassword = async (plain, stored) => {
+  if (isBcryptHash(stored)) {
+    return { ok: await bcrypt.compare(String(plain || ""), stored), needsUpgrade: false };
+  }
+  return { ok: safePlainEqual(plain, stored), needsUpgrade: true };
+};
 
 /**
  * Single-database mode: aplikasi hanya melayani database `krm`.
@@ -50,8 +70,16 @@ const login = async (username, password) => {
 
   const user = rows[0];
 
-  if (password !== user.USER_PASSWORD)
-    throw new Error("Username atau password salah.");
+  const pwCheck = await verifyUserPassword(password, user.USER_PASSWORD);
+  if (!pwCheck.ok) throw new Error("Username atau password salah.");
+
+  if (pwCheck.needsUpgrade) {
+    const hashed = await bcrypt.hash(String(password), 10);
+    await db.query(`UPDATE tuser SET user_password = ? WHERE USER_KODE = ?`, [
+      hashed,
+      user.USER_KODE,
+    ]);
+  }
 
   const cbgKode = await getCbgKode();
 
@@ -98,13 +126,17 @@ const changePassword = async (userKode, oldPassword, newPassword) => {
   );
 
   if (!user) throw new Error("User tidak ditemukan.");
-  if (user.user_password !== oldPassword)
-    throw new Error("Password lama salah.");
+  if (!newPassword || String(newPassword).length < 6)
+    throw new Error("Password baru minimal 6 karakter.");
 
+  const pwCheck = await verifyUserPassword(oldPassword, user.user_password);
+  if (!pwCheck.ok) throw new Error("Password lama salah.");
+
+  const hashedNew = await bcrypt.hash(String(newPassword), 10);
   await db.query(
     `UPDATE tuser SET user_password = ?, date_modify = NOW()
      WHERE user_kode = ?`,
-    [newPassword, user.user_kode],
+    [hashedNew, user.user_kode],
   );
 
   return { success: true };

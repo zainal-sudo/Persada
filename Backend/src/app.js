@@ -11,13 +11,39 @@ const db = require("./config/database");
 const { verifyToken } = require("./middleware/authMiddleware");
 
 const app = express();
+app.disable("x-powered-by");
 
-// ── CORS ──
+// ── Security Headers ──
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  next();
+});
+
+// ── CORS (allowlist eksplisit) ──
+const defaultAllowedOrigins = [
+  "http://localhost:8090",
+  "http://127.0.0.1:8090",
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+];
+const allowedOrigins = new Set(
+  (process.env.ALLOWED_ORIGINS || "")
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean)
+    .concat(process.env.ALLOWED_ORIGINS ? [] : defaultAllowedOrigins)
+);
+
 app.use(
   cors({
     origin: function (origin, callback) {
-      if (!origin) return callback(null, true);
-      callback(null, origin);
+      if (!origin || allowedOrigins.has(origin)) {
+        return callback(null, true);
+      }
+      return callback(null, false);
     },
     credentials: true,
   }),

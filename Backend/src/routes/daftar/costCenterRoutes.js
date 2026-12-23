@@ -5,27 +5,14 @@ const {
   verifyToken,
   checkPermission,
 } = require("../../middleware/authMiddleware");
+const { resolveMenuId } = require("../../middleware/resolveMenuId");
 
-const menuId = 232;
+router.use(verifyToken);
+router.use(resolveMenuId);
 
-router.get("/", verifyToken, checkPermission(menuId, "view"), ctrl.getAll);
-router.get(
-  "/:kode",
-  verifyToken,
-  checkPermission(menuId, "view"),
-  ctrl.getById,
-);
-router.post(
-  "/save",
-  verifyToken,
-  checkPermission(menuId, "insert"),
-  ctrl.saveData,
-);
-router.delete(
-  "/:kode",
-  verifyToken,
-  checkPermission(menuId, "delete"),
-  ctrl.deleteData,
-);
+router.get("/", checkPermission("view"), ctrl.getAll);
+router.get("/:kode", checkPermission("view"), ctrl.getById);
+router.post("/save", checkPermission("insert"), ctrl.saveData);
+router.delete("/:kode", checkPermission("delete"), ctrl.deleteData);
 
 module.exports = router;

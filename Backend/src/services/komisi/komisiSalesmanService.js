@@ -33,12 +33,24 @@ const lastDayISO = (y, m) => {
 
 const pad2 = (n) => String(n).padStart(2, "0");
 
-const dq = (s) => `'${s}'`; // quote date literal utk MySQL
+const dq = (s) => {
+  const clean = String(s || "").trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(clean)) {
+    throw new Error("Format tanggal tidak valid.");
+  }
+  return `'${clean}'`;
+}; // quote date literal aman utk MySQL
 
 const getBrowse = async ({ bulan, tahun, cabang }) => {
   if (!bulan || !tahun) throw new Error("bulan dan tahun wajib.");
   const bulanInt = Number(bulan); // 1..12
   const tahunInt = Number(tahun);
+  if (!Number.isInteger(bulanInt) || bulanInt < 1 || bulanInt > 12) {
+    throw new Error("Bulan harus antara 1 sampai 12.");
+  }
+  if (!Number.isInteger(tahunInt) || tahunInt < 2000 || tahunInt > 2100) {
+    throw new Error("Tahun tidak valid.");
+  }
 
   // ── Periode (setara Delphi EndOfTheMonth) ──
   const akhir = lastDayISO(tahunInt, bulanInt); // akhir bulan terpilih, tahun ini

@@ -75,6 +75,8 @@ const getDokumen = async (req, res) => {
       req.params.field
     );
     res.setHeader("Content-Type", doc.mime);
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Content-Security-Policy", "sandbox");
     res.setHeader("Content-Disposition", `inline; filename="${doc.filename}"`);
     res.send(doc.buffer);
   } catch (e) {

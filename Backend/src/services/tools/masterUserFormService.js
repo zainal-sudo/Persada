@@ -1,3 +1,4 @@
+const bcrypt = require("bcryptjs");
 const db = require("../../config/database");
 
 // ── Daftar cabang (single-database krm) ───────────────────────────────
@@ -23,7 +24,7 @@ const getDetail = async (kode) => {
     `SELECT
        user_kode          AS kode,
        user_nama          AS nama,
-       user_password      AS password,
+       ''                 AS password,
        user_cabang        AS cabang,
        user_aktif         AS aktif,
        user_edit_report   AS editReport
@@ -55,30 +56,48 @@ const save = async (data, isEdit) => {
   if (!nama || !nama.trim()) throw new Error("Nama user wajib diisi.");
 
   if (isEdit) {
-    await db.query(
-      `UPDATE tuser SET
-         user_nama         = ?,
-         user_password     = ?,
-         user_cabang       = ?,
-         user_aktif        = ?,
-         user_edit_report  = ?,
-         date_modify       = NOW()
-       WHERE user_kode = ?`,
-      [nama, password ?? "", cabang, aktif, editReport ?? 0, kode],
-    );
+    if (password && String(password).trim() !== "") {
+      const hashed = await bcrypt.hash(String(password), 10);
+      await db.query(
+        `UPDATE tuser SET
+           user_nama         = ?,
+           user_password     = ?,
+           user_cabang       = ?,
+           user_aktif        = ?,
+           user_edit_report  = ?,
+           date_modify       = NOW()
+         WHERE user_kode = ?`,
+        [nama, hashed, cabang, aktif, editReport ?? 0, kode],
+      );
+    } else {
+      await db.query(
+        `UPDATE tuser SET
+           user_nama         = ?,
+           user_cabang       = ?,
+           user_aktif        = ?,
+           user_edit_report  = ?,
+           date_modify       = NOW()
+         WHERE user_kode = ?`,
+        [nama, cabang, aktif, editReport ?? 0, kode],
+      );
+    }
   } else {
     const [[existing]] = await db.query(
       `SELECT user_kode FROM tuser WHERE user_kode = ?`,
       [kode],
     );
     if (existing) throw new Error("Kode user sudah digunakan.");
+    if (!password || String(password).trim().length < 6) {
+      throw new Error("Password user baru minimal 6 karakter.");
+    }
+    const hashed = await bcrypt.hash(String(password), 10);
 
     await db.query(
       `INSERT INTO tuser
          (user_kode, user_nama, user_password, user_cabang,
           user_aktif, user_edit_report, date_create)
        VALUES (?, ?, ?, ?, ?, ?, NOW())`,
-      [kode, nama, password ?? "", cabang, aktif, editReport ?? 0],
+      [kode, nama, hashed, cabang, aktif, editReport ?? 0],
     );
   }
 

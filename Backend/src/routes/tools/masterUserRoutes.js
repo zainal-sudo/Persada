@@ -5,13 +5,12 @@ const {
   verifyToken,
   checkPermission,
 } = require("../../middleware/authMiddleware");
+const { resolveMenuId } = require("../../middleware/resolveMenuId");
 
-router.get("/", verifyToken, checkPermission("view"), ctrl.getBrowse);
-router.delete(
-  "/:kode",
-  verifyToken,
-  checkPermission("delete"),
-  ctrl.deleteUser,
-);
+router.use(verifyToken);
+router.use(resolveMenuId);
+
+router.get("/", checkPermission("view"), ctrl.getBrowse);
+router.delete("/:kode", checkPermission("delete"), ctrl.deleteUser);
 
 module.exports = router;
