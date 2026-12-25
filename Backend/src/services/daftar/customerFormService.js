@@ -98,6 +98,23 @@ const getMarketing = async (search = "") => {
   return rows;
 };
 
+// ── Lookup Contact (tabel tcontact) ──────────────────────────────────
+const getContacts = async (search = "") => {
+  const like = `%${String(search || "").trim()}%`;
+  const [rows] = await db.query(
+    `SELECT
+       cont_id AS id,
+       cont_nama AS nama,
+       IFNULL(cont_alamat, '') AS alamat
+     FROM tcontact
+     WHERE cont_nama LIKE ? OR IFNULL(cont_alamat, '') LIKE ?
+     ORDER BY cont_nama, cont_id
+     LIMIT 100`,
+    [like, like]
+  );
+  return rows;
+};
+
 // ── Load Form Edit ───────────────────────────────────────────────────
 const getDetailForm = async (kode) => {
   const [[row]] = await db.query(
@@ -159,7 +176,19 @@ const getDetailForm = async (kode) => {
     namaMarketing = mkt?.nama || "";
   }
 
-  return { ...row, ispanel: Boolean(row.ispanel), namaMarketing };
+  const [contacts] = await db.query(
+    `SELECT
+       ct.cont_id AS id,
+       ct.cont_nama AS nama,
+       IFNULL(ct.cont_alamat, '') AS alamat
+     FROM tcustomercontact cc
+     INNER JOIN tcontact ct ON ct.cont_id = cc.cc_cont_id
+     WHERE cc.cc_cust_id = ?
+     ORDER BY ct.cont_nama, ct.cont_id`,
+    [kode]
+  );
+
+  return { ...row, ispanel: Boolean(row.ispanel), namaMarketing, contacts };
 };
 
 // ── Save Data ────────────────────────────────────────────────────────
@@ -191,6 +220,7 @@ const saveData = async (payload, user) => {
     noSipa,
     masaSipa,
     marketing,
+    contactIds,
     cabang,
   } = payload;
 
@@ -276,6 +306,24 @@ const saveData = async (payload, user) => {
          VALUES (?, ?)`,
         [kode, marketing]
       );
+    }
+
+    // Simpan relasi contact ke tcustomercontact
+    if (Array.isArray(contactIds)) {
+      await conn.query(`DELETE FROM tcustomercontact WHERE cc_cust_id = ?`, [kode]);
+      const uniqueIds = [
+        ...new Set(
+          contactIds
+            .map((id) => Number(id))
+            .filter((n) => Number.isInteger(n) && n > 0)
+        ),
+      ];
+      for (const contId of uniqueIds) {
+        await conn.query(
+          `INSERT IGNORE INTO tcustomercontact (cc_cust_id, cc_cont_id) VALUES (?, ?)`,
+          [kode, contId]
+        );
+      }
     }
 
     await conn.commit();
@@ -367,6 +415,7 @@ module.exports = {
   getJenisCustomer,
   getGolonganCustomer,
   getArea,
+  getContacts,
   getMarketing,
   getDetailForm,
   saveData,

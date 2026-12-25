@@ -6,9 +6,10 @@ import { isAuthExpiredError } from "@/api/axios";
 import { useAuthStore } from "@/stores/authStore";
 import BaseForm from "@/components/BaseForm.vue";
 import SearchModal from "@/components/SearchModal.vue";
-import { IconUsers, IconSearch } from "@tabler/icons-vue";
+import { IconUsers, IconSearch, IconPlus, IconTrash } from "@tabler/icons-vue";
 import {
   customerFormApi,
+  type CustomerContact,
   type CustomerDocField,
   type CustomerForm,
 } from "@/api/daftar/customerFormApi";
@@ -22,7 +23,36 @@ const authStore = useAuthStore();
 const isEdit = computed(() => !!route.params.kode);
 const isLoading = ref(false);
 const isSaving = ref(false);
-const activeTab = ref<"utama" | "perizinan">("utama");
+const activeTab = ref<"utama" | "perizinan" | "contact">("utama");
+const linkedContacts = ref<CustomerContact[]>([]);
+const showContactModal = ref(false);
+const contactOptions = ref<CustomerContact[]>([]);
+const contactLoading = ref(false);
+
+const searchContacts = async (query: string) => {
+  contactLoading.value = true;
+  try {
+    contactOptions.value = await customerFormApi.getContacts(query || "");
+  } catch (e: any) {
+    if (isAuthExpiredError(e)) return;
+    toast.error("Gagal memuat daftar contact.");
+  } finally {
+    contactLoading.value = false;
+  }
+};
+
+const selectContact = (ct: CustomerContact) => {
+  if (linkedContacts.value.some((c) => c.id === ct.id)) {
+    toast.info(`Contact ${ct.nama} sudah ditambahkan.`);
+    return;
+  }
+  linkedContacts.value.push(ct);
+  showContactModal.value = false;
+};
+
+const removeContact = (id: number) => {
+  linkedContacts.value = linkedContacts.value.filter((c) => c.id !== id);
+};
 
 // ── Form State ───────────────────────────────────────────────────────
 const form = ref<CustomerForm>({
@@ -114,6 +144,7 @@ const loadData = async () => {
       kode: data.kode || kode,
       ispanel: Boolean(data.ispanel),
     };
+    linkedContacts.value = Array.isArray(data.contacts) ? data.contacts : [];
   } catch (e: any) {
     if (isAuthExpiredError(e)) return;
     toast.error(e.response?.data?.message || "Gagal memuat data customer.");
@@ -332,7 +363,10 @@ const confirmSave = async (action: "new" | "close") => {
   if (isSaving.value) return;
   isSaving.value = true;
   try {
-    await customerFormApi.save(form.value);
+    await customerFormApi.save({
+      ...form.value,
+      contactIds: linkedContacts.value.map((c) => c.id),
+    });
 
     const kode = form.value.kode.trim();
     for (const doc of DOC_FIELDS) {
@@ -401,6 +435,7 @@ const resetForm = () => {
   };
   pendingFiles.value = {};
   removedDocs.value = {};
+  linkedContacts.value = [];
 };
 
 const { handlePostSave } = useAfterSave({ onReset: resetForm });
@@ -440,6 +475,15 @@ onMounted(async () => {
           @click="activeTab = 'perizinan'"
         >
           Data Perizinan
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="cust-tab"
+          :class="{ 'cust-tab-active': activeTab === 'contact' }"
+          @click="activeTab = 'contact'"
+        >
+          Contact ({{ linkedContacts.length }})
         </button>
       </div>
 
@@ -765,8 +809,75 @@ onMounted(async () => {
           </div>
         </div>
       </fieldset>
+
+      <!-- ═══ CONTACT TERKAIT ═══ -->
+      <fieldset v-show="activeTab === 'contact'" class="cust-groupbox">
+        <legend class="cust-legend">Contact Terkait ({{ linkedContacts.length }})</legend>
+        <div class="cust-groupbody">
+          <div class="ct-toolbar">
+            <button
+              type="button"
+              class="btn-upload"
+              @click="showContactModal = true; searchContacts('')"
+            >
+              <IconPlus :size="13" />
+              Tambah Contact
+            </button>
+          </div>
+          <div class="ct-table-wrap">
+            <table class="ct-table">
+              <thead>
+                <tr>
+                  <th style="width: 45px" class="tc">No</th>
+                  <th style="min-width: 200px">Nama Contact</th>
+                  <th style="min-width: 260px">Alamat</th>
+                  <th style="width: 70px" class="tc">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(ct, idx) in linkedContacts" :key="ct.id">
+                  <td class="tc">{{ idx + 1 }}</td>
+                  <td>{{ ct.nama }}</td>
+                  <td>{{ ct.alamat }}</td>
+                  <td class="tc">
+                    <button
+                      type="button"
+                      class="btn-doc-act btn-doc-del"
+                      title="Hapus relasi contact"
+                      @click="removeContact(ct.id)"
+                    >
+                      <IconTrash :size="13" />
+                    </button>
+                  </td>
+                </tr>
+                <tr v-if="!linkedContacts.length">
+                  <td colspan="4" class="ct-empty">
+                    Belum ada contact terkait. Klik <strong>Tambah Contact</strong> untuk menambahkan.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </fieldset>
     </div>
   </BaseForm>
+
+  <!-- ═══ MODAL SEARCH CONTACT ═══ -->
+  <SearchModal
+    v-model="showContactModal"
+    title="Pilih Contact"
+    :columns="[
+      { key: 'nama', title: 'Nama Contact' },
+      { key: 'alamat', title: 'Alamat' },
+    ]"
+    :items="contactOptions"
+    :loading="contactLoading"
+    :server-search="true"
+    search-placeholder="Cari contact..."
+    @select="selectContact"
+    @search="searchContacts"
+  />
 
   <!-- ═══ MODAL SEARCH MARKETING ═══ -->
   <SearchModal
@@ -984,5 +1095,51 @@ onMounted(async () => {
 
 .btn-doc-del:hover {
   background: #fee2e2;
+}
+
+.ct-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 4px;
+}
+
+.ct-table-wrap {
+  border: 1px solid var(--ds-border, #a0aab8);
+  max-height: 320px;
+  overflow: auto;
+}
+
+.ct-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.ct-table thead tr {
+  background: var(--ds-primary, #0284c7);
+  color: #ffffff;
+}
+
+.ct-table th {
+  padding: 6px 8px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ct-table td {
+  padding: 5px 8px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.tc {
+  text-align: center !important;
+}
+
+.ct-empty {
+  text-align: center !important;
+  color: #9ca3af;
+  font-style: italic;
+  padding: 16px !important;
 }
 </style>

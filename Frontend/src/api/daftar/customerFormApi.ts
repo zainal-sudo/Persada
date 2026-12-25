@@ -2,6 +2,12 @@ import api from "@/api/axios";
 
 export type CustomerDocField = "sia" | "sipa" | "spesimen" | "npwp" | "ktp";
 
+export interface CustomerContact {
+  id: number;
+  nama: string;
+  alamat: string;
+}
+
 export interface CustomerForm {
   isEdit: boolean;
   kode: string;
@@ -38,6 +44,8 @@ export interface CustomerForm {
   blobKtpSize?: number;
   marketing: string;
   namaMarketing: string;
+  contacts?: CustomerContact[];
+  contactIds?: number[];
   cabang: string;
 }
 
@@ -55,6 +63,14 @@ export const customerFormApi = {
   getArea: async () => {
     const { data } = await api.get("/daftar/customer/form/area");
     return data.data as { kode: string; nama: string }[];
+  },
+
+  getContacts: async (search = ""): Promise<CustomerContact[]> => {
+    const { data } = await api.get<{ success: boolean; data: CustomerContact[] }>(
+      "/daftar/customer/form/contacts",
+      { params: { search } }
+    );
+    return data.data;
   },
 
   getMarketing: async (search: string) => {

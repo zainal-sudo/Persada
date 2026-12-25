@@ -22,6 +22,7 @@ const rawUpload = (req, res, next) => {
 router.get("/jenis-customer", verifyToken, checkPermission("view"), ctrl.getJenisCustomer);
 router.get("/golongan-customer", verifyToken, checkPermission("view"), ctrl.getGolonganCustomer);
 router.get("/area", verifyToken, checkPermission("view"), ctrl.getArea);
+router.get("/contacts", verifyToken, checkPermission("view"), ctrl.getContacts);
 router.get("/marketing", verifyToken, checkPermission("view"), ctrl.getMarketing);
 router.get("/:kode/dokumen/:field", verifyToken, checkPermission("view"), ctrl.getDokumen);
 router.put("/:kode/dokumen/:field", verifyToken, checkPermission("insert"), rawUpload, ctrl.uploadDokumen);

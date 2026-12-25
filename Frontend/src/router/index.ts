@@ -935,6 +935,39 @@ const router = createRouter({
     browseRoute: "customerBrowse",
   },
 },
+// ── Daftar Contact ───────────────────────────────────────────────
+{
+  path: "/daftar/contact",
+  name: "contactBrowse",
+  component: () => import("@/views/daftar/ContactView.vue"),
+  meta: {
+    layout: "DefaultLayout",
+    requiresAuth: true,
+    title: "Daftar Contact",
+  },
+},
+{
+  path: "/daftar/contact/create",
+  name: "contactCreate",
+  component: () => import("@/views/daftar/ContactFormView.vue"),
+  meta: {
+    layout: "DefaultLayout",
+    requiresAuth: true,
+    title: "Tambah Contact",
+    browseRoute: "contactBrowse",
+  },
+},
+{
+  path: "/daftar/contact/edit/:id",
+  name: "contactEdit",
+  component: () => import("@/views/daftar/ContactFormView.vue"),
+  meta: {
+    layout: "DefaultLayout",
+    requiresAuth: true,
+    title: "Ubah Contact",
+    browseRoute: "contactBrowse",
+  },
+},
 // ── Daftar Jenis Customer ─────────────────────────────────────────
 {
   path: "/daftar/jenis-customer",

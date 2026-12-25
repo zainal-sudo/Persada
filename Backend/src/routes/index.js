@@ -151,6 +151,8 @@ const ekspedisiFormRoutes = require("./daftar/ekspedisiFormRoutes");
 
 const divisiRoutes = require("./daftar/divisiRoutes");
 const divisiFormRoutes = require("./daftar/divisiFormRoutes");
+const contactRoutes = require("./daftar/contactRoutes");
+const contactFormRoutes = require("./daftar/contactFormRoutes");
 
 // PERSEDIAAN 
 
@@ -346,6 +348,8 @@ router.use("/daftar/ekspedisi/form", ekspedisiFormRoutes);
 
 router.use("/daftar/divisi", divisiRoutes);
 router.use("/daftar/divisi/form", divisiFormRoutes);
+router.use("/daftar/contact", contactRoutes);
+router.use("/daftar/contact/form", contactFormRoutes);
 
 router.use("/daftar/rekening", rekeningRoutes);
 router.use("/daftar/rekening/form", rekeningFormRoutes);
