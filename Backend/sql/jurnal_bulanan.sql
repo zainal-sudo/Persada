@@ -1,4 +1,4 @@
-USE AMPersada;
+USE ampersada;
 
 DROP PROCEDURE IF EXISTS sp_cek_bpb_terinvoice;
 

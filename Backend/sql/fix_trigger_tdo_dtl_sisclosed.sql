@@ -9,7 +9,7 @@
 --
 -- Fix: hitung seluruh baris detail SO (tanpa filter brg_kode).
 -- SO hanya closed bila SEMUA item-nya sudah terkirim penuh / di-close manual.
-USE AMPersada;
+USE ampersada;
 
 DROP TRIGGER IF EXISTS tdo_dtl_after_insert;
 

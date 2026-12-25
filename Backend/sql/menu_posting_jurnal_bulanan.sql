@@ -1,4 +1,4 @@
-USE AMPersada;
+USE ampersada;
 
 SET @mp_utility := (SELECT mp_id FROM tmenuparent WHERE mp_nama = 'Utility' LIMIT 1);
 

@@ -2,7 +2,7 @@
 -- Caption menu (sidebar & menu bar) diambil dari MEN_NAMA2.
 -- Ubah label teknis 'PostingJurnalBulanan1' menjadi caption yang mudah dibaca.
 
-USE AMPersada;
+USE ampersada;
 
 UPDATE tmenu
    SET MEN_NAMA2 = 'Posting Jurnal Bulanan',
