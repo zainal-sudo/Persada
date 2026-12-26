@@ -8,7 +8,7 @@ import BaseForm from "@/components/BaseForm.vue";
 import SearchModal from "@/components/SearchModal.vue";
 import { IconShoppingBag, IconSearch, IconPlus, IconTrash, IconAlertTriangle, IconHistory, IconFilter, IconAdjustmentsHorizontal } from "@tabler/icons-vue";
 import ColumnFilter, { type ColumnFilterValue } from "@/components/ColumnFilter.vue";
-import { soFormApi, type SOForm, type SODetail } from "@/api/penjualan/soFormApi";
+import { soFormApi, type SOForm, type SODetail, type SettingHargaOption } from "@/api/penjualan/soFormApi";
 import { divisiApi } from "@/api/daftar/divisiApi";
 import { useAfterSave } from "@/composables/useAfterSave";
 import { useDetailGrid } from "@/composables/useDetailGrid";
@@ -53,6 +53,8 @@ const form = ref<SOForm>({
   memo: "",
   cusKode: "",
   cusNama: "",
+  contId: null,
+  contNama: "",
   alamat: "",
   shipAddress: "",
   slsKode: "",
@@ -87,6 +89,26 @@ const customerLoading = ref(false);
 const barangLoading = ref(false);
 // Rayon milik salesman yang dipilih (dari tsalesmanaktif_dtl)
 const rayonOptions = ref<{ kode: string; nama: string }[]>([]);
+const isOutletPanel = ref(false);
+const contactOptions = ref<{ id: number; nama: string; alamat: string }[]>([]);
+
+const loadContactsByOutlet = async (cusKode: string) => {
+  if (!cusKode) {
+    contactOptions.value = [];
+    return;
+  }
+  try {
+    contactOptions.value = await soFormApi.getContacts(cusKode);
+  } catch (e: any) {
+    if (isAuthExpiredError(e)) return;
+    contactOptions.value = [];
+  }
+};
+
+const onContactChange = () => {
+  const ct = contactOptions.value.find((c) => c.id === form.value.contId);
+  form.value.contNama = ct?.nama || "";
+};
 
 // ── Modal State ──────────────────────────────────────────────────────
 const showCustomerModal = ref(false);
@@ -102,6 +124,45 @@ const showRiwayatHargaModal = ref(false);
 const riwayatHargaItems = ref<any[]>([]);
 const riwayatHargaLoading = ref(false);
 const riwayatHargaIndex = ref(-1);
+
+// ── Setting Harga Combo State ───────────────────────────────────────
+const settingHargaList = ref<SettingHargaOption[]>([]);
+
+const loadSettingHargaList = async () => {
+  try {
+    settingHargaList.value = await soFormApi.getSettingHargaList();
+  } catch (e: any) {
+    if (isAuthExpiredError(e)) return;
+    settingHargaList.value = [];
+  }
+};
+
+const hitungHargaSetting = (d: SODetail, opt: SettingHargaOption): number => {
+  const dasar = Number(d.hargaDasar) || 0;
+  const nilai = Number(opt.nilai) || 0;
+  const bulat = Number(opt.pembulatan) || 0;
+  if (dasar <= 0 || nilai <= 0) return 0;
+  const raw = opt.operasi === "BAGI" ? dasar / nilai : dasar * nilai;
+  return bulat > 0 ? Math.ceil(raw / bulat) * bulat : Math.round(raw * 100) / 100;
+};
+
+const onSettingHargaChange = (idx: number, e: Event) => {
+  const d = form.value.detail[idx];
+  if (!d || Number(d.isKonsinyasi) === 1) return;
+  const val = (e.target as HTMLSelectElement).value;
+  if (!val) {
+    d.shId = null;
+    d.shKode = "";
+    return;
+  }
+  const opt = settingHargaList.value.find((o) => String(o.id) === String(val));
+  if (!opt) return;
+  d.shId = opt.id;
+  d.shKode = opt.kode;
+  d.harga = hitungHargaSetting(d, opt);
+  d.total = (Number(d.qty) || 0) * d.harga * (100 - (Number(d.discPr) || 0)) / 100;
+  hitung();
+};
 
 const openRiwayatHargaModal = async (idx: number) => {
   const d = form.value.detail[idx];
@@ -422,10 +483,39 @@ const selectCustomer = async (cust: any) => {
     if (isAuthExpiredError(e)) return;
   }
 
+  const wasPanel = isOutletPanel.value;
+  const nowPanel = Number(cust.ispanel) === 1;
+  isOutletPanel.value = nowPanel;
+
   form.value.cusKode = cust.kode;
   form.value.cusNama = cust.nama;
+  form.value.contId = null;
+  form.value.contNama = "";
   form.value.alamat = cust.alamat || "";
   form.value.shipAddress = cust.shipAddress || "";
+  loadContactsByOutlet(cust.kode);
+
+  if (nowPanel) {
+    // Outlet panel: Sales & Area otomatis dari master outlet dan readonly
+    form.value.slaKode = cust.slaKode || "";
+    form.value.slaNama = cust.slaNama || "";
+    const sla = salesmanAktifOptions.value.find((s) => s.kode === form.value.slaKode);
+    const list: { kode: string; nama: string }[] = sla?.rayons ? [...sla.rayons] : [];
+    if (cust.slsKode && !list.some((r) => r.kode === cust.slsKode)) {
+      list.unshift({ kode: cust.slsKode, nama: cust.slsNama || cust.slsKode });
+    }
+    rayonOptions.value = list;
+    form.value.slsKode = cust.slsKode || "";
+    form.value.slsNama = cust.slsNama || cust.slsKode || "";
+  } else if (wasPanel) {
+    // Berpindah dari outlet panel ke non-panel: kosongkan agar user mengisi sendiri
+    form.value.slaKode = "";
+    form.value.slaNama = "";
+    form.value.slsKode = "";
+    form.value.slsNama = "";
+    rayonOptions.value = [];
+  }
+
   showCustomerModal.value = false;
 };
 
@@ -462,19 +552,27 @@ const openBarangModal = (idx: number) => {
 };
 
 const selectBarang = (brg: any) => {
-  if (isAddRowMode.value) {
-    const harga = form.value.isTax === 1
+  const isKonsinyasi = Number(brg.isKonsinyasi) === 1 ? 1 : 0;
+  const hargaBrg = isKonsinyasi
+    ? Number(brg.hrgJualMaster ?? brg.hargaJual) || 0
+    : (form.value.isTax === 1
       ? Number(brg.hargaJual)
-      : Number(brg.hargaJual) * getAngkaPPN(form.value.tanggal);
+      : Number(brg.hargaJual) * getAngkaPPN(form.value.tanggal));
+
+  if (isAddRowMode.value) {
     form.value.detail.push({
       no: form.value.detail.length + 1,
       brgKode: brg.kode,
       brgNama: brg.nama,
       satuan: brg.satuan,
       qty: 1,
-      harga: harga,
+      harga: hargaBrg,
+      shId: null,
+      shKode: "",
+      isKonsinyasi,
+      hargaDasar: Number(brg.hargaDasar) || 0,
       discPr: 0,
-      total: harga,
+      total: hargaBrg,
       keterangan: "",
     });
     isAddRowMode.value = false;
@@ -485,9 +583,11 @@ const selectBarang = (brg: any) => {
     d.brgKode = brg.kode;
     d.brgNama = brg.nama;
     d.satuan = brg.satuan;
-    d.harga = form.value.isTax === 1
-      ? Number(brg.hargaJual)
-      : Number(brg.hargaJual) * getAngkaPPN(form.value.tanggal);
+    d.harga = hargaBrg;
+    d.shId = null;
+    d.shKode = "";
+    d.isKonsinyasi = isKonsinyasi;
+    d.hargaDasar = Number(brg.hargaDasar) || 0;
     d.discPr = 0;
     d.total = d.qty * d.harga;
   }
@@ -551,9 +651,12 @@ const filteredTambahDetailItems = computed(() => {
 // Paritas selectBarang mode add-row: qty awal 1, harga sesuai isTax.
 const addBrgRow = (brg: any): boolean => {
   if (form.value.detail.some((x) => x.brgKode === brg.kode)) return false;
-  const harga = form.value.isTax === 1
-    ? Number(brg.hargaJual)
-    : Number(brg.hargaJual) * getAngkaPPN(form.value.tanggal);
+  const isKonsinyasi = Number(brg.isKonsinyasi) === 1 ? 1 : 0;
+  const harga = isKonsinyasi
+    ? Number(brg.hrgJualMaster ?? brg.hargaJual) || 0
+    : (form.value.isTax === 1
+      ? Number(brg.hargaJual)
+      : Number(brg.hargaJual) * getAngkaPPN(form.value.tanggal));
   form.value.detail.push({
     no: form.value.detail.length + 1,
     brgKode: brg.kode,
@@ -561,6 +664,10 @@ const addBrgRow = (brg: any): boolean => {
     satuan: brg.satuan,
     qty: 1,
     harga: harga,
+    shId: null,
+    shKode: "",
+    isKonsinyasi,
+    hargaDasar: Number(brg.hargaDasar) || 0,
     discPr: 0,
     total: harga,
     keterangan: "",
@@ -1045,6 +1152,8 @@ const loadData = async () => {
       tanggal: data.tanggal || today,
       cusKode: data.cusKode || "",
       cusNama: data.cusNama || "",
+      contId: data.contId ? Number(data.contId) : null,
+      contNama: data.contNama || "",
       alamat: data.alamat || "",
       slsKode: data.slsKode || "",
       slsNama: data.slsNama || "",
@@ -1053,12 +1162,25 @@ const loadData = async () => {
       detail: data.detail || [],
     };
 
+    isOutletPanel.value = Number((data as any).cusIsPanel) === 1;
+    await loadContactsByOutlet(form.value.cusKode);
+    if (form.value.contId && !contactOptions.value.some((c) => c.id === form.value.contId)) {
+      contactOptions.value.unshift({
+        id: form.value.contId,
+        nama: form.value.contNama || `Contact #${form.value.contId}`,
+        alamat: "",
+      });
+    }
     // Sinkronkan rayon options dari salesman aktif yang dipilih
     const salesman = salesmanAktifOptions.value.find(s => s.kode === form.value.slaKode);
-    rayonOptions.value = salesman?.rayons || [];
+    const list: { kode: string; nama: string }[] = salesman?.rayons ? [...salesman.rayons] : [];
+    if (form.value.slsKode && !list.some((r) => r.kode === form.value.slsKode)) {
+      list.unshift({ kode: form.value.slsKode, nama: form.value.slsNama || form.value.slsKode });
+    }
+    rayonOptions.value = list;
     if (form.value.slsKode) {
       const rayon = rayonOptions.value.find(r => r.kode === form.value.slsKode);
-      if (rayon) form.value.slsNama = rayon.nama;
+      form.value.slsNama = rayon?.nama || form.value.slsNama || form.value.slsKode;
     }
 
     // Set customer options (kalau belum ada)
@@ -1094,6 +1216,8 @@ const resetForm = () => {
     memo: "",
     cusKode: "",
     cusNama: "",
+    contId: null,
+    contNama: "",
     alamat: "",
     shipAddress: "",
     slsKode: "",
@@ -1114,6 +1238,8 @@ const resetForm = () => {
     detail: [],
   };
   rayonOptions.value = [];
+  isOutletPanel.value = false;
+  contactOptions.value = [];
   loadNomor();
   nextTick(() => {
     document.querySelector<HTMLButtonElement>(".so-header .btn-search")?.focus();
@@ -1128,6 +1254,7 @@ const DETAIL_COL_WIDTHS = [
   { key: 'satuan', width: 60 },
   { key: 'qty', width: 60 },
   { key: 'harga', width: 100 },
+  { key: 'shKode', width: 175 },
   { key: 'disc', width: 60 },
   { key: 'total', width: 100 },
   { key: 'keterangan', width: 130 },
@@ -1144,7 +1271,7 @@ const { handlePostSave } = useAfterSave({ onReset: resetForm });
 
 // ── Init ─────────────────────────────────────────────────────────────
 onMounted(async () => {
-  await loadOptions();
+  await Promise.all([loadOptions(), loadSettingHargaList()]);
   await loadData();
   // Fokuskan langsung ke pencarian Customer saat membuat SO baru,
   // supaya user bisa langsung mengetik tanpa klik dulu.
@@ -1192,12 +1319,36 @@ onMounted(async () => {
               <label class="f-lbl">Ship Address</label>
               <input v-model="form.shipAddress" class="f-inp" />
             </div>
+            <div class="f-row">
+              <label class="f-lbl">Contact</label>
+              <div class="combo-group">
+                <select
+                  v-model="form.contId"
+                  class="f-inp combo-nama"
+                  :disabled="!form.cusKode"
+                  @change="onContactChange"
+                >
+                  <option :value="null">
+                    {{ !form.cusKode ? 'Pilih Outlet dulu...' : (contactOptions.length ? '-- Pilih Contact --' : 'Outlet tanpa contact') }}
+                  </option>
+                  <option v-for="ct in contactOptions" :key="ct.id" :value="ct.id">
+                    {{ ct.nama }}
+                  </option>
+                </select>
+              </div>
+            </div>
             <div class="f-row" :class="{ 'field-error': slaError }">
               <label class="f-lbl">Salesman <span class="req">*</span></label>
               <div class="combo-group">
                 <input :value="form.slaKode" class="f-inp combo-kode readonly-bg" readonly placeholder="Kode" />
                 <input :value="form.slaNama" class="f-inp combo-nama readonly-bg" readonly placeholder="Pilih Salesman..." />
-                <button class="btn-search" type="button" @click="showSalesmanModal = true">
+                <button
+                  class="btn-search"
+                  type="button"
+                  :disabled="isOutletPanel"
+                  :title="isOutletPanel ? 'Otomatis dari master outlet panel' : 'Pilih Salesman'"
+                  @click="!isOutletPanel && (showSalesmanModal = true)"
+                >
                   <IconSearch :size="13" />
                 </button>
               </div>
@@ -1208,11 +1359,12 @@ onMounted(async () => {
                 <select
                   v-model="form.slsKode"
                   class="f-inp combo-nama"
-                  :disabled="rayonOptions.length === 0"
+                  :class="{ 'readonly-bg': isOutletPanel }"
+                  :disabled="isOutletPanel || rayonOptions.length === 0"
                   @change="onRayonChange"
                 >
                   <option v-if="rayonOptions.length === 0" value="">
-                    {{ form.slaKode ? 'Salesman tanpa rayon' : 'Pilih Salesman dulu...' }}
+                    {{ isOutletPanel ? '-' : (form.slaKode ? 'Salesman tanpa rayon' : 'Pilih Salesman dulu...') }}
                   </option>
                   <option v-for="r in rayonOptions" :key="r.kode" :value="r.kode">
                     {{ r.nama || r.kode }}
@@ -1298,6 +1450,7 @@ onMounted(async () => {
                   <th :style="detailColWidthStyle('satuan')" class="tc">Satuan</th>
                   <th :style="detailColWidthStyle('qty')" class="tr">QTY</th>
                   <th :style="detailColWidthStyle('harga')" class="tr">Harga</th>
+                  <th :style="detailColWidthStyle('shKode')" class="tc">Setting Harga</th>
                   <th :style="detailColWidthStyle('disc')" class="tr">Disc%</th>
                   <th :style="detailColWidthStyle('total')" class="tr">Total</th>
                   <th :style="detailColWidthStyle('keterangan')">Keterangan</th>
@@ -1323,22 +1476,32 @@ onMounted(async () => {
                   <td class="tc cell-muted" :style="detailColWidthStyle('satuan')">{{ d.satuan }}</td>
                   <td :style="detailColWidthStyle('qty')"><input type="text" inputmode="numeric" class="cell-inp tr" :id="soCellId('qty', idx)" :class="{ 'cell-active': isActiveCell(idx, 'qty') }" :value="getInputValue('qty-' + idx, d.qty, 0)" @focus="soOnGridFocus('qty', idx); startEdit('qty-' + idx, $event, d.qty)" @input="onQtyInput($event, d, idx)" @blur="endEdit('qty-' + idx, $event, d.qty, 0); soGridBlur()" /></td>
                   <td :style="detailColWidthStyle('harga')">
-                    <div class="cell-search">
-                      <input
-                        type="text"
-                        inputmode="decimal"
-                        class="cell-inp tr"
-                        :id="soCellId('harga', idx)"
-                        :class="{ 'cell-active': isActiveCell(idx, 'harga') }"
-                        :value="getInputValue('harga-' + idx, d.harga)"
-                        @focus="soOnGridFocus('harga', idx); startEdit('harga-' + idx, $event, d.harga)"
-                        @input="onHargaInput($event, d, idx)"
-                        @blur="endEdit('harga-' + idx, $event, d.harga); validateLastCost(d); soGridBlur()"
-                      />
-                      <button class="cell-btn cell-btn-harga" type="button" title="Riwayat Harga" @click="openRiwayatHargaModal(idx)">
-                        <IconHistory :size="11" />
-                      </button>
-                    </div>
+                    <input
+                      type="text"
+                      inputmode="decimal"
+                      class="cell-inp tr"
+                      :id="soCellId('harga', idx)"
+                      :class="{ 'cell-active': isActiveCell(idx, 'harga') }"
+                      :value="getInputValue('harga-' + idx, d.harga)"
+                      @focus="soOnGridFocus('harga', idx); startEdit('harga-' + idx, $event, d.harga)"
+                      @input="onHargaInput($event, d, idx)"
+                      @blur="endEdit('harga-' + idx, $event, d.harga); validateLastCost(d); soGridBlur()"
+                    />
+                  </td>
+                  <td class="tc" :style="detailColWidthStyle('shKode')">
+                    <span v-if="Number(d.isKonsinyasi) === 1" class="sh-kode-tag sh-kode-readonly" title="Barang konsinyasi: harga dari master barang">Konsinyasi</span>
+                    <select
+                      v-else
+                      class="cell-inp sh-select"
+                      :value="d.shId || ''"
+                      :disabled="!d.brgKode"
+                      @change="onSettingHargaChange(idx, $event)"
+                    >
+                      <option value="">-- Pilih --</option>
+                      <option v-for="opt in settingHargaList" :key="opt.id" :value="opt.id">
+                        {{ opt.nama }} — Rp {{ fmt(hitungHargaSetting(d, opt)) }}
+                      </option>
+                    </select>
                   </td>
                   <td :style="detailColWidthStyle('disc')">
                     <input
@@ -1362,7 +1525,7 @@ onMounted(async () => {
                   </td>
                 </tr>
                 <tr v-if="form.detail.length === 0">
-                  <td colspan="10" class="empty-state">
+                  <td colspan="11" class="empty-state">
                     Belum ada barang. Klik <strong>"Tambah Detail"</strong> untuk mulai mengisi.
                   </td>
                 </tr>
@@ -2353,6 +2516,29 @@ textarea:focus-visible {
   font-size: 12px;
 }
 
+.sh-select {
+  width: 100%;
+  font-size: 11px;
+  padding: 0 4px;
+  height: 22px;
+}
+.sh-kode-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #0369a1;
+  background: #e0f2fe;
+  border: 1px solid #bae6fd;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.sh-kode-readonly {
+  color: #64748b;
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
 .riwayat-harga-table-wrap {
   max-height: 320px;
   overflow-y: auto;

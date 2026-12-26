@@ -1,15 +1,57 @@
 // services/penjualan/soFormService.js
 const db = require("../../config/database");
 
+// ── Lookup Contact by Outlet (tabel tcustomercontact + tcontact) ─────
+const getContactsByOutlet = async (cusKode = "") => {
+  const kode = String(cusKode || "").trim();
+  if (!kode) return [];
+  const [rows] = await db.query(
+    `SELECT c.cont_id AS id,
+            c.cont_nama AS nama,
+            IFNULL(c.cont_alamat, '') AS alamat
+     FROM tcustomercontact cc
+     INNER JOIN tcontact c ON c.cont_id = cc.cc_cont_id
+     WHERE cc.cc_cust_id = ?
+     ORDER BY c.cont_nama, c.cont_id`,
+    [kode]
+  );
+  return rows;
+};
+
 // ── Lookup Customer ──────────────────────────────────────────────────
 const getCustomer = async (search = "") => {
   const [rows] = await db.query(
-    `SELECT cus_kode AS kode, cus_nama AS nama, cus_alamat AS alamat,
-            cus_shipaddress AS shipAddress, cus_jc_kode AS jenisCustomer,
-            cus_locked AS locked
-     FROM tcustomer
-     WHERE cus_nama LIKE ? OR cus_kode LIKE ?
-     ORDER BY cus_nama LIMIT 50`,
+    `SELECT c.cus_kode AS kode,
+            c.cus_nama AS nama,
+            c.cus_alamat AS alamat,
+            c.cus_shipaddress AS shipAddress,
+            c.cus_jc_kode AS jenisCustomer,
+            c.cus_locked AS locked,
+            IFNULL(c.cus_ispanel, 0) AS ispanel,
+            IFNULL(c.cus_sls_kode, '') AS slsKode,
+            IFNULL(a.sls_nama, '') AS slsNama,
+            IFNULL((
+              SELECT sa.sla_kode
+              FROM tsalescustomer sc
+              INNER JOIN tsalesmanaktif sa
+                ON sa.sla_sls_kode = sc.sc_sls_kode
+               AND sa.sla_isaktif = 1
+              WHERE sc.sc_cus_kode = c.cus_kode
+              LIMIT 1
+            ), '') AS slaKode,
+            IFNULL((
+              SELECT sa.sla_nama
+              FROM tsalescustomer sc
+              INNER JOIN tsalesmanaktif sa
+                ON sa.sla_sls_kode = sc.sc_sls_kode
+               AND sa.sla_isaktif = 1
+              WHERE sc.sc_cus_kode = c.cus_kode
+              LIMIT 1
+            ), '') AS slaNama
+     FROM tcustomer c
+     LEFT JOIN tsalesman a ON a.sls_kode = c.cus_sls_kode
+     WHERE c.cus_nama LIKE ? OR c.cus_kode LIKE ?
+     ORDER BY c.cus_nama LIMIT 50`,
     [`%${search}%`, `%${search}%`]
   );
   return rows;
@@ -67,7 +109,13 @@ const getBarang = async (search = "", jenisCustomer = "", divKode = "") => {
   }
   const [rows] = await db.query(
     `SELECT b.brg_kode AS kode, b.brg_nama AS nama, b.brg_satuan AS satuan,
-            IFNULL(h.hjj_hargajual, b.brg_hrgjual) AS hargaJual,
+            IF(IFNULL(b.brg_iskonsinyasi, 0) = 1, IFNULL(b.brg_hrgjual, 0), IFNULL(h.hjj_hargajual, b.brg_hrgjual)) AS hargaJual,
+            IFNULL(b.brg_hrgjual, 0) AS hrgJualMaster,
+            IFNULL(b.brg_iskonsinyasi, 0) AS isKonsinyasi,
+            COALESCE(
+              (SELECT MAX(id2.invd_harga) FROM tinv_dtl id2 WHERE id2.invd_brg_kode = b.brg_kode AND id2.invd_harga > 0),
+              IFNULL(b.brg_hrgbeli, 0)
+            ) AS hargaDasar,
             IFNULL(b.brg_disc_sales, 0) AS discSales
      FROM tbarang b
      LEFT JOIN thargajualjenis h
@@ -285,6 +333,7 @@ const getDetailForm = async (nomor) => {
             DATE_FORMAT(so_tanggal, '%Y-%m-%d') AS tanggal,
             IFNULL(so_memo, '') AS memo, 
             IFNULL(so_cus_kode, '') AS cusKode, 
+            so_cont_id AS contId,
             IFNULL(so_shipaddress, '') AS shipAddress, 
             IFNULL(so_sls_kode, '') AS slsKode, 
             IFNULL(so_sla_kode, '') AS slaKode,
@@ -306,7 +355,7 @@ const getDetailForm = async (nomor) => {
 
   // Ambil nama customer
   const [[customer]] = await db.query(
-    `SELECT cus_nama AS cusNama, cus_alamat AS alamat 
+    `SELECT cus_nama AS cusNama, cus_alamat AS alamat, IFNULL(cus_ispanel, 0) AS ispanel
      FROM tcustomer WHERE cus_kode = ? LIMIT 1`,
     [h.cusKode]
   );
@@ -329,14 +378,32 @@ const getDetailForm = async (nomor) => {
     [h.rekDp]
   );
 
+  // Ambil nama contact (jika ada)
+  let contNama = "";
+  if (h.contId) {
+    const [[ct]] = await db.query(
+      `SELECT cont_nama AS nama FROM tcontact WHERE cont_id = ? LIMIT 1`,
+      [h.contId]
+    );
+    contNama = ct?.nama || "";
+  }
+
   const [detail] = await db.query(
     `SELECT d.sod_brg_kode AS brgKode, b.brg_nama AS brgNama,
             d.sod_brg_satuan AS satuan, d.sod_qty AS qty,
             d.sod_harga AS harga, d.sod_discpr AS discPr,
             d.sod_keterangan AS keterangan,
+            d.sod_sh_id AS shId,
+            IFNULL(sh.sh_kode, '') AS shKode,
+            IFNULL(b.brg_iskonsinyasi, 0) AS isKonsinyasi,
+            COALESCE(
+              (SELECT MAX(id2.invd_harga) FROM tinv_dtl id2 WHERE id2.invd_brg_kode = d.sod_brg_kode AND id2.invd_harga > 0),
+              IFNULL(b.brg_hrgbeli, 0)
+            ) AS hargaDasar,
             ROUND(d.sod_harga * d.sod_qty * (100 - IFNULL(d.sod_discpr,0)) / 100, 2) AS total
      FROM tso_dtl d
      LEFT JOIN tbarang b ON b.brg_kode = d.sod_brg_kode
+     LEFT JOIN tsettingharga sh ON sh.sh_id = d.sod_sh_id
      WHERE d.sod_so_nomor = ?
      ORDER BY d.sod_nourut ASC`,
     [nomor]
@@ -346,6 +413,9 @@ const getDetailForm = async (nomor) => {
     ...h,
     cusNama: customer?.cusNama || "",
     alamat: customer?.alamat || "",
+    cusIsPanel: Number(customer?.ispanel) === 1 ? 1 : 0,
+    contId: h.contId || null,
+    contNama,
     slaNama: salesmanAktif?.slaNama || "",
     slsNama: salesman?.slsNama || "",
     rekNama: rekening?.rekNama || "",
@@ -356,10 +426,12 @@ const getDetailForm = async (nomor) => {
 // ── Save Data ────────────────────────────────────────────────────────
 const saveData = async (payload, user) => {
   const {
-    isEdit, nomor, tanggal, memo, cusKode, shipAddress,
+    isEdit, nomor, tanggal, memo, cusKode, contId, shipAddress,
     slsKode, slaKode, discFaktur, discFakturPr, amount, taxAmount,
     dp, rekDp, isTax, isEcer, isProforma, divKode, detail,
   } = payload;
+
+  const contIdVal = contId ? Number(contId) : null;
 
   if (!divKode) {
     throw new Error("Divisi wajib dipilih.");
@@ -383,7 +455,7 @@ const saveData = async (payload, user) => {
 
       await conn.query(
         `UPDATE tso_hdr SET
-           so_tanggal = ?, so_memo = ?, so_cus_kode = ?, so_shipaddress = ?,
+           so_tanggal = ?, so_memo = ?, so_cus_kode = ?, so_cont_id = ?, so_shipaddress = ?,
            so_sls_kode = ?, so_sla_kode = ?, so_disc_faktur = ?,
            so_disc_fakturpr = ?, so_amount = ?, so_taxamount = ?,
            so_dp = ?, so_rek_dp = ?, so_istax = ?, so_isecer = ?,
@@ -391,7 +463,7 @@ const saveData = async (payload, user) => {
            date_modified = NOW(), user_modified = ?
          WHERE so_nomor = ?`,
         [
-          tanggal, memo, cusKode, shipAddress, slsKode, slaKode,
+          tanggal, memo, cusKode, contIdVal, shipAddress, slsKode, slaKode,
           discFaktur, discFakturPr, amount, taxAmount, dp, rekDp,
           isTax, isEcer, isProforma, divKode, user.kode, nomor,
         ]
@@ -400,13 +472,13 @@ const saveData = async (payload, user) => {
       actualNomor = await getMaxNomor(tanggal, isTax, divKode);
       await conn.query(
         `INSERT INTO tso_hdr
-           (so_nomor, so_tanggal, so_memo, so_cus_kode, so_shipaddress,
+           (so_nomor, so_tanggal, so_memo, so_cus_kode, so_cont_id, so_shipaddress,
             so_sls_kode, so_sla_kode, so_disc_faktur, so_disc_fakturpr,
             so_amount, so_taxamount, so_dp, so_rek_dp, so_istax,
             so_isecer, so_isproforma, so_div_kode, date_create, user_create)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?)`,
         [
-          actualNomor, tanggal, memo, cusKode, shipAddress, slsKode,
+          actualNomor, tanggal, memo, cusKode, contIdVal, shipAddress, slsKode,
           slaKode, discFaktur, discFakturPr, amount, taxAmount, dp,
           rekDp, isTax, isEcer, isProforma, divKode, user.kode,
         ]
@@ -420,11 +492,11 @@ const saveData = async (payload, user) => {
       await conn.query(
         `INSERT INTO tso_dtl
            (sod_so_nomor, sod_brg_kode, sod_brg_satuan, sod_qty,
-            sod_discpr, sod_harga, sod_keterangan, sod_nourut)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+            sod_discpr, sod_harga, sod_keterangan, sod_sh_id, sod_nourut)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           actualNomor, d.brgKode, d.satuan, d.qty, d.discPr,
-          d.harga, d.keterangan || "", nourut,
+          d.harga, d.keterangan || "", d.shId ? Number(d.shId) : null, nourut,
         ]
       );
       nourut++;
@@ -462,6 +534,64 @@ const getRiwayatHarga = async (brgKode, cusKode, excludeNomor = "") => {
   return rows;
 };
 
+const getSettingHargaList = async () => {
+  const [items] = await db.query(
+    `SELECT
+       sh_id AS id,
+       sh_kode AS kode,
+       sh_nama AS nama,
+       sh_operasi AS operasi,
+       sh_nilai AS nilai,
+       sh_pembulatan AS pembulatan
+     FROM tsettingharga
+     ORDER BY sh_id ASC`
+  );
+  return items;
+};
+
+const getSettingHargaOptions = async (brgKode) => {
+  const kode = Number(brgKode);
+  if (!Number.isInteger(kode) || kode <= 0) {
+    throw new Error("Kode barang tidak valid.");
+  }
+
+  const [[invRow]] = await db.query(
+    `SELECT MAX(invd_harga) AS maxHarga
+     FROM tinv_dtl
+     WHERE invd_brg_kode = ? AND invd_harga > 0`,
+    [kode]
+  );
+
+  let hargaDasar = Number(invRow?.maxHarga) || 0;
+  let sumberHargaDasar = hargaDasar > 0 ? "tinv_dtl" : "kosong";
+
+  if (hargaDasar <= 0) {
+    const [[brgRow]] = await db.query(
+      `SELECT IFNULL(brg_hrgbeli, 0) AS hrgBeli FROM tbarang WHERE brg_kode = ? LIMIT 1`,
+      [kode]
+    );
+    const hrgBeli = Number(brgRow?.hrgBeli) || 0;
+    if (hrgBeli > 0) {
+      hargaDasar = hrgBeli;
+      sumberHargaDasar = "tbarang";
+    }
+  }
+
+  const [items] = await db.query(
+    `SELECT
+       sh_id AS id,
+       sh_kode AS kode,
+       sh_nama AS nama,
+       sh_operasi AS operasi,
+       sh_nilai AS nilai,
+       sh_pembulatan AS pembulatan
+     FROM tsettingharga
+     ORDER BY sh_id ASC`
+  );
+
+  return { hargaDasar, sumberHargaDasar, items };
+};
+
 module.exports = {
   getCustomer,
   getSalesmanAktif,
@@ -477,4 +607,7 @@ module.exports = {
   getDetailForm,
   saveData,
   getRiwayatHarga,
+  getSettingHargaList,
+  getSettingHargaOptions,
+  getContactsByOutlet,
 };

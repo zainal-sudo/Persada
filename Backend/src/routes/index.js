@@ -34,6 +34,7 @@ const generatePoBpbKonsinyasiRoutes = require("./pembelian/generatePoBpbKonsinya
 
 // ── Daftar Routes ──
 const costCenterRoutes = require("./daftar/costCenterRoutes");
+const settingHargaRoutes = require("./daftar/settingHargaRoutes");
 
 // ── Transaksi Routes ──
 const soRoutes = require("./penjualan/soRoutes");
@@ -416,6 +417,7 @@ router.use("/bukubesar/list-jurnal", listJurnalRoutes);
 
 // SETTING
 router.use("/setting/perusahaan", perusahaanRoutes);
+router.use("/daftar/setting-harga", settingHargaRoutes);
 
 // KOMISI
 router.use("/komisi/salesman", komisiSalesmanRoutes);

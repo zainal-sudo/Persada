@@ -9,6 +9,10 @@ export interface FPDetail {
   qty: number;
   satuan: string;
   harga: number;
+  shId?: number | null;
+  shKode?: string;
+  isKonsinyasi?: number | boolean;
+  hargaDasar?: number;
   discPr: number;
   total: number;
   expired: string;
@@ -161,6 +165,20 @@ export const fpFormApi = {
   getRiwayatHarga: async (brgKode: number, cusKode: string, excludeNomor: string = "") => {
     const { data } = await api.get("/penjualan/fp/form/riwayat-harga", {
       params: { brgKode, cusKode, excludeNomor },
+    });
+    return data.data;
+  },
+
+  // GET /api/penjualan/fp/form/setting-harga-list
+  getSettingHargaList: async () => {
+    const { data } = await api.get("/penjualan/fp/form/setting-harga-list");
+    return data.data || [];
+  },
+
+  // GET /api/penjualan/fp/form/setting-harga-options?brgKode=
+  getSettingHargaOptions: async (brgKode: number) => {
+    const { data } = await api.get("/penjualan/fp/form/setting-harga-options", {
+      params: { brgKode },
     });
     return data.data;
   },

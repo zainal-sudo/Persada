@@ -93,7 +93,7 @@ const loadSO = async (nomorSO) => {
   // Harga/disc tetap dari tso_dtl (harga di-set di SO, bukan di DO).
   const [rows] = await db.query(
     `SELECT x.brgKode, x.brgNama, x.satuan, x.qty, x.harga, x.discPr, x.hrgMin,
-            x.expired, x.idBatch, x.gudang
+            x.expired, x.idBatch, x.gudang, x.shId, x.shKode, x.isKonsinyasi, x.hargaDasar
      FROM (
        SELECT d.sod_brg_kode AS brgKode,
               b.brg_nama AS brgNama,
@@ -102,6 +102,13 @@ const loadSO = async (nomorSO) => {
               d.sod_harga AS harga,
               d.sod_discpr AS discPr,
               b.brg_harga_min AS hrgMin,
+              d.sod_sh_id AS shId,
+              IFNULL(sh.sh_kode, '') AS shKode,
+              IFNULL(b.brg_iskonsinyasi, 0) AS isKonsinyasi,
+              COALESCE(
+                (SELECT MAX(id2.invd_harga) FROM tinv_dtl id2 WHERE id2.invd_brg_kode = d.sod_brg_kode AND id2.invd_harga > 0),
+                IFNULL(b.brg_hrgbeli, 0)
+              ) AS hargaDasar,
               DATE_FORMAT(dd.dod_tgl_expired, '%Y-%m-%d') AS expired,
               dd.dod_idbatch AS idBatch,
               dd.dod_gdg_kode AS gudang,
@@ -111,9 +118,10 @@ const loadSO = async (nomorSO) => {
        INNER JOIN tso_dtl d ON d.sod_so_nomor = hh.do_so_nomor
          AND d.sod_brg_kode = dd.dod_brg_kode
        INNER JOIN tbarang b ON b.brg_kode = dd.dod_brg_kode
+       LEFT JOIN tsettingharga sh ON sh.sh_id = d.sod_sh_id
        WHERE hh.do_so_nomor = ?
        GROUP BY d.sod_brg_kode, b.brg_nama, d.sod_brg_satuan, d.sod_harga,
-                d.sod_discpr, b.brg_harga_min, expired, idBatch, gudang
+                d.sod_discpr, b.brg_harga_min, d.sod_sh_id, sh.sh_kode, b.brg_iskonsinyasi, b.brg_hrgbeli, expired, idBatch, gudang
      ) x
      WHERE x.qty > 0
      ORDER BY x.nourut ASC`,
@@ -137,6 +145,10 @@ const loadSO = async (nomorSO) => {
       expired: d.expired || "",
       gudang: d.gudang || "",
       harga,
+      shId: d.shId || null,
+      shKode: d.shKode || "",
+      isKonsinyasi: Number(d.isKonsinyasi) === 1 ? 1 : 0,
+      hargaDasar: Number(d.hargaDasar) || 0,
       discPr,
       total,
       cn: 0,
@@ -247,10 +259,18 @@ const getDetailForm = async (nomor) => {
             DATE_FORMAT(d.fpd_expired, '%Y-%m-%d') AS expired,
             d.fpd_cn AS cn, d.fpd_gdg_kode AS gudang,
             d.fpd_hrg_min AS hrgMin,
+            d.fpd_sh_id AS shId,
+            IFNULL(sh.sh_kode, '') AS shKode,
+            IFNULL(b.brg_iskonsinyasi, 0) AS isKonsinyasi,
+            COALESCE(
+              (SELECT MAX(id2.invd_harga) FROM tinv_dtl id2 WHERE id2.invd_brg_kode = d.fpd_brg_kode AND id2.invd_harga > 0),
+              IFNULL(b.brg_hrgbeli, 0)
+            ) AS hargaDasar,
             d.fpd_bp_rp AS promosiRp, d.fpd_bp_pr AS promosiPr,
             d.fpd_bp_rp2 AS feeRp, d.fpd_bp_pr2 AS feePr
      FROM tfp_dtl d
      LEFT JOIN tbarang b ON b.brg_kode = d.fpd_brg_kode
+     LEFT JOIN tsettingharga sh ON sh.sh_id = d.fpd_sh_id
      WHERE d.fpd_fp_nomor = ?
      ORDER BY d.fpd_nourut ASC`,
     [nomor]
@@ -484,12 +504,12 @@ const saveData = async (payload, user) => {
         `INSERT INTO tfp_dtl
            (fpd_fp_nomor, fpd_brg_kode, fpd_idbatch, fpd_brg_satuan, fpd_qty,
             fpd_discpr, fpd_harga, fpd_nourut, fpd_expired, fpd_cn,
-            fpd_gdg_kode, fpd_hrg_min, fpd_hpp)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            fpd_gdg_kode, fpd_hrg_min, fpd_hpp, fpd_sh_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           actualNomor, d.brgKode, d.idBatch, d.satuan, d.qty,
           d.discPr, d.harga, nourut, d.expired, d.cn,
-          d.gudang, d.hrgMin, hpp,
+          d.gudang, d.hrgMin, hpp, d.shId ? Number(d.shId) : null,
         ]
       );
       nourut++;

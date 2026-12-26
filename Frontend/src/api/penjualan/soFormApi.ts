@@ -1,6 +1,21 @@
 // api/penjualan/soFormApi.ts
 import api from "@/api/axios";
 
+export interface SettingHargaOption {
+  id: number;
+  kode: string;
+  nama: string;
+  operasi: "KALI" | "BAGI";
+  nilai: number;
+  pembulatan: number;
+}
+
+export interface SettingHargaOptionsResult {
+  hargaDasar: number;
+  sumberHargaDasar: "tinv_dtl" | "tbarang" | "kosong";
+  items: SettingHargaOption[];
+}
+
 export interface SODetail {
   no?: number;
   brgKode: number;
@@ -8,6 +23,10 @@ export interface SODetail {
   satuan: string;
   qty: number;
   harga: number;
+  shId?: number | null;
+  shKode?: string;
+  isKonsinyasi?: number | boolean;
+  hargaDasar?: number;
   discPr: number;
   total: number;
   keterangan: string;
@@ -21,6 +40,8 @@ export interface SOForm {
   memo: string;
   cusKode: string;
   cusNama: string;
+  contId?: number | null;
+  contNama?: string;
   alamat: string;
   shipAddress: string;
   slsKode: string;
@@ -146,5 +167,27 @@ export const soFormApi = {
       params: { brgKode, cusKode, excludeNomor },
     });
     return data.data;
+  },
+
+  // GET /api/penjualan/so/form/setting-harga-list
+  getSettingHargaList: async (): Promise<SettingHargaOption[]> => {
+    const { data } = await api.get("/penjualan/so/form/setting-harga-list");
+    return data.data || [];
+  },
+
+  // GET /api/penjualan/so/form/setting-harga-options?brgKode=
+  getSettingHargaOptions: async (brgKode: number): Promise<SettingHargaOptionsResult> => {
+    const { data } = await api.get("/penjualan/so/form/setting-harga-options", {
+      params: { brgKode },
+    });
+    return data.data;
+  },
+
+  // GET /api/penjualan/so/form/contacts?cusKode=
+  getContacts: async (cusKode: string): Promise<{ id: number; nama: string; alamat: string }[]> => {
+    const { data } = await api.get("/penjualan/so/form/contacts", {
+      params: { cusKode },
+    });
+    return data.data || [];
   },
 };

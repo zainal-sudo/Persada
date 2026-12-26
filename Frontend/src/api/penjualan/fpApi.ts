@@ -80,6 +80,7 @@ export interface FPprintData {
   atotal: number;
   istax: number;
   cus_top: number;
+  fakturis?: string;
   terbilang: string;
   cus_nama: string;
   cus_alamat: string;

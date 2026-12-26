@@ -935,6 +935,39 @@ const router = createRouter({
     browseRoute: "customerBrowse",
   },
 },
+// ── Daftar Setting Harga ─────────────────────────────────────────
+{
+  path: "/daftar/setting-harga",
+  name: "settingHargaBrowse",
+  component: () => import("@/views/daftar/SettingHargaView.vue"),
+  meta: {
+    layout: "DefaultLayout",
+    requiresAuth: true,
+    title: "Setting Harga",
+  },
+},
+{
+  path: "/daftar/setting-harga/create",
+  name: "settingHargaCreate",
+  component: () => import("@/views/daftar/SettingHargaFormView.vue"),
+  meta: {
+    layout: "DefaultLayout",
+    requiresAuth: true,
+    title: "Tambah Setting Harga",
+    browseRoute: "settingHargaBrowse",
+  },
+},
+{
+  path: "/daftar/setting-harga/edit/:id",
+  name: "settingHargaEdit",
+  component: () => import("@/views/daftar/SettingHargaFormView.vue"),
+  meta: {
+    layout: "DefaultLayout",
+    requiresAuth: true,
+    title: "Ubah Setting Harga",
+    browseRoute: "settingHargaBrowse",
+  },
+},
 // ── Daftar Contact ───────────────────────────────────────────────
 {
   path: "/daftar/contact",

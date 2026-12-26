@@ -125,8 +125,10 @@ const getPrintData = async (nomor) => {
       IFNULL(c.cus_nama, '') AS cus_nama,
       IFNULL(c.cus_alamat, '') AS cus_alamat,
       IFNULL(s.sla_nama, '') AS salesman,
+      IFNULL(h.user_create, '') AS fakturis,
       IF(h.fp_istax = 1, 1, 0) AS istax,
-      IFNULL(c.cus_top, 0) AS cus_top
+      IFNULL(c.cus_top, 0) AS cus_top,
+      IFNULL(h.user_create, '') AS fakturis
     FROM tfp_hdr h
     INNER JOIN tcustomer c ON c.cus_kode = h.fp_cus_kode
     LEFT JOIN tso_hdr so ON so.so_nomor = h.fp_so_nomor
@@ -197,6 +199,7 @@ const getPrintData = async (nomor) => {
     atotal,
     istax: header.istax,
     cus_top: header.cus_top,
+    fakturis: header.fakturis || '',
     terbilang: terbilangText,
     cus_nama: header.cus_nama,
     cus_alamat: header.cus_alamat,
@@ -312,7 +315,8 @@ const getPrintDataRetur = async (nomor) => {
       IFNULL((SELECT SUM(r.retj_taxamount) FROM tretj_hdr r WHERE r.retj_fp_nomor = h.fp_nomor), 0) AS retj_taxamount,
       IFNULL(c.cus_nama, '') AS cus_nama,
       IFNULL(c.cus_alamat, '') AS cus_alamat,
-      IFNULL(s.sla_nama, '') AS salesman
+      IFNULL(s.sla_nama, '') AS salesman,
+      IFNULL(h.user_create, '') AS fakturis
     FROM tfp_hdr h
     INNER JOIN tcustomer c ON c.cus_kode = h.fp_cus_kode
     LEFT JOIN tso_hdr so ON so.so_nomor = h.fp_so_nomor

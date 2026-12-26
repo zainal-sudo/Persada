@@ -154,6 +154,37 @@ const getRiwayatHarga = async (req, res) => {
   }
 };
 
+const getContacts = async (req, res) => {
+  try {
+    const data = await svc.getContactsByOutlet(String(req.query.cusKode || ""));
+    res.json({ success: true, data });
+  } catch (e) {
+    res.status(500).json({ success: false, message: e.message });
+  }
+};
+
+const getSettingHargaList = async (req, res) => {
+  try {
+    const data = await svc.getSettingHargaList();
+    res.json({ success: true, data });
+  } catch (e) {
+    res.status(500).json({ success: false, message: e.message });
+  }
+};
+
+const getSettingHargaOptions = async (req, res) => {
+  try {
+    const { brgKode } = req.query;
+    if (!brgKode) {
+      return res.status(400).json({ success: false, message: "brgKode wajib." });
+    }
+    const data = await svc.getSettingHargaOptions(Number(brgKode));
+    res.json({ success: true, data });
+  } catch (e) {
+    res.status(400).json({ success: false, message: e.message });
+  }
+};
+
 module.exports = {
   getCustomer,
   getSalesmanAktif,
@@ -168,5 +199,8 @@ module.exports = {
   getDetailForm,
   saveData,
   getSalesman,
-  getRiwayatHarga
+  getRiwayatHarga,
+  getSettingHargaList,
+  getSettingHargaOptions,
+  getContacts,
 };

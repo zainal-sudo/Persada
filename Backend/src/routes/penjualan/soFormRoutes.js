@@ -10,6 +10,7 @@ router.use(resolveMenuId);
 
 // Lookup
 router.get("/customer", verifyToken, checkPermission("view"), ctrl.getCustomer);
+router.get("/contacts", verifyToken, checkPermission("view"), ctrl.getContacts);
 router.get("/salesman-aktif", verifyToken, checkPermission("view"), ctrl.getSalesmanAktif);
 router.get("/rekening", verifyToken, checkPermission("view"), ctrl.getRekening);
 router.get("/barang", verifyToken, checkPermission("view"), ctrl.getBarang);
@@ -21,6 +22,8 @@ router.get("/check-locked", verifyToken, checkPermission("view"), ctrl.checkCust
 router.get("/disc-sales", verifyToken, checkPermission("view"), ctrl.getDiscSales);
 router.get("/lastcost", verifyToken, checkPermission("view"), ctrl.getLastCost);
 router.get("/riwayat-harga", verifyToken, checkPermission("view"), ctrl.getRiwayatHarga);
+router.get("/setting-harga-list", verifyToken, checkPermission("view"), ctrl.getSettingHargaList);
+router.get("/setting-harga-options", verifyToken, checkPermission("view"), ctrl.getSettingHargaOptions);
 
 // Ambil SO dari database kedua
 router.get("/ambil-so", verifyToken, checkPermission("view"), ctrl.getAmbilSO);

@@ -16,6 +16,7 @@ import {
   IconHistory,
   IconArchive,
 } from "@tabler/icons-vue";
+import type { SettingHargaOption } from "@/api/penjualan/soFormApi";
 import { fpFormApi, type FPForm, type FPDetail } from "@/api/penjualan/fpFormApi";
 import { type OtorisasiKonteks } from "@/api/otorisasiApi";
 import { useAfterSave } from "@/composables/useAfterSave";
@@ -97,6 +98,45 @@ const showRiwayatHargaModal = ref(false);
 const riwayatHargaItems = ref<any[]>([]);
 const riwayatHargaLoading = ref(false);
 const riwayatHargaIndex = ref(-1);
+
+// ── Setting Harga Combo State ───────────────────────────────────────
+const settingHargaList = ref<SettingHargaOption[]>([]);
+
+const loadSettingHargaList = async () => {
+  try {
+    settingHargaList.value = await fpFormApi.getSettingHargaList();
+  } catch (e: any) {
+    if (isAuthExpiredError(e)) return;
+    settingHargaList.value = [];
+  }
+};
+
+const hitungHargaSetting = (d: FPDetail, opt: SettingHargaOption): number => {
+  const dasar = Number(d.hargaDasar) || 0;
+  const nilai = Number(opt.nilai) || 0;
+  const bulat = Number(opt.pembulatan) || 0;
+  if (dasar <= 0 || nilai <= 0) return 0;
+  const raw = opt.operasi === "BAGI" ? dasar / nilai : dasar * nilai;
+  return bulat > 0 ? Math.ceil(raw / bulat) * bulat : Math.round(raw * 100) / 100;
+};
+
+const onSettingHargaChange = (idx: number, e: Event) => {
+  const d = form.value.detail[idx];
+  if (!d || Number(d.isKonsinyasi) === 1) return;
+  const val = (e.target as HTMLSelectElement).value;
+  if (!val) {
+    d.shId = null;
+    d.shKode = "";
+    return;
+  }
+  const opt = settingHargaList.value.find((o) => String(o.id) === String(val));
+  if (!opt) return;
+  d.shId = opt.id;
+  d.shKode = opt.kode;
+  d.harga = hitungHargaSetting(d, opt);
+  d.total = (Number(d.qty) || 0) * d.harga * (100 - (Number(d.discPr) || 0)) / 100;
+  hitung();
+};
 
 const openRiwayatHargaModal = async (idx: number) => {
   const d = form.value.detail[idx];
@@ -721,6 +761,7 @@ const fmtDraftTime = (iso: string): string =>
   });
 
 onMounted(async () => {
+  await loadSettingHargaList();
   await loadData();
   refreshDrafts();
 });
@@ -887,6 +928,7 @@ const DETAIL_COL_WIDTHS = [
   { key: 'qty', width: 60 },
   { key: 'sat', width: 50 },
   { key: 'harga', width: 110 },
+  { key: 'shKode', width: 175 },
   { key: 'discPr', width: 70 },
   { key: 'total', width: 100 },
   { key: 'expired', width: 110 },
@@ -1037,6 +1079,7 @@ watch(() => form.value.detail, applyDetailWidth, { deep: true });
                   <th :style="detailColWidthStyle('qty')" class="tr">QTY</th>
                   <th :style="detailColWidthStyle('sat')" class="tc">Sat</th>
                   <th :style="detailColWidthStyle('harga')" class="tr">Harga</th>
+                  <th :style="detailColWidthStyle('shKode')" class="tc">Setting Harga</th>
                   <th :style="detailColWidthStyle('discPr')" class="tr">Disc%</th>
                   <th :style="detailColWidthStyle('total')" class="tr">Total</th>
                   <th :style="detailColWidthStyle('expired')" class="tc">Expired</th>
@@ -1070,22 +1113,32 @@ watch(() => form.value.detail, applyDetailWidth, { deep: true });
                   </td>
                   <td class="tc" :style="detailColWidthStyle('sat')">{{ d.satuan }}</td>
                   <td :style="detailColWidthStyle('harga')">
-                    <div class="cell-search">
-                      <input
-                        type="text"
-                        inputmode="numeric"
-                        class="cell-inp tr"
-                        :id="fpCellId('harga', idx)"
-                        :class="{ 'cell-active': isActiveCell(idx, 'harga') }"
-                        :value="getInputValue('harga-' + idx, d.harga)"
-                        @focus="fpOnGridFocus('harga', idx); startEdit('harga-' + idx, $event, d.harga)"
-                        @input="onHargaInput($event, d, idx)"
-                        @blur="onHargaBlur($event, d, idx); fpGridBlur()"
-                      />
-                      <button class="cell-btn cell-btn-harga" type="button" title="Riwayat Harga" @click="openRiwayatHargaModal(idx)">
-                        <IconHistory :size="11" />
-                      </button>
-                    </div>
+                    <input
+                      type="text"
+                      inputmode="numeric"
+                      class="cell-inp tr"
+                      :id="fpCellId('harga', idx)"
+                      :class="{ 'cell-active': isActiveCell(idx, 'harga') }"
+                      :value="getInputValue('harga-' + idx, d.harga)"
+                      @focus="fpOnGridFocus('harga', idx); startEdit('harga-' + idx, $event, d.harga)"
+                      @input="onHargaInput($event, d, idx)"
+                      @blur="onHargaBlur($event, d, idx); fpGridBlur()"
+                    />
+                  </td>
+                  <td class="tc" :style="detailColWidthStyle('shKode')">
+                    <span v-if="Number(d.isKonsinyasi) === 1" class="sh-kode-tag sh-kode-readonly" title="Barang konsinyasi: harga dari master barang">Konsinyasi</span>
+                    <select
+                      v-else
+                      class="cell-inp sh-select"
+                      :value="d.shId || ''"
+                      :disabled="!d.brgKode"
+                      @change="onSettingHargaChange(idx, $event)"
+                    >
+                      <option value="">-- Pilih --</option>
+                      <option v-for="opt in settingHargaList" :key="opt.id" :value="opt.id">
+                        {{ opt.nama }} — Rp {{ fmt(hitungHargaSetting(d, opt)) }}
+                      </option>
+                    </select>
                   </td>
                   <td class="tr" :style="detailColWidthStyle('discPr')">
                     <input type="text" inputmode="numeric" class="cell-inp tr" :id="fpCellId('discPr', idx)" :class="{ 'cell-active': isActiveCell(idx, 'discPr') }" :value="getInputValue('discPr-' + idx, d.discPr)" @focus="startDiscEdit(idx, $event, d); fpOnGridFocus('discPr', idx)" @input="onDiscPrInput($event, d, idx)" @blur="onDiscPrBlur($event, d, idx); fpGridBlur()" />
@@ -1094,7 +1147,7 @@ watch(() => form.value.detail, applyDetailWidth, { deep: true });
                   <td class="tc cell-muted" :style="detailColWidthStyle('expired')">{{ d.expired }}</td>
                 </tr>
                 <tr v-if="form.detail.length === 0">
-                  <td colspan="10" class="empty-state">
+                  <td colspan="11" class="empty-state">
                     Belum ada barang. Klik <strong>"Pilih SO"</strong> untuk mulai mengisi.
                   </td>
                 </tr>
@@ -1775,6 +1828,29 @@ textarea:focus-visible {
   background: #0369a1;
 }
 
+.sh-select {
+  width: 100%;
+  font-size: 11px;
+  padding: 0 4px;
+  height: 22px;
+}
+.sh-kode-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #0369a1;
+  background: #e0f2fe;
+  border: 1px solid #bae6fd;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.sh-kode-readonly {
+  color: #64748b;
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
 .riwayat-harga-table-wrap {
   max-height: 320px;
   overflow-y: auto;
