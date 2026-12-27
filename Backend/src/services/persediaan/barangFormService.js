@@ -69,7 +69,7 @@ const getDetailForm = async (kode) => {
     `SELECT
        brg_kode AS kode, brg_nama AS nama, brg_satuan AS satuan,
        brg_ktg_kode AS ktgKode, brg_gr_kode AS grKode,
-       brg_gdg_default AS gdgDefault, brg_sup_kode AS supKode,
+       brg_gdg_default AS gdgDefault, IFNULL(brg_prc_kode, '') AS supKode,
        brg_isaktif AS isAktif, brg_isstok AS isStok,
        brg_isexpired AS isExpired, brg_isproductfocus AS isProductFocus,
        brg_hrgbeli AS hargaBeli, brg_hrgjual AS hargaJual,
@@ -77,6 +77,7 @@ const getDetailForm = async (kode) => {
         brg_merk AS merk, brg_disc_sales AS discSales,
         brg_harga_min AS het,
         IFNULL(brg_prc_kode, '') AS divisi,
+        IFNULL(brg_golongan, '') AS golongan,
         IFNULL(brg_iskonsinyasi, 0) AS iskonsinyasi
      FROM tbarang
      WHERE brg_kode = ?`,
@@ -96,7 +97,7 @@ const saveData = async (payload, user) => {
     isEdit, kode, nama, satuan, ktgKode, grKode, gdgDefault, supKode,
     isAktif, isStok, isExpired, isProductFocus,
     hargaBeli, hargaJual, minStok, maxStok, merk, discSales, het,
-    divisi, iskonsinyasi,
+    divisi, golongan, iskonsinyasi,
     detail,
   } = payload;
 
@@ -110,19 +111,19 @@ const saveData = async (payload, user) => {
       await conn.query(
         `UPDATE tbarang SET
            brg_nama = ?, brg_satuan = ?, brg_ktg_kode = ?, brg_gr_kode = ?,
-           brg_gdg_default = ?, brg_sup_kode = ?, brg_hrgjual = ?,
+           brg_gdg_default = ?, brg_hrgjual = ?,
            brg_hrgbeli = ?, brg_isaktif = ?, brg_isstok = ?,
            brg_isexpired = ?, brg_min_stok = ?, brg_max_stok = ?,
            brg_isproductfocus = ?, brg_disc_sales = ?, brg_harga_min = ?,
-           brg_merk = ?, brg_prc_kode = ?, brg_iskonsinyasi = ?,
+           brg_merk = ?, brg_prc_kode = ?, brg_golongan = ?, brg_iskonsinyasi = ?,
            date_modified = NOW(), user_modified = ?
          WHERE brg_kode = ?`,
         [
-          nama, satuan, ktgKode, grKode, gdgDefault, supKode,
+          nama, satuan, ktgKode, grKode, gdgDefault,
           hargaJual, hargaBeli, isAktif ? 1 : 0, isStok ? 1 : 0,
           isExpired ? 1 : 0, minStok, maxStok,
           isProductFocus ? 1 : 0, discSales, het, merk,
-          divisi || "", iskonsinyasi ? 1 : 0,
+          divisi || supKode || "", String(golongan || "").trim().slice(0, 30), iskonsinyasi ? 1 : 0,
           user.kode, actualKode,
         ]
       );
@@ -131,19 +132,19 @@ const saveData = async (payload, user) => {
       await conn.query(
         `INSERT INTO tbarang
            (brg_kode, brg_nama, brg_satuan, brg_merk, brg_gr_kode,
-            brg_ktg_kode, brg_gdg_default, brg_sup_kode,
+            brg_ktg_kode, brg_gdg_default,
             brg_hrgjual, brg_hrgbeli, brg_isaktif, brg_isstok,
             brg_isexpired, brg_isproductfocus, brg_disc_sales,
             brg_min_stok, brg_max_stok, brg_harga_min,
-            brg_prc_kode, brg_iskonsinyasi,
+            brg_prc_kode, brg_golongan, brg_iskonsinyasi,
             date_create, user_create)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?)`,
         [
           actualKode, nama, satuan, merk, grKode, ktgKode, gdgDefault,
-          supKode, hargaJual, hargaBeli, isAktif ? 1 : 0, isStok ? 1 : 0,
+          hargaJual, hargaBeli, isAktif ? 1 : 0, isStok ? 1 : 0,
           isExpired ? 1 : 0, isProductFocus ? 1 : 0, discSales,
           minStok, maxStok, het,
-          divisi || "", iskonsinyasi ? 1 : 0,
+          divisi || supKode || "", String(golongan || "").trim().slice(0, 30), iskonsinyasi ? 1 : 0,
           user.kode,
         ]
       );

@@ -120,6 +120,12 @@ const hitungHargaSetting = (d: FPDetail, opt: SettingHargaOption): number => {
   return bulat > 0 ? Math.ceil(raw / bulat) * bulat : Math.round(raw * 100) / 100;
 };
 
+const getSettingHargaLabel = (d: FPDetail): string => {
+  if (!d.shId) return "";
+  const opt = settingHargaList.value.find((o) => String(o.id) === String(d.shId));
+  return opt?.nama || d.shKode || "";
+};
+
 const onSettingHargaChange = (idx: number, e: Event) => {
   const d = form.value.detail[idx];
   if (!d || Number(d.isKonsinyasi) === 1) return;
@@ -1127,18 +1133,20 @@ watch(() => form.value.detail, applyDetailWidth, { deep: true });
                   </td>
                   <td class="tc" :style="detailColWidthStyle('shKode')">
                     <span v-if="Number(d.isKonsinyasi) === 1" class="sh-kode-tag sh-kode-readonly" title="Barang konsinyasi: harga dari master barang">Konsinyasi</span>
-                    <select
-                      v-else
-                      class="cell-inp sh-select"
-                      :value="d.shId || ''"
-                      :disabled="!d.brgKode"
-                      @change="onSettingHargaChange(idx, $event)"
-                    >
-                      <option value="">-- Pilih --</option>
-                      <option v-for="opt in settingHargaList" :key="opt.id" :value="opt.id">
-                        {{ opt.nama }} — Rp {{ fmt(hitungHargaSetting(d, opt)) }}
-                      </option>
-                    </select>
+                    <div v-else class="sh-combo-wrap" :class="{ 'sh-disabled': !d.brgKode }">
+                      <span class="sh-combo-face">{{ getSettingHargaLabel(d) || '-- Pilih --' }}</span>
+                      <select
+                        class="cell-inp sh-select-overlay"
+                        :value="d.shId || ''"
+                        :disabled="!d.brgKode"
+                        @change="onSettingHargaChange(idx, $event)"
+                      >
+                        <option value="">-- Pilih --</option>
+                        <option v-for="opt in settingHargaList" :key="opt.id" :value="opt.id">
+                          {{ opt.nama }} — Rp {{ fmt(hitungHargaSetting(d, opt)) }}
+                        </option>
+                      </select>
+                    </div>
                   </td>
                   <td class="tr" :style="detailColWidthStyle('discPr')">
                     <input type="text" inputmode="numeric" class="cell-inp tr" :id="fpCellId('discPr', idx)" :class="{ 'cell-active': isActiveCell(idx, 'discPr') }" :value="getInputValue('discPr-' + idx, d.discPr)" @focus="startDiscEdit(idx, $event, d); fpOnGridFocus('discPr', idx)" @input="onDiscPrInput($event, d, idx)" @blur="onDiscPrBlur($event, d, idx); fpGridBlur()" />
@@ -1828,11 +1836,45 @@ textarea:focus-visible {
   background: #0369a1;
 }
 
-.sh-select {
+.sh-combo-wrap {
+  position: relative;
   width: 100%;
-  font-size: 11px;
-  padding: 0 4px;
   height: 22px;
+  border: 1px solid var(--ds-border, #a0aab8);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  padding: 0 18px 0 6px;
+}
+.sh-combo-wrap::after {
+  content: "▾";
+  position: absolute;
+  right: 5px;
+  font-size: 10px;
+  color: #475569;
+  pointer-events: none;
+}
+.sh-combo-wrap.sh-disabled {
+  background: #f1f5f9;
+  color: #94a3b8;
+}
+.sh-combo-face {
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+.sh-select-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.sh-select-overlay:disabled {
+  cursor: not-allowed;
 }
 .sh-kode-tag {
   display: inline-flex;

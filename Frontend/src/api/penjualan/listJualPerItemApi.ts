@@ -39,6 +39,7 @@ export interface ListJualPerItemRow {
   kunjunganmarketing: number;
   kunjungansales: number;
   NilaiEkspedisi: number;
+  Konsinyasi?: number;
 }
 
 export interface FilterParams {

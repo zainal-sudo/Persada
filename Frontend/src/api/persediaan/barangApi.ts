@@ -19,6 +19,7 @@ export interface BarangRow {
   TOR: number;
   IN_Terakhir: string | null;
   Divisi: string;
+  Golongan: string;
   IsKonsinyasi: number;
 }
 

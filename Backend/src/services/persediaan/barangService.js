@@ -35,6 +35,7 @@ const getBrowse = async (search = "") => {
             AND fp_tanggal >= DATE_ADD(NOW(), INTERVAL -90 DAY)) AS Avgs_Sales_per_Bulan,
          DATE_FORMAT(brg_tanggal_in, '%Y-%m-%d') AS IN_Terakhir,
          IFNULL(d.prc_nama, '') AS Divisi,
+         IFNULL(brg_golongan, '') AS Golongan,
          IFNULL(brg_iskonsinyasi, 0) AS IsKonsinyasi
        FROM tbarang
        INNER JOIN tkategori ON ktg_kode = brg_ktg_kode

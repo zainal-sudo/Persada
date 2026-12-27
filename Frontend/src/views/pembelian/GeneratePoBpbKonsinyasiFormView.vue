@@ -493,7 +493,7 @@ onUnmounted(() => {
 
       <div v-if="!isEdit && hasFetched && !poItems.length" class="info-box">
         Tidak ditemukan data penjualan konsinyasi (<code>brg_iskonsinyasi = 1</code>) dengan
-        <code>brg_sup_kode = {{ selectedSupplier?.kode }}</code> yang belum memiliki
+        <code>brg_prc_kode = {{ selectedSupplier?.kode }}</code> yang belum memiliki
         <code>fpd_po_nomor</code> pada periode ini.
       </div>
 
@@ -513,7 +513,7 @@ onUnmounted(() => {
                 <th class="tr" style="width: 85px">Qty</th>
                 <th class="tr" style="width: 125px">Harga Beli</th>
                 <th class="tr" style="width: 80px">Disc (%)</th>
-                <th class="tr" style="width: 125px">Subtotal</th>
+                <th class="tr" style="width: 125px">Total</th>
               </tr>
             </thead>
             <tbody>

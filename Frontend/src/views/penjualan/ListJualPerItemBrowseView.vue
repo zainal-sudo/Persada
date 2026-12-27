@@ -114,6 +114,7 @@ const headers = computed(() => {
     { key: "Departemen", title: "Departemen", width: "110px" },
     { key: "SubDepartemen", title: "Sub Departemen", width: "110px" },
     { key: "Divisi", title: "Principal", width: "80px" },
+    { key: "Konsinyasi", title: "Konsinyasi", width: "90px", align: "center" as const },
     { key: "fpd_cn", title: "CN", width: "70px", align: "end" as const },
     { key: "Qty", title: "Qty", width: "80px", align: "end" as const },
     { key: "Nilai", title: "Nilai", width: "120px", align: "end" as const },
@@ -392,6 +393,7 @@ const exportCols = computed<ExportColumn[]>(() => {
     { key: "SubDepartemen", title: "Sub Departemen", width: 14 },
     { key: "Departemen", title: "Departemen", width: 14 },
     { key: "Divisi", title: "Principal", width: 10 },
+    { key: "Konsinyasi", title: "Konsinyasi", width: 12 },
     { key: "fpd_cn", title: "CN", width: 8, numFmt: "#,##0" },
   );
 
@@ -408,6 +410,7 @@ const doExport = () => {
     const exportItems = items.value.map((r) => ({
       ...r,
       Tanggal: fmtDate(r.Tanggal),
+      Konsinyasi: Number(r.Konsinyasi) === 1 ? "Ya" : "Tidak",
     }));
     exportStyledHeader({
       title: "List Jual Per Item",
@@ -555,6 +558,14 @@ const doExportPivot = async () => {
       </template>
       <template #item.NilaiEkspedisi="{ value }">
         <span class="num-cell">{{ fmt(value) }}</span>
+      </template>
+      <template #item.Konsinyasi="{ value }">
+        <input
+          type="checkbox"
+          :checked="Number(value) === 1"
+          disabled
+          style="width: 15px; height: 15px; cursor: default;"
+        />
       </template>
 
       <template #summary-row="{ filteredItems }">

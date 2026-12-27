@@ -1,4 +1,5 @@
 import { ref } from "vue";
+import { buildFPLines, FP_LINES_PER_PAGE } from "@/utils/fpPrintLayout";
 
 // Declare global qz from CDN
 declare global {
@@ -231,159 +232,12 @@ export function useQzPrint() {
     const NL = "\r\n";
     const ESC = "\x1B";
 
-    const totalW = 132;
-    const hNo = 5, hKode = 11, hNama = 51, hBatch = 10, hSat = 9, hQty = 8, hHrg = 12, hDisc = 9, hSub = 17;
-    const DATA_PER_PAGE = 10;
-    const FOOTER_LINE_COUNT = 13;
-
-    const alamatLengkap = [fpData.perusahaan.alamat, fpData.perusahaan.kota]
-      .filter((v) => v && v !== "-").join(", ");
-
-    const colLabel = 15;
-    const colVal = 20;
-    const rightStart = totalW - colLabel - colVal - 2;
-
-    // ── HEADER (9 baris) ──
-    const formatHeaderLines = (): string[] => {
-    return [
-      padRight(fpData.perusahaan.nama, 90) + " " + padRight("F A K T U R   P E N J U A L A N", 40),
-      padRight(alamatLengkap, 132),
-      padRight("Telp : " + padRight(fpData.perusahaan.notelp, 35) +
-               padRight("Nomor      : " + fpData.nomor, 36) + " " +
-               padRight("Customer : " + fpData.cus_nama, 45), totalW),
-      padRight("NPWP : " + padRight(fpData.perusahaan.npwp, 35) +
-               padRight("Tanggal    : " + fpData.tanggal, 36) + " " +
-               padRight(fpData.cus_alamat.substring(0, 50), 45), totalW),
-      padRight("PAK  : " + padRight(fpData.perusahaan.pak, 35) +
-               padRight("Jth Tempo  : " + fpData.jthtempo, 36) + " " +
-               padRight(fpData.cus_alamat.substring(45, 100), 45), totalW),
-      padRight("", 42) +
-      padRight("Memo : " + fpData.memo, 36) + " " +
-      padRight("Salesman : " + fpData.salesman, 45),
-      "-".repeat(totalW),
-      padRight("No", hNo) + padRight("Kode", hKode) + padRight("Nama Barang", hNama) +
-      padRight("Id Batch", hBatch) +
-      padRight("Satuan", hSat) + padLeft("Jumlah", hQty) + padLeft("Disc(%)", hDisc) +
-      padLeft("Harga", hHrg) + padLeft("Total", hSub),
-      "-".repeat(totalW),
-    ];
-  };
-
-    // ── FOOTER (13 baris, Delphi style) ──
-    const formatFooterLines = (): string[] => {
-      const terbText = fpData.terbilang || "";
-      const fl: string[] = [];
-      fl.push(
-        padRight("Terbilang : " + terbText.substring(0, 90) + "RUPIAH", rightStart) + " " +
-        padRight("Total         :", colLabel) + " " +
-        padLeft(fmtDec(fpData.anilai), colVal)
-      );
-      fl.push(
-        padRight(" " + terbText.substring(90, 170), rightStart) + " " +
-        padRight("Ppn           :", colLabel) + " " +
-        padLeft(fmtDec(fpData.taxamount), colVal)
-      );
-      if (fpData.taxamount > 0) {
-        fl.push(
-          padRight("Mohon Pembayaran ditransfer ke BANK SYARIAH INDONESIA", rightStart) + " " +
-          padRight("Freight       :", colLabel) + " " +
-          padLeft(fmtDec(fpData.freight), colVal)
-        );
-        fl.push(
-          padRight("Norek : " + (fpData.rekening || "-"), rightStart) + " " +
-          padRight("Grand Total   :", colLabel) + " " +
-          padLeft(fmtDec(fpData.atotal), colVal)
-        );
-        fl.push(padRight("A/n   : PT AM PERSADA", rightStart));
-      } else {
-        fl.push(
-          padRight("", rightStart) + " " +
-          padRight("Freight       :", colLabel) + " " +
-          padLeft(fmtDec(fpData.freight), colVal)
-        );
-        fl.push(
-          padRight("", rightStart) + " " +
-          padRight("Grand Total   :", colLabel) + " " +
-          padLeft(fmtDec(fpData.atotal), colVal)
-        );
-        fl.push("");
-      }
-      fl.push("");
-      fl.push(
-        padRight("  Di cek Oleh", 20) +
-        padRight("      Disetujui", 35) +
-        padRight("   Diantar", 25) +
-        padRight("   Diterima", 25) +
-        padRight("* Retur Max 7 Hari ", 27)
-      );
-      fl.push("");
-      fl.push("");
-      fl.push(
-        padRight("(               )", 20) +
-        padRight("(PJ:" + fpData.perusahaan.pj + ")", 35) + " " +
-        padRight("(              )", 22) +
-        padRight("(              )", 22)
-      );
-      fl.push(
-        padRight("", 20) +
-        padRight("  No:" + fpData.perusahaan.pj_no, 35)
-      );
-      while (fl.length < FOOTER_LINE_COUNT) fl.push("");
-      return fl;
-    };
-
-    // ── Detail line ──
-    const formatDetailLine = (itemNo: number, d: typeof fpData.detail[0]): string => {
-      let namaDisplay = d.nama;
-      // BE mengirim expired sebagai "MM.YYYY" (paritas doslip2/doslip4).
-      // Regex menerima "MM.YYYY" maupun "MM/YYYY" supaya data lama tidak
-      // sekadar hilang dari nama barang.
-      if (d.expired && /^\d{2}[./]\d{4}$/.test(d.expired)) {
-        namaDisplay = d.nama + " / " + d.expired;
-      }
-      const sub = ((100 - d.discpr) / 100) * d.harga * d.qty;
-      return (
-        padRight(String(itemNo), hNo) +
-        padRightGap(String(d.kode ?? "").trim(), hKode) +
-        padRight(String(namaDisplay ?? "").trim(), hNama) +
-        padRight(String(d.idBatch ?? "").trim(), hBatch) +
-        padRight(String(d.satuan ?? "").trim(), hSat) +
-        padLeft(fmtInt(d.qty), hQty) +
-        // Disc: FormatFloat('##,###.##', fpd_discpr) — TANPA "%".
-        // Tanda "%" hanya ada di header kolom ("Disc(%)"), persis Delphi.
-        padLeft(d.discpr ? fmtDec(d.discpr) : "", hDisc) +
-        padLeft(fmtDec(d.harga), hHrg) +
-        padLeft(fmtDec(sub), hSub)
-      );
-    };
-
-    // ── Streaming approach — SAMA PERSIS dengan preview ──
-    // Generate flat lines first, then split into pages for printPages()
-    const allLines: string[] = [];
-
-    allLines.push(...formatHeaderLines());
-
-    let i = 0;
-    for (const d of fpData.detail) {
-      i++;
-      allLines.push(formatDetailLine(i, d));
-
-      if (i % DATA_PER_PAGE === 0 && i < fpData.detail.length) {
-        allLines.push("-".repeat(totalW));
-        for (let a = 0; a < 13; a++) allLines.push("");
-        allLines.push(...formatHeaderLines());
-      }
-    }
-
-    if (i % DATA_PER_PAGE !== 0) {
-      for (let a = 0; a < DATA_PER_PAGE - (i % DATA_PER_PAGE); a++) allLines.push("");
-    }
-    allLines.push("-".repeat(totalW));
-    allLines.push(...formatFooterLines());
+    // Format FAKTUR JUAL terbaru (132 kolom, 33 baris/halaman) — identik dengan preview
+    const allLines = buildFPLines(fpData);
 
     // ── Single job output ──
     // Stream flat lines; printer handles page break via ESC C33
-    const LINES_PER_PAGE = 33;
+    const LINES_PER_PAGE = FP_LINES_PER_PAGE;
     const commands: string[] = [];
     commands.push(ESC + "@");
     commands.push("\x0F");

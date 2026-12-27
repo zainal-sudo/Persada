@@ -95,7 +95,7 @@ const getBrowse = async ({ startDate, endDate } = {}) => {
 
 /**
  * Menarik data penjualan konsinyasi (brg_iskonsinyasi = 1) berdasarkan:
- * - tbarang.brg_sup_kode = supKode
+ * - tbarang.brg_prc_kode = supKode
  * - DATE(tfp_hdr.FP_tanggal) BETWEEN startDate AND endDate
  * - tfp_dtl.fpd_po_nomor IS NULL / ''
  * Qty neto dihitung dengan mengurangi retur penjualan (tretj_dtl).
@@ -123,13 +123,14 @@ const previewSales = async ({ startDate, endDate, supKode }) => {
        IFNULL(b.brg_isexpired, 0) AS isExpired,
        IFNULL(DATE_FORMAT(d.fpd_expired, '%Y-%m-%d'), '') AS expired,
        IFNULL(d.fpd_idbatch, '') AS idBatch,
-       IFNULL(d.fpd_qty, 0) AS qty
+       IFNULL(d.fpd_qty, 0) AS qty,
+       IFNULL(d.fpd_discpr, 0) AS discPr
      FROM tfp_dtl d
      INNER JOIN tfp_hdr h ON h.FP_nomor = d.fpd_fp_nomor
      INNER JOIN tbarang b ON b.brg_kode = d.fpd_brg_kode
      LEFT JOIN tcustomer c ON c.Cus_kode = h.FP_cus_kode
      WHERE IFNULL(b.brg_iskonsinyasi, 0) = 1
-       AND b.brg_sup_kode = ?
+       AND b.brg_prc_kode = ?
        AND DATE(h.FP_tanggal) BETWEEN ? AND ?
        AND (d.fpd_po_nomor IS NULL OR d.fpd_po_nomor = '')
      ORDER BY h.FP_tanggal ASC, h.FP_nomor ASC, d.fpd_brg_kode ASC`,
@@ -194,6 +195,8 @@ const previewSales = async ({ startDate, endDate, supKode }) => {
         qtyNeto: 0,
         hargaBeli: Number(row.hargaBeli) || 0,
         discPr: 0,
+        discSum: 0,
+        discCount: 0,
         isExpired: Number(row.isExpired) === 1 ? 1 : 0,
       });
     }
@@ -201,6 +204,8 @@ const previewSales = async ({ startDate, endDate, supKode }) => {
     poEntry.qtyBruto += qtyBruto;
     poEntry.qtyRetur += appliedRetur;
     poEntry.qtyNeto += qtyNeto;
+    poEntry.discSum += Number(row.discPr) || 0;
+    poEntry.discCount += 1;
 
     // 2. Agregasi BPB: dipisah per (SKU, Expired, Batch)
     const expiredClean = row.expired || "";
@@ -229,6 +234,11 @@ const previewSales = async ({ startDate, endDate, supKode }) => {
 
   const poItems = [...poMap.values()]
     .filter((x) => x.qtyNeto > 0)
+    .map(({ discSum, discCount, ...rest }) => {
+      const avgDisc = discCount > 0 ? discSum / discCount : 0;
+      const finalDisc = Math.min(100, Math.round((avgDisc + 10) * 100) / 100);
+      return { ...rest, discPr: finalDisc };
+    })
     .sort((a, b) => a.brgNama.localeCompare(b.brgNama));
 
   const bpbItems = [...bpbMap.values()]

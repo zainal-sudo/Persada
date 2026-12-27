@@ -89,6 +89,7 @@ const getBrowse = async (params, user = {}) => {
     'cast(0 as signed) kunjunganmarketing',
     'cast(0 as signed) kunjungansales',
     '0 NilaiEkspedisi',
+    'IFNULL(brg_iskonsinyasi, 0) Konsinyasi',
   ];
 
   const selectAll = [...selectBase, ...smarginParts, ...selectTail];
@@ -180,7 +181,7 @@ const getBrowse = async (params, user = {}) => {
     + " ,0 biaya_promosi,0 fee_marketing,"
     + " -sum((100-fpd_discpr)*(fpd_harga*ifnull(retjd_qty,0))/100) Nilai_Net,"
     + " 0 pajak,\"\" status_het,"
-    + " 0 kunjunganmarketing,0 kunjungansales, 0 NilaiEkspedisi"
+    + " 0 kunjunganmarketing,0 kunjungansales, 0 NilaiEkspedisi, IFNULL(brg_iskonsinyasi, 0) Konsinyasi"
     + " FROM tretj_hdr "
     + " inner join tretj_dtl on retjd_retj_nomor=retj_nomor "
     + " inner join tfp_hdr on retj_fp_nomor=fp_nomor "
@@ -209,7 +210,7 @@ const getBrowse = async (params, user = {}) => {
     + " 0 Qty,0 Nilai,0 Nilaiblmppn,0 Kontrak "
     + smargin2
     + " ,0 biaya_promosi,0 fee_marketing,0 Nilai_Net,0 Pajak,'' StatusHet,"
-    + " cast(if(sls_insentif=2,1,0) as signed) kunjunganmarketing,cast(if(sls_insentif=1,1,0) as signed) kunjungansales, 0 NilaiEkspedisi"
+    + " cast(if(sls_insentif=2,1,0) as signed) kunjunganmarketing,cast(if(sls_insentif=1,1,0) as signed) kunjungansales, 0 NilaiEkspedisi, 0 Konsinyasi"
     + " FROM zkunjungan x "
     + " INNER JOIN tsalesmanaktif ON sla_nama = USER "
     + " INNER JOIN tsalesman ON sls_kode = sla_sls_kode "
@@ -228,7 +229,7 @@ const getBrowse = async (params, user = {}) => {
     + " 1 Qty,0 Nilai,0 Nilaiblmppn,0 Kontrak "
     + smargin2
     + " ,0 biaya_promosi,0 fee_marketing,0 Nilai_Net,0 Pajak,'' StatusHet,"
-    + " cast(0 as signed) kunjunganmarketing,cast(0 as signed) kunjungansales, tehd_biaya NilaiEkspedisi"
+    + " cast(0 as signed) kunjunganmarketing,cast(0 as signed) kunjungansales, tehd_biaya NilaiEkspedisi, 0 Konsinyasi"
     + " FROM ttagihanekspedisi_dtl "
     + " INNER JOIN tfp_hdr ON fp_nomor = tehd_fp_nomor "
     + " LEFT JOIN tdo_hdr ON do_nomor = fp_do_nomor "

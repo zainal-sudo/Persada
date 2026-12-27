@@ -46,6 +46,7 @@ const emptyForm = (): BarangForm => ({
   discSales: 0,
   het: 0,
   divisi: "",
+  golongan: "",
   iskonsinyasi: false,
   detail: [],
 });
@@ -126,6 +127,7 @@ const loadData = async () => {
       isExpired: Boolean(data.isExpired),
       isProductFocus: Boolean(data.isProductFocus),
       divisi: String(data.divisi || ""),
+      golongan: String(data.golongan || ""),
       iskonsinyasi: Boolean(data.iskonsinyasi),
     };
     await loadHargaJualJenis(editKode.value);
@@ -394,6 +396,15 @@ const fmt = (v: number) => new Intl.NumberFormat("id-ID", { maximumFractionDigit
                   {{ d.kode }} - {{ d.nama }}
                 </option>
               </select>
+            </div>
+            <div class="f-row">
+              <label class="f-lbl">Golongan</label>
+              <input
+                v-model="form.golongan"
+                class="f-inp"
+                maxlength="30"
+                placeholder="Golongan barang..."
+              />
             </div>
           </div>
         </fieldset>
