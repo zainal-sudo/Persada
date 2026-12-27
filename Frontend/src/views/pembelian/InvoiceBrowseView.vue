@@ -7,12 +7,34 @@ import BaseBrowse from "@/components/BaseBrowse.vue";
 import ExportDialog from "@/components/ExportDialog.vue";
 import ConfirmDialog from "@/components/ConfirmDialog.vue";
 import { useBrowse } from "@/composables/useBrowse";
+import { useInvoicePrint } from "@/composables/useInvoicePrint";
 import { invoiceApi, type InvoiceRow, type InvoiceDetailRow } from "@/api/pembelian/invoiceApi";
-import { IconFileInvoice, IconFileSpreadsheet } from "@tabler/icons-vue";
+import { IconFileInvoice, IconFileSpreadsheet, IconPrinter } from "@tabler/icons-vue";
 
 import DsDatePicker from "@/components/DsDatePicker.vue";
 const router = useRouter();
 const toast = useToast();
+
+const {
+  isPrinting,
+  showPrinterDialog,
+  showPreviewDialog,
+  previewLines,
+  pageCount,
+  loadAndPreview,
+  onPrinterSaved,
+  onPrintFromPreview,
+  PrinterDialog,
+  PrintPreviewDialog,
+} = useInvoicePrint();
+
+const doCetak = async () => {
+  if (!isSingleSelected.value || !selectedItem.value) {
+    toast.warning("Pilih satu data Invoice terlebih dahulu.");
+    return;
+  }
+  await loadAndPreview(selectedItem.value.Nomor);
+};
 
 const STORAGE_KEY = "finance_periode_invoice";
 
@@ -46,6 +68,7 @@ const {
   canEdit,
   canDelete,
   canExport,
+  selectedItem,
   showExportDialog,
   isExporting,
   handleExport,
@@ -276,6 +299,10 @@ const contextMenuItems = computed(() => [
     </template>
 
     <template #extra-actions>
+      <v-btn size="small" class="tb-btn tb-btn-info" :loading="isPrinting" @click="doCetak">
+        <template #prepend><IconPrinter :size="13" :stroke-width="1.8" /></template>
+        Cetak
+      </v-btn>
       <v-btn size="small" class="tb-btn tb-btn-success" data-fkey="export" @click="handleExport()" :loading="isExporting">
         <template #prepend><IconFileSpreadsheet :size="13" :stroke-width="1.8" /></template>
         <span class="tb-fkey">[F8]</span> Export
@@ -349,6 +376,15 @@ const contextMenuItems = computed(() => [
     :has-detail="true"
     @export-header="exportHeaderOnly('InvoiceSupplier')"
     @export-detail="exportDetailOnly('InvoiceSupplier')"
+  />
+
+  <PrinterDialog v-model="showPrinterDialog" @saved="onPrinterSaved" />
+  <PrintPreviewDialog
+    v-model="showPreviewDialog"
+    title="Preview Cetak Invoice Supplier"
+    :lines="previewLines"
+    :page-count="pageCount"
+    @print="onPrintFromPreview"
   />
 
   <!-- No Pajak Dialog -->

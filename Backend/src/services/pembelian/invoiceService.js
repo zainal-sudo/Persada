@@ -160,8 +160,10 @@ const getPrintData = async (nomor) => {
     `SELECT
        h.inv_nomor AS nomor,
        IFNULL(h.inv_nobukti, '') AS nobukti,
+       DATE_FORMAT(h.inv_tglbukti, '%d/%m/%Y') AS tglbukti,
        DATE_FORMAT(h.inv_tanggal, '%d/%m/%Y') AS tanggal,
        DATE_FORMAT(h.inv_jthtempo, '%d/%m/%Y') AS jthtempo,
+       IFNULL(h.user_create, '') AS fakturis,
        IFNULL(h.inv_memo, '') AS memo,
        IFNULL(h.inv_amount, 0) AS amount,
        IFNULL(h.inv_taxamount, 0) AS taxamount,
@@ -193,6 +195,7 @@ const getPrintData = async (nomor) => {
        IFNULL(d.invd_qty, 0) AS qty,
        IFNULL(d.invd_harga, 0) AS harga,
        IFNULL(d.invd_discpr, 0) AS discpr,
+       IFNULL(d.invd_idbatch, '') AS idBatch,
        DATE_FORMAT(d.invd_expired, '%d/%m/%Y') AS expired
      FROM tinv_dtl d
      INNER JOIN tbarang b ON b.brg_kode = d.invd_brg_kode
@@ -202,7 +205,7 @@ const getPrintData = async (nomor) => {
   );
 
   const [[perusahaan]] = await db.query(
-    `SELECT perush_nama, perush_alamat, perush_kota, perush_NOtelp
+    `SELECT perush_nama, perush_alamat, perush_kota, perush_NOtelp, perush_npwp, perush_pak
      FROM tperusahaan LIMIT 1`
   );
 
@@ -218,8 +221,10 @@ const getPrintData = async (nomor) => {
   return {
     nomor: header.nomor,
     nobukti: header.nobukti,
+    tglbukti: header.tglbukti || header.tanggal,
     tanggal: header.tanggal,
     jthtempo: header.jthtempo,
+    fakturis: header.fakturis || "",
     memo: header.memo,
     amount,
     taxamount: Number(header.taxamount),
@@ -240,8 +245,10 @@ const getPrintData = async (nomor) => {
           alamat: perusahaan.perush_alamat,
           kota: perusahaan.perush_kota,
           notelp: perusahaan.perush_NOtelp,
+          npwp: perusahaan.perush_npwp || "",
+          pak: perusahaan.perush_pak || "",
         }
-      : { nama: "", alamat: "", kota: "", notelp: "" },
+      : { nama: "", alamat: "", kota: "", notelp: "", npwp: "", pak: "" },
     detail,
   };
 };

@@ -32,8 +32,10 @@ export interface InvoiceDetailRow {
 export interface InvoicePrintData {
   nomor: string;
   nobukti: string;
+  tglbukti?: string;
   tanggal: string;
   jthtempo: string;
+  fakturis?: string;
   memo: string;
   amount: number;
   taxamount: number;
@@ -53,6 +55,8 @@ export interface InvoicePrintData {
     alamat: string;
     kota: string;
     notelp: string;
+    npwp?: string;
+    pak?: string;
   };
   detail: {
     nourut: number;
@@ -62,6 +66,7 @@ export interface InvoicePrintData {
     qty: number;
     harga: number;
     discpr: number;
+    idBatch?: string;
     expired: string;
   }[];
 }
