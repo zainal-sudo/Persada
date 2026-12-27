@@ -113,7 +113,7 @@ const headers = computed(() => {
     { key: "Kategori", title: "Kategori", width: "110px" },
     { key: "Departemen", title: "Departemen", width: "110px" },
     { key: "SubDepartemen", title: "Sub Departemen", width: "110px" },
-    { key: "Divisi", title: "Divisi", width: "80px" },
+    { key: "Divisi", title: "Principal", width: "80px" },
     { key: "fpd_cn", title: "CN", width: "70px", align: "end" as const },
     { key: "Qty", title: "Qty", width: "80px", align: "end" as const },
     { key: "Nilai", title: "Nilai", width: "120px", align: "end" as const },
@@ -391,7 +391,7 @@ const exportCols = computed<ExportColumn[]>(() => {
     { key: "JenisCustomer", title: "Jenis Outlet", width: 14 },
     { key: "SubDepartemen", title: "Sub Departemen", width: 14 },
     { key: "Departemen", title: "Departemen", width: 14 },
-    { key: "Divisi", title: "Divisi", width: 10 },
+    { key: "Divisi", title: "Principal", width: 10 },
     { key: "fpd_cn", title: "CN", width: 8, numFmt: "#,##0" },
   );
 

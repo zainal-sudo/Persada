@@ -40,10 +40,10 @@ const getSupplier = async () => {
   return rows;
 };
 
-// ── Lookup Divisi (tdivisi) ──────────────────────────────────────────
+// ── Lookup Principal (tprincipal) ────────────────────────────────────
 const getDivisi = async () => {
   const [rows] = await db.query(
-    `SELECT div_kode AS kode, div_nama AS nama FROM tdivisi ORDER BY div_nama`
+    `SELECT prc_kode AS kode, prc_nama AS nama FROM tprincipal ORDER BY prc_nama`
   );
   return rows;
 };
@@ -76,7 +76,7 @@ const getDetailForm = async (kode) => {
        brg_min_stok AS minStok, brg_max_stok AS maxStok,
         brg_merk AS merk, brg_disc_sales AS discSales,
         brg_harga_min AS het,
-        IFNULL(brg_div_kode, '') AS divisi,
+        IFNULL(brg_prc_kode, '') AS divisi,
         IFNULL(brg_iskonsinyasi, 0) AS iskonsinyasi
      FROM tbarang
      WHERE brg_kode = ?`,
@@ -114,7 +114,7 @@ const saveData = async (payload, user) => {
            brg_hrgbeli = ?, brg_isaktif = ?, brg_isstok = ?,
            brg_isexpired = ?, brg_min_stok = ?, brg_max_stok = ?,
            brg_isproductfocus = ?, brg_disc_sales = ?, brg_harga_min = ?,
-           brg_merk = ?, brg_div_kode = ?, brg_iskonsinyasi = ?,
+           brg_merk = ?, brg_prc_kode = ?, brg_iskonsinyasi = ?,
            date_modified = NOW(), user_modified = ?
          WHERE brg_kode = ?`,
         [
@@ -135,7 +135,7 @@ const saveData = async (payload, user) => {
             brg_hrgjual, brg_hrgbeli, brg_isaktif, brg_isstok,
             brg_isexpired, brg_isproductfocus, brg_disc_sales,
             brg_min_stok, brg_max_stok, brg_harga_min,
-            brg_div_kode, brg_iskonsinyasi,
+            brg_prc_kode, brg_iskonsinyasi,
             date_create, user_create)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?)`,
         [

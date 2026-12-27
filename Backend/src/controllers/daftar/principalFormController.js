@@ -1,4 +1,4 @@
-const svc = require("../../services/daftar/divisiFormService");
+const svc = require("../../services/daftar/principalFormService");
 
 const getDetailForm = async (req, res) => {
   try {
@@ -12,7 +12,7 @@ const getDetailForm = async (req, res) => {
 const saveData = async (req, res) => {
   try {
     const data = await svc.saveData(req.body);
-    res.json({ success: true, data, message: "Data divisi berhasil disimpan." });
+    res.json({ success: true, data, message: "Data principal berhasil disimpan." });
   } catch (e) {
     res.status(400).json({ success: false, message: e.message });
   }

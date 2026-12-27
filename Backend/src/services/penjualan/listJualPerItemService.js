@@ -33,7 +33,7 @@ const getBrowse = async (params, user = {}) => {
       " WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'tbarang'" +
       " AND COLUMN_NAME = 'BRG_DIVISI'",
   );
-  const divisiExpr = divCols.length ? "BRG_DIVISI Divisi" : "brg_div_kode Divisi";
+  const divisiExpr = divCols.length ? "BRG_DIVISI Divisi" : "brg_prc_kode Divisi";
 
   const selectBase = [
     'fp_nomor Nomor',

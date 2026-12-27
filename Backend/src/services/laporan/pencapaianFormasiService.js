@@ -43,7 +43,7 @@ const getBrowse = async ({ bulan, tahun }) => {
   const [formasiRows] = await db.query(
     `SELECT f.tf_id AS id,
             f.tf_nama AS nama,
-            IFNULL(f.tf_divisi, '') AS divisi,
+            IFNULL(f.tf_principal, '') AS divisi,
             IFNULL(f.tf_type, '') AS type,
             f.tf_parent_id AS parentId,
             IFNULL(NULLIF((

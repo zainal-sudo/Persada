@@ -211,9 +211,9 @@ onMounted(() => {
         />
       </div>
       <div class="form-row">
-        <label class="form-label">Divisi</label>
+        <label class="form-label">Principal</label>
         <select v-model="form.divisi" class="form-input">
-          <option value="">- Pilih divisi -</option>
+          <option value="">- Pilih principal -</option>
           <option v-for="d in divisiOptions" :key="d.kode" :value="d.kode">
             {{ d.nama && d.nama !== d.kode ? `${d.kode} — ${d.nama}` : d.kode }}
           </option>

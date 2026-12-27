@@ -34,7 +34,7 @@ const {
   exportTitle: "Formasi",
   columns: [
     { key: "Nama", title: "Nama Formasi", width: 24 },
-    { key: "Divisi", title: "Divisi", width: 14 },
+    { key: "Divisi", title: "Principal", width: 14 },
     { key: "Type", title: "Type", width: 10 },
     { key: "Salesman", title: "Salesman", width: 18 },
     { key: "JumlahArea", title: "Jml Area", width: 10 },
@@ -44,7 +44,7 @@ const {
 
 const headers = [
   { key: "Nama", title: "Nama Formasi", minWidth: "260px", sortable: false },
-  { key: "Divisi", title: "Divisi", width: "110px", sortable: false },
+  { key: "Divisi", title: "Principal", width: "110px", sortable: false },
   { key: "Type", title: "Type", width: "80px", sortable: false },
   { key: "Salesman", title: "Salesman", width: "150px", sortable: false },
   { key: "JumlahArea", title: "Jml Area", width: "90px", align: "center" as const, sortable: false },

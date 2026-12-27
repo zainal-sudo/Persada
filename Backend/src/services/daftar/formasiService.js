@@ -12,7 +12,7 @@ const getBrowse = async (search = "") => {
      `SELECT
        f.tf_id AS id,
        f.tf_nama AS Nama,
-       IFNULL(f.tf_divisi, '') AS Divisi,
+       IFNULL(f.tf_principal, '') AS Divisi,
        IFNULL(f.tf_type, '') AS Type,
        f.tf_parent_id AS parentId,
        IFNULL(NULLIF((
@@ -26,8 +26,8 @@ const getBrowse = async (search = "") => {
      LEFT JOIN tsalesmanaktif s ON s.sla_kode = f.tf_sla_kode
      LEFT JOIN tsalesman r ON r.sls_formasi_id = f.tf_id
      LEFT JOIN ttype t ON t.tt_kode = f.tf_type
-     WHERE (? = '' OR f.tf_nama LIKE ? OR f.tf_divisi LIKE ? OR f.tf_type LIKE ?)
-     GROUP BY f.tf_id, f.tf_nama, f.tf_divisi, f.tf_type, f.tf_parent_id, s.sla_nama, t.tt_level
+     WHERE (? = '' OR f.tf_nama LIKE ? OR f.tf_principal LIKE ? OR f.tf_type LIKE ?)
+     GROUP BY f.tf_id, f.tf_nama, f.tf_principal, f.tf_type, f.tf_parent_id, s.sla_nama, t.tt_level
      ORDER BY IFNULL(t.tt_level, 999), f.tf_nama, f.tf_id`,
     [search, like, like, like]
   );

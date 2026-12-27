@@ -6,17 +6,17 @@ const db = require("../../config/database");
 // AMP.FP.2611.0001. Sequence terpisah pajak/non-pajak, terpisah dari
 // nomor format lama (01-FP.yymm.xxxx).
 const getMaxNomor = async (tanggal, isTax, divKode) => {
-  if (!divKode) throw new Error("Divisi wajib dipilih untuk membuat nomor FP.");
+  if (!divKode) throw new Error("Principal wajib dipilih untuk membuat nomor FP.");
   const [[div]] = await db.query(
-    `SELECT div_prefix FROM tdivisi WHERE div_kode = ?`,
+    `SELECT prc_prefix FROM tprincipal WHERE prc_kode = ?`,
     [divKode]
   );
-  if (!div || !div.div_prefix) throw new Error("Prefix divisi tidak ditemukan.");
+  if (!div || !div.prc_prefix) throw new Error("Prefix principal tidak ditemukan.");
 
   const d = new Date(tanggal);
   const yy = String(d.getFullYear()).slice(2);
   const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const prefix = `${div.div_prefix}.FP.${yy}${mm}.`;
+  const prefix = `${div.prc_prefix}.FP.${yy}${mm}.`;
 
   if (Number(isTax) === 1) {
     const [[row]] = await db.query(
@@ -77,7 +77,7 @@ const loadSO = async (nomorSO) => {
     `SELECT so.so_nomor,
        DATE_FORMAT(so.so_tanggal, '%Y-%m-%d') AS so_tanggal,
        so.so_isecer, so.so_cus_kode, so.so_istax, so.so_sls_kode,
-       so.so_div_kode, so.so_disc_faktur, so.so_disc_fakturpr,
+       so.so_prc_kode, so.so_disc_faktur, so.so_disc_fakturpr,
        c.cus_nama, c.cus_alamat, c.cus_telp, c.cus_top,
        s.sls_nama
      FROM tso_hdr so
@@ -166,7 +166,7 @@ const loadSO = async (nomorSO) => {
     nomorSO: h.so_nomor,
     isTax: h.so_istax,
     isEcer: h.so_isecer,
-    divKode: h.so_div_kode || "",
+    divKode: h.so_prc_kode || "",
     cusKode: h.so_cus_kode,
     cusNama: h.cus_nama,
     alamat: h.cus_alamat,
@@ -451,10 +451,10 @@ const saveData = async (payload, user) => {
     } else {
       // Divisi diwarisi dari SO (prefix nomor FP)
       const [[soRow]] = await conn.query(
-        `SELECT so_div_kode FROM tso_hdr WHERE so_nomor = ?`,
+        `SELECT so_prc_kode FROM tso_hdr WHERE so_nomor = ?`,
         [nomorSO]
       );
-      const divKode = soRow?.so_div_kode || "";
+      const divKode = soRow?.so_prc_kode || "";
       actualNomor = await getMaxNomor(tanggal, isTax, divKode);
       await conn.query(
         `INSERT INTO tfp_hdr

@@ -29,13 +29,13 @@ const getBrowse = async (params, user = {}) => {
       " + IFNULL(SUM(retjd_qty * ms.mst_hargabeli), 0) margin"
     : "";
 
-  // Kolom Divisi beda antar database cabang: BRG_DIVISI vs brg_div_kode
+  // Kolom Principal beda antar database cabang: BRG_DIVISI vs brg_prc_kode
   const [divCols] = await db.query(
     "SELECT COLUMN_NAME FROM information_schema.COLUMNS" +
       " WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'tbarang'" +
       " AND COLUMN_NAME = 'BRG_DIVISI'"
   );
-  const divisiExpr = divCols.length ? "BRG_DIVISI Divisi" : "brg_div_kode Divisi";
+  const divisiExpr = divCols.length ? "BRG_DIVISI Divisi" : "brg_prc_kode Divisi";
 
   const selectBase = [
     "fp_nomor Nomor",

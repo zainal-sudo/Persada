@@ -31,11 +31,11 @@ const getTypeOptions = async (search = "") => {
 
 const getDivisiOptions = async (search = "") => {
   const [rows] = await db.query(
-    `SELECT div_kode AS kode,
-            IFNULL(div_nama, '') AS nama
-       FROM tdivisi
-      WHERE (? = '' OR div_kode LIKE ? OR IFNULL(div_nama, '') LIKE ?)
-      ORDER BY div_kode`,
+    `SELECT prc_kode AS kode,
+            IFNULL(prc_nama, '') AS nama
+       FROM tprincipal
+      WHERE (? = '' OR prc_kode LIKE ? OR IFNULL(prc_nama, '') LIKE ?)
+      ORDER BY prc_kode`,
     [search, `%${search}%`, `%${search}%`]
   );
   return rows;
@@ -46,7 +46,7 @@ const getDetailForm = async (id) => {
     `SELECT
        f.tf_id AS id,
        f.tf_nama AS nama,
-       IFNULL(f.tf_divisi, '') AS divisi,
+       IFNULL(f.tf_principal, '') AS divisi,
        IFNULL(f.tf_type, '') AS type,
        f.tf_parent_id AS parentId
      FROM tformasi f
@@ -155,7 +155,7 @@ const saveData = async (payload, user) => {
 
       await conn.query(
         `UPDATE tformasi SET
-           tf_nama = ?, tf_divisi = ?, tf_type = ?, tf_parent_id = ?,
+           tf_nama = ?, tf_principal = ?, tf_type = ?, tf_parent_id = ?,
            date_modified = NOW(), user_modified = ?
          WHERE tf_id = ?`,
         [
@@ -170,7 +170,7 @@ const saveData = async (payload, user) => {
     } else {
       const [ins] = await conn.query(
         `INSERT INTO tformasi
-           (tf_nama, tf_divisi, tf_type, tf_parent_id,
+           (tf_nama, tf_principal, tf_type, tf_parent_id,
             date_create, user_create)
          VALUES (?, ?, ?, ?, NOW(), ?)`,
         [

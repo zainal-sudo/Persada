@@ -9,7 +9,7 @@ import SearchModal from "@/components/SearchModal.vue";
 import { IconShoppingBag, IconSearch, IconPlus, IconTrash, IconAlertTriangle, IconHistory, IconFilter, IconAdjustmentsHorizontal } from "@tabler/icons-vue";
 import ColumnFilter, { type ColumnFilterValue } from "@/components/ColumnFilter.vue";
 import { soFormApi, type SOForm, type SODetail, type SettingHargaOption } from "@/api/penjualan/soFormApi";
-import { divisiApi } from "@/api/daftar/divisiApi";
+import { principalApi } from "@/api/daftar/principalApi";
 import { useAfterSave } from "@/composables/useAfterSave";
 import { useDetailGrid } from "@/composables/useDetailGrid";
 import { useSoPrint } from "@/composables/useSoPrint";
@@ -84,7 +84,14 @@ const customerOptions = ref<any[]>([]);
 const salesmanAktifOptions = ref<any[]>([]);
 const rekeningOptions = ref<any[]>([]);
 const barangOptions = ref<any[]>([]);
-const divisiOptions = ref<{ div_kode: string; div_nama: string }[]>([]);
+const principalOptions = ref<{ prc_kode: string; prc_nama: string; prc_isdefault?: number | boolean }[]>([]);
+
+const getDefaultPrincipalKode = () => {
+  const def = principalOptions.value.find(
+    (p) => Number(p.prc_isdefault) === 1 || p.prc_isdefault === true
+  );
+  return def?.prc_kode || "";
+};
 const customerLoading = ref(false);
 const barangLoading = ref(false);
 // Rayon milik salesman yang dipilih (dari tsalesmanaktif_dtl)
@@ -392,7 +399,7 @@ const onDivisiChange = () => {
   if (form.value.detail.length > 0) {
     form.value.detail = [];
     hitung();
-    toast.info("Detail dikosongkan karena divisi berubah.");
+    toast.info("Detail dikosongkan karena principal berubah.");
   }
   if (!form.value.isEdit) loadNomor();
 };
@@ -424,7 +431,10 @@ const onTanggalChange = () => {
 const loadOptions = async () => {
   try {
     salesmanAktifOptions.value = await soFormApi.getSalesmanAktif();
-    divisiOptions.value = await divisiApi.getBrowse();
+    principalOptions.value = await principalApi.getBrowse();
+    if (!isEdit.value && !form.value.divKode) {
+      form.value.divKode = getDefaultPrincipalKode();
+    }
   } catch (e: any) {
     if (isAuthExpiredError(e)) return;
     toast.error("Gagal memuat data salesman.");
@@ -446,7 +456,7 @@ const searchCustomer = async (query: string) => {
 const searchBarang = async (query: string) => {
   if (!form.value.divKode) {
     barangOptions.value = [];
-    toast.warning("Pilih divisi dahulu.");
+    toast.warning("Pilih principal dahulu.");
     return;
   }
   barangLoading.value = true;
@@ -681,7 +691,7 @@ const openTambahDetail = async () => {
     return;
   }
   if (!form.value.divKode) {
-    toast.warning("Pilih divisi dahulu.");
+    toast.warning("Pilih principal dahulu.");
     return;
   }
   selectedTambahDetail.value = [];
@@ -944,7 +954,7 @@ const validateSave = async () => {
   attemptedSave.value = true;
 
   if (!form.value.divKode) {
-    toast.warning("Divisi belum dipilih.");
+    toast.warning("Principal belum dipilih.");
     return;
   }
   if (!form.value.cusKode) {
@@ -1234,7 +1244,7 @@ const resetForm = () => {
     isTax: 1,
     isEcer: 0,
     isProforma: 0,
-    divKode: "",
+    divKode: getDefaultPrincipalKode(),
     detail: [],
   };
   rayonOptions.value = [];
@@ -1380,7 +1390,7 @@ onMounted(async () => {
           <legend class="so-legend">Informasi Order</legend>
           <div class="so-groupbody">
             <div class="f-row" :class="{ 'field-error': attemptedSave && !form.divKode }">
-              <label class="f-lbl">Divisi <span class="req">*</span></label>
+              <label class="f-lbl">Principal <span class="req">*</span></label>
               <div class="combo-group">
                 <select
                   v-model="form.divKode"
@@ -1388,9 +1398,9 @@ onMounted(async () => {
                   :disabled="isEdit"
                   @change="onDivisiChange"
                 >
-                  <option value="" disabled>Pilih Divisi...</option>
-                  <option v-for="d in divisiOptions" :key="d.div_kode" :value="d.div_kode">
-                    {{ d.div_nama || d.div_kode }}
+                  <option value="" disabled>Pilih Principal...</option>
+                  <option v-for="d in principalOptions" :key="d.prc_kode" :value="d.prc_kode">
+                    {{ d.prc_nama || d.prc_kode }}
                   </option>
                 </select>
               </div>

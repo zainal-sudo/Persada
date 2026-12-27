@@ -1,4 +1,4 @@
-const svc = require("../../services/daftar/divisiService");
+const svc = require("../../services/daftar/principalService");
 
 const getBrowse = async (req, res) => {
   try {

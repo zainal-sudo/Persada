@@ -121,7 +121,7 @@ onMounted(async () => {
 // ── Headers (hierarki formasi — non-sortable agar urutan tree terjaga) ──
 const headers = [
   { key: "nama", title: "Nama Formasi", minWidth: "260px", sortable: false },
-  { key: "divisi", title: "Divisi", width: "95px", sortable: false },
+  { key: "divisi", title: "Principal", width: "95px", sortable: false },
   { key: "type", title: "Type", width: "70px", sortable: false },
   { key: "salesman", title: "Salesman", minWidth: "160px", sortable: false },
   {
@@ -294,7 +294,7 @@ const doExport = () => {
   try {
     const columns: ExportColumn[] = [
       { key: "namaDisplay", title: "Nama Formasi", width: 28 },
-      { key: "divisi", title: "Divisi", width: 12 },
+      { key: "divisi", title: "Principal", width: 12 },
       { key: "type", title: "Type", width: 10, align: "center" },
       { key: "salesman", title: "Salesman", width: 24 },
       { key: "jumlahArea", title: "Jml Area", width: 10, numFmt: "#,##0" },

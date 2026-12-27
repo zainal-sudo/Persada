@@ -81,7 +81,7 @@ const loadOptions = async () => {
     ["Kategori", kategori],
     ["Gudang", gudang],
     ["Supplier", supplier],
-    ["Divisi", divisi],
+    ["Principal", divisi],
   ].filter(
     ([, r]) =>
       (r as PromiseSettledResult<any>).status === "rejected",
@@ -387,7 +387,7 @@ const fmt = (v: number) => new Intl.NumberFormat("id-ID", { maximumFractionDigit
               />
             </div>
             <div class="f-row">
-              <label class="f-lbl">Divisi</label>
+              <label class="f-lbl">Principal</label>
               <select v-model="form.divisi" class="f-inp">
                 <option value="">-- Tidak Ada --</option>
                 <option v-for="d in divisiOptions" :key="d.kode" :value="d.kode">

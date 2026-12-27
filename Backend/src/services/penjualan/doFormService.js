@@ -6,17 +6,17 @@ const db = require("../../config/database");
 // AMP.DO.2611.0001. Sequence terpisah pajak/non-pajak, terpisah dari
 // nomor format lama (01-DO.yymm.xxxx).
 const getMaxNomor = async (tanggal, isTax, divKode) => {
-  if (!divKode) throw new Error("Divisi SO tidak ditemukan.");
+  if (!divKode) throw new Error("Principal SO tidak ditemukan.");
   const [[div]] = await db.query(
-    `SELECT div_prefix FROM tdivisi WHERE div_kode = ?`,
+    `SELECT prc_prefix FROM tprincipal WHERE prc_kode = ?`,
     [divKode]
   );
-  if (!div || !div.div_prefix) throw new Error("Prefix divisi tidak ditemukan.");
+  if (!div || !div.prc_prefix) throw new Error("Prefix principal tidak ditemukan.");
 
   const d = new Date(tanggal);
   const yy = String(d.getFullYear()).slice(2);
   const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const prefix = `${div.div_prefix}.DO.${yy}${mm}.`;
+  const prefix = `${div.prc_prefix}.DO.${yy}${mm}.`;
 
   if (Number(isTax) === 1) {
     const [[row]] = await db.query(
@@ -82,7 +82,7 @@ const loadSO = async (nomorSO) => {
   if (setorErr) throw new Error(setorErr);
 
   const [[row]] = await db.query(
-    `SELECT so.so_nomor, so.so_istax, so.so_isecer, so.so_div_kode,
+    `SELECT so.so_nomor, so.so_istax, so.so_isecer, so.so_prc_kode,
             so.so_cus_kode, c.cus_nama, c.cus_alamat, c.cus_shipaddress
      FROM tso_hdr so
      LEFT JOIN tcustomer c ON c.cus_kode = so.so_cus_kode
@@ -96,7 +96,7 @@ const loadSO = async (nomorSO) => {
     nomorSO: row.so_nomor,
     isTax: row.so_istax,
     isEcer: row.so_isecer,
-    divKode: row.so_div_kode || "",
+    divKode: row.so_prc_kode || "",
     cusKode: row.so_cus_kode,
     cusNama: row.cus_nama || "",
     alamat: row.cus_alamat || "",
@@ -656,11 +656,11 @@ const saveData = async (payload, user) => {
     } else {
       // Get isTax + divisi dari SO
       const [[so]] = await conn.query(
-        `SELECT so_istax, so_div_kode FROM tso_hdr WHERE so_nomor = ?`,
+        `SELECT so_istax, so_prc_kode FROM tso_hdr WHERE so_nomor = ?`,
         [nomorSO]
       );
       const isTax = so?.so_istax || 1;
-      const divKode = so?.so_div_kode || "";
+      const divKode = so?.so_prc_kode || "";
 
       actualNomor = await getMaxNomor(tanggal, isTax, divKode);
 
