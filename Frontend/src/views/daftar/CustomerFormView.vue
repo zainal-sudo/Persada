@@ -84,6 +84,8 @@ const form = ref<CustomerForm>({
   namaApj: "",
   noSipa: "",
   masaSipa: "",
+  masaSementara: "",
+  alasanPerpanjangan: "",
   marketing: "",
   namaMarketing: "",
   cabang: authStore.userCabang || "P01",
@@ -424,6 +426,8 @@ const resetForm = () => {
     namaApj: "",
     noSipa: "",
     masaSipa: "",
+    masaSementara: "",
+    alasanPerpanjangan: "",
     blobSiaSize: 0,
     blobSipaSize: 0,
     blobSpesimenSize: 0,
@@ -760,6 +764,25 @@ onMounted(async () => {
               v-model="form.masaSipa"
               type="date"
               class="f-inp"
+            />
+          </div>
+          <div class="f-row">
+            <label class="f-lbl izin-lbl">Masa Izin Sementara</label>
+            <input
+              :value="form.masaSementara || ''"
+              type="date"
+              class="f-inp readonly-bg"
+              readonly
+              disabled
+            />
+          </div>
+          <div class="f-row">
+            <label class="f-lbl izin-lbl">Alasan Perpanjangan</label>
+            <input
+              :value="form.alasanPerpanjangan || ''"
+              class="f-inp readonly-bg"
+              readonly
+              placeholder="-"
             />
           </div>
         </div>

@@ -37,6 +37,8 @@ export interface CustomerForm {
   namaApj: string;
   noSipa: string;
   masaSipa: string;
+  masaSementara?: string;
+  alasanPerpanjangan?: string;
   blobSiaSize?: number;
   blobSipaSize?: number;
   blobSpesimenSize?: number;

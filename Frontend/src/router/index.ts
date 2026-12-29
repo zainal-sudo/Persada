@@ -935,6 +935,17 @@ const router = createRouter({
     browseRoute: "customerBrowse",
   },
 },
+// ── Izin Outlet Sementara ─────────────────────────────────────────
+{
+  path: "/daftar/izin-outlet-sementara",
+  name: "izinOutletSementaraBrowse",
+  component: () => import("@/views/daftar/IzinOutletSementaraView.vue"),
+  meta: {
+    layout: "DefaultLayout",
+    requiresAuth: true,
+    title: "Izin Outlet Sementara",
+  },
+},
 // ── Daftar Setting Harga ─────────────────────────────────────────
 {
   path: "/daftar/setting-harga",
