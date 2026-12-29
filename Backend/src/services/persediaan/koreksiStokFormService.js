@@ -169,6 +169,7 @@ const fromHitungStok = async (gudang, tanggal) => {
          d.hitd_brg_kode AS sku,
          b.brg_nama AS namaBarang,
          d.hitd_satuan AS satuan,
+         IFNULL(d.hitd_idbatch, '') AS idBatch,
          SUM(d.hitd_qty) AS jml,
          DATE_FORMAT(d.hitd_expired, '%Y-%m-%d') AS expired,
          (SELECT mst_hargabeli FROM tmasterstok
@@ -179,7 +180,7 @@ const fromHitungStok = async (gudang, tanggal) => {
        INNER JOIN thitungstok h ON d.hitd_hit_nomor = h.hit_nomor
        WHERE h.hit_gdg_kode = ?
          AND h.hit_tanggal >= ?
-       GROUP BY d.hitd_brg_kode, b.brg_nama, d.hitd_expired
+       GROUP BY d.hitd_brg_kode, b.brg_nama, d.hitd_satuan, IFNULL(d.hitd_idbatch, ''), d.hitd_expired
      ) final`,
     [gudang, tanggal]
   );
@@ -191,7 +192,7 @@ const fromHitungStok = async (gudang, tanggal) => {
     return {
       sku: r.sku,
       namaBarang: r.namaBarang,
-      idBatch: "",
+      idBatch: r.idBatch || "",
       satuan: r.satuan,
       expired: r.expired || "",
       fisik: jml,

@@ -89,10 +89,17 @@ const selectBPB = async (bpb: OpenBPBRow) => {
     form.value.top = bpb.top;
     form.value.discFakturPr = bpb.poDiscFakturPr || 0;
     form.value.discFaktur = bpb.poDiscFaktur || 0;
-    form.value.detail = (data || []).map((d: any) => ({
-      ...d,
-      idBatch: d.idBatch || "",
-    }));
+    form.value.detail = (data || []).map((d: any) => {
+      const row = {
+        ...d,
+        discPr: Number(d.discPr) || 0,
+        discPr2: Number(d.discPr2) || 0,
+        discPr3: Number(d.discPr3) || 0,
+        idBatch: d.idBatch || "",
+      };
+      row.total = rowNetTotal(row);
+      return row;
+    });
 
     const top = Number(bpb.top || 0);
     const tgl = new Date(form.value.tanggal);
@@ -141,8 +148,17 @@ const endEdit = (key: string, e: Event, raw: number, decimals = 2) => {
   }).format(raw || 0);
 };
 
+const rowNetTotal = (d: Pick<InvoiceDetail, "qty" | "harga" | "discPr" | "discPr2" | "discPr3">) => {
+  const qty = Number(d.qty) || 0;
+  const harga = Number(d.harga) || 0;
+  const d1 = Number(d.discPr) || 0;
+  const d2 = Number(d.discPr2) || 0;
+  const d3 = Number(d.discPr3) || 0;
+  return qty * harga * ((100 - d1) / 100) * ((100 - d2) / 100) * ((100 - d3) / 100);
+};
+
 const updateRowTotal = (d: InvoiceDetail) => {
-  d.total = (d.qty * d.harga * (100 - d.discPr)) / 100;
+  d.total = rowNetTotal(d);
   hitung();
 };
 
@@ -165,24 +181,29 @@ const hitung = () => {
   }
 };
 
-const onQtyInput = (e: Event, d: InvoiceDetail) => {
+const onQtyInput = (e: Event, d: InvoiceDetail, idx: number) => {
   const el = e.target as HTMLInputElement;
-  rawInputValues["qty-" + d.brgKode] = el.value;
+  rawInputValues["qty-" + idx] = el.value;
   d.qty = parseInput(el.value);
   updateRowTotal(d);
 };
 
-const onHargaInput = (e: Event, d: InvoiceDetail) => {
+const onHargaInput = (e: Event, d: InvoiceDetail, idx: number) => {
   const el = e.target as HTMLInputElement;
-  rawInputValues["harga-" + d.brgKode] = el.value;
+  rawInputValues["harga-" + idx] = el.value;
   d.harga = parseInput(el.value);
   updateRowTotal(d);
 };
 
-const onDiscInput = (e: Event, d: InvoiceDetail) => {
+const onDiscInput = (
+  e: Event,
+  d: InvoiceDetail,
+  idx: number,
+  tier: "discPr" | "discPr2" | "discPr3" = "discPr",
+) => {
   const el = e.target as HTMLInputElement;
-  rawInputValues["disc-" + d.brgKode] = el.value;
-  d.discPr = parseInput(el.value);
+  rawInputValues[`${tier}-${idx}`] = el.value;
+  d[tier] = parseInput(el.value);
   updateRowTotal(d);
 };
 
@@ -284,10 +305,17 @@ const loadData = async () => {
     form.value = {
       ...data,
       isEdit: true,
-      detail: (data.detail || []).map((d: any) => ({
-        ...d,
-        idBatch: d.idBatch || "",
-      })),
+      detail: (data.detail || []).map((d: any) => {
+        const row = {
+          ...d,
+          discPr: Number(d.discPr) || 0,
+          discPr2: Number(d.discPr2) || 0,
+          discPr3: Number(d.discPr3) || 0,
+          idBatch: d.idBatch || "",
+        };
+        row.total = rowNetTotal(row);
+        return row;
+      }),
     };
     if (form.value.isBayar === 1) {
       // disabled state handled in UI
@@ -409,15 +437,17 @@ onMounted(async () => {
               <thead>
                 <tr>
                   <th style="width: 40px" class="tc">No</th>
-                  <th style="width: 100px">SKU</th>
-                  <th style="min-width: 200px">Nama Barang</th>
-                  <th style="width: 80px" class="tc">Satuan</th>
-                  <th style="width: 90px" class="tr">Qty</th>
-                  <th style="width: 120px" class="tr">Harga</th>
-                  <th style="width: 70px" class="tr">Disc%</th>
-                  <th style="width: 120px" class="tr">Total</th>
-                  <th style="width: 110px" class="tc">Id Batch</th>
-                  <th style="width: 110px" class="tc">Expired</th>
+                  <th style="width: 90px">SKU</th>
+                  <th style="min-width: 180px">Nama Barang</th>
+                  <th style="width: 70px" class="tc">Satuan</th>
+                  <th style="width: 85px" class="tr">Qty</th>
+                  <th style="width: 110px" class="tr">Harga</th>
+                  <th style="width: 65px" class="tr">Disc 1%</th>
+                  <th style="width: 65px" class="tr">Disc 2%</th>
+                  <th style="width: 65px" class="tr">Disc 3%</th>
+                  <th style="width: 115px" class="tr">Total</th>
+                  <th style="width: 100px" class="tc">Id Batch</th>
+                  <th style="width: 95px" class="tc">Expired</th>
                 </tr>
               </thead>
             </table>
@@ -427,24 +457,30 @@ onMounted(async () => {
               <tbody>
                 <tr v-for="(d, idx) in form.detail" :key="idx">
                   <td class="tc row-no" style="width: 40px">{{ idx + 1 }}</td>
-                  <td class="mono" style="width: 100px">{{ d.brgKode }}</td>
-                  <td style="min-width: 200px">{{ d.brgNama }}</td>
-                  <td class="tc" style="width: 80px">{{ d.satuan }}</td>
-                  <td class="tr" style="width: 90px">
-                    <input type="text" inputmode="numeric" class="cell-inp tr" :value="getInputValue('qty-' + d.brgKode, d.qty, 2)" @focus="startEdit('qty-' + d.brgKode, $event, d.qty)" @input="onQtyInput($event, d)" @blur="endEdit('qty-' + d.brgKode, $event, d.qty, 2)" />
+                  <td class="mono" style="width: 90px">{{ d.brgKode }}</td>
+                  <td style="min-width: 180px">{{ d.brgNama }}</td>
+                  <td class="tc" style="width: 70px">{{ d.satuan }}</td>
+                  <td class="tr" style="width: 85px">
+                    <input type="text" inputmode="numeric" class="cell-inp tr" :value="getInputValue('qty-' + idx, d.qty, 2)" @focus="startEdit('qty-' + idx, $event, d.qty)" @input="onQtyInput($event, d, idx)" @blur="endEdit('qty-' + idx, $event, d.qty, 2)" />
                   </td>
-                  <td class="tr" style="width: 120px">
-                    <input type="text" inputmode="numeric" class="cell-inp tr" :value="getInputValue('harga-' + d.brgKode, d.harga)" @focus="startEdit('harga-' + d.brgKode, $event, d.harga)" @input="onHargaInput($event, d)" @blur="endEdit('harga-' + d.brgKode, $event, d.harga)" />
+                  <td class="tr" style="width: 110px">
+                    <input type="text" inputmode="numeric" class="cell-inp tr" :value="getInputValue('harga-' + idx, d.harga)" @focus="startEdit('harga-' + idx, $event, d.harga)" @input="onHargaInput($event, d, idx)" @blur="endEdit('harga-' + idx, $event, d.harga)" />
                   </td>
-                  <td class="tr" style="width: 70px">
-                    <input type="text" inputmode="numeric" class="cell-inp tr" :value="getInputValue('disc-' + d.brgKode, d.discPr)" @focus="startEdit('disc-' + d.brgKode, $event, d.discPr)" @input="onDiscInput($event, d)" @blur="endEdit('disc-' + d.brgKode, $event, d.discPr)" />
+                  <td class="tr" style="width: 65px">
+                    <input type="text" inputmode="numeric" class="cell-inp tr" :value="getInputValue('discPr-' + idx, d.discPr)" @focus="startEdit('discPr-' + idx, $event, d.discPr)" @input="onDiscInput($event, d, idx, 'discPr')" @blur="endEdit('discPr-' + idx, $event, d.discPr)" />
                   </td>
-                  <td class="tr cell-total" style="width: 120px">{{ fmt(d.total) }}</td>
-                  <td class="tc cell-muted" style="width: 110px">{{ d.idBatch || '-' }}</td>
-                  <td class="tc cell-muted" style="width: 110px">{{ d.expired }}</td>
+                  <td class="tr" style="width: 65px">
+                    <input type="text" inputmode="numeric" class="cell-inp tr" :value="getInputValue('discPr2-' + idx, d.discPr2)" @focus="startEdit('discPr2-' + idx, $event, d.discPr2)" @input="onDiscInput($event, d, idx, 'discPr2')" @blur="endEdit('discPr2-' + idx, $event, d.discPr2)" />
+                  </td>
+                  <td class="tr" style="width: 65px">
+                    <input type="text" inputmode="numeric" class="cell-inp tr" :value="getInputValue('discPr3-' + idx, d.discPr3)" @focus="startEdit('discPr3-' + idx, $event, d.discPr3)" @input="onDiscInput($event, d, idx, 'discPr3')" @blur="endEdit('discPr3-' + idx, $event, d.discPr3)" />
+                  </td>
+                  <td class="tr cell-total" style="width: 115px">{{ fmt(d.total) }}</td>
+                  <td class="tc cell-muted" style="width: 100px">{{ d.idBatch || '-' }}</td>
+                  <td class="tc cell-muted" style="width: 95px">{{ d.expired }}</td>
                 </tr>
                 <tr v-if="form.detail.length === 0">
-                  <td colspan="10" class="empty-state">Belum ada barang. Pilih BPB untuk memuat detail.</td>
+                  <td colspan="12" class="empty-state">Belum ada barang. Pilih BPB untuk memuat detail.</td>
                 </tr>
               </tbody>
             </table>

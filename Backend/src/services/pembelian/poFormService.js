@@ -165,9 +165,12 @@ const getDetailForm = async (nomor) => {
   const [detail] = await db.query(
     `SELECT d.pod_brg_kode AS brgKode, b.brg_nama AS brgNama,
             d.pod_brg_satuan AS satuan, d.pod_qty AS qty,
-            d.pod_harga AS harga, d.pod_discpr AS discPr,
+            d.pod_harga AS harga, 
+            IFNULL(d.pod_discpr, 0) AS discPr,
+            IFNULL(d.pod_discpr2, 0) AS discPr2,
+            IFNULL(d.pod_discpr3, 0) AS discPr3,
             IFNULL(d.pod_keterangan, '') AS keterangan,
-            ROUND(d.pod_harga * d.pod_qty * (100 - IFNULL(d.pod_discpr, 0)) / 100, 2) AS total
+            ROUND(d.pod_harga * d.pod_qty * (100 - IFNULL(d.pod_discpr, 0)) / 100 * (100 - IFNULL(d.pod_discpr2, 0)) / 100 * (100 - IFNULL(d.pod_discpr3, 0)) / 100, 2) AS total
      FROM tpo_dtl d
      LEFT JOIN tbarang b ON b.brg_kode = d.pod_brg_kode
      WHERE d.pod_po_nomor = ?
@@ -271,13 +274,16 @@ const saveData = async (payload, user) => {
 
     let nourut = 1;
     for (const d of detail) {
+      const d1 = Number(d.discPr) || 0;
+      const d2 = Number(d.discPr2) || 0;
+      const d3 = Number(d.discPr3) || 0;
       await conn.query(
         `INSERT INTO tpo_dtl
            (pod_po_nomor, pod_brg_kode, pod_brg_satuan, pod_qty,
-            pod_discpr, pod_harga, pod_keterangan, pod_nourut)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+            pod_discpr, pod_discpr2, pod_discpr3, pod_harga, pod_keterangan, pod_nourut)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
-          actualNomor, d.brgKode, d.satuan, d.qty, d.discPr,
+          actualNomor, d.brgKode, d.satuan, d.qty, d1, d2, d3,
           d.harga, d.keterangan || "", nourut,
         ]
       );
@@ -297,7 +303,10 @@ const saveData = async (payload, user) => {
 // ── Riwayat harga beli per supplier (paritas Delphi clHargaPropertiesButtonClick)
 const getRiwayatHarga = async (brgKode, supKode, excludeNomor = "") => {
   const [rows] = await db.query(
-    `SELECT b.brg_nama AS Nama, d.invd_harga AS Harga, d.invd_discpr AS Disc,
+    `SELECT b.brg_nama AS Nama, d.invd_harga AS Harga,
+            IFNULL(d.invd_discpr, 0) AS Disc,
+            IFNULL(d.invd_discpr2, 0) AS Disc2,
+            IFNULL(d.invd_discpr3, 0) AS Disc3,
             DATE_FORMAT(d.invd_expired, '%Y-%m-%d') AS Expired,
             DATE_FORMAT(h.inv_tanggal, '%Y-%m-%d') AS Tanggal,
             d.invd_qty AS Qty

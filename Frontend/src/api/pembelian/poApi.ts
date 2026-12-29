@@ -24,6 +24,8 @@ export interface PODetailRow {
   Kurang: number;
   Harga: number;
   Disc: number;
+  Disc2?: number;
+  Disc3?: number;
   Nilai: number;
 }
 
@@ -55,6 +57,8 @@ export interface POPrintData {
     qty: number;
     harga: number;
     discpr: number;
+    discpr2?: number;
+    discpr3?: number;
   }[];
 }
 

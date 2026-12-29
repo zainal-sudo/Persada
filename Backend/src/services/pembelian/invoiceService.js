@@ -57,7 +57,9 @@ const getBrowseDetail = async (nomor) => {
        IFNULL(d.invd_qty, 0) AS Jumlah,
        IFNULL(d.invd_harga, 0) AS Harga,
        IFNULL(d.invd_discpr, 0) AS Disc,
-       ROUND(IFNULL(d.invd_harga, 0) * IFNULL(d.invd_qty, 0) * (100 - IFNULL(d.invd_discpr, 0)) / 100, 2) AS Nilai
+       IFNULL(d.invd_discpr2, 0) AS Disc2,
+       IFNULL(d.invd_discpr3, 0) AS Disc3,
+       ROUND(IFNULL(d.invd_harga, 0) * IFNULL(d.invd_qty, 0) * (100 - IFNULL(d.invd_discpr, 0)) / 100 * (100 - IFNULL(d.invd_discpr2, 0)) / 100 * (100 - IFNULL(d.invd_discpr3, 0)) / 100, 2) AS Nilai
      FROM tinv_dtl d
      INNER JOIN tinv_hdr h ON h.inv_nomor = d.invd_inv_nomor
      INNER JOIN tbarang b ON b.brg_kode = d.invd_brg_kode
@@ -195,6 +197,8 @@ const getPrintData = async (nomor) => {
        IFNULL(d.invd_qty, 0) AS qty,
        IFNULL(d.invd_harga, 0) AS harga,
        IFNULL(d.invd_discpr, 0) AS discpr,
+       IFNULL(d.invd_discpr2, 0) AS discpr2,
+       IFNULL(d.invd_discpr3, 0) AS discpr3,
        IFNULL(d.invd_idbatch, '') AS idBatch,
        DATE_FORMAT(d.invd_expired, '%d/%m/%Y') AS expired
      FROM tinv_dtl d

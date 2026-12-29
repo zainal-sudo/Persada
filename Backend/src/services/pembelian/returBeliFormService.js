@@ -93,7 +93,8 @@ const searchBarang = async (nomorInvoice, gdgKode, search = "") => {
       AND t.mst_gdg_kode = ?
      INNER JOIN (
        SELECT invd_brg_kode, invd_expired,
-              MAX(invd_harga) AS harga, MAX(invd_discpr) AS discpr,
+              MAX(invd_harga) AS harga,
+              MAX(ROUND(100 - ((100 - IFNULL(invd_discpr, 0)) * (100 - IFNULL(invd_discpr2, 0)) * (100 - IFNULL(invd_discpr3, 0)) / 10000), 4)) AS discpr,
               MAX(invd_qty) AS qtyInvoice
        FROM tinv_dtl
        WHERE invd_inv_nomor = ?

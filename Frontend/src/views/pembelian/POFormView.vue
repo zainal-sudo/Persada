@@ -115,6 +115,8 @@ const addBrgRow = (brg: any): boolean => {
     qty: 1,
     harga: harga,
     discPr: 0,
+    discPr2: 0,
+    discPr3: 0,
     total: harga,
   });
   return true;
@@ -179,13 +181,17 @@ const getAngkaPPN = (tanggal: string) => {
   return t >= cutoff ? 1.11 : 1.1;
 };
 
+const rowNetTotal = (d: Pick<PODetail, "qty" | "harga" | "discPr" | "discPr2" | "discPr3">) => {
+  const qty = Number(d.qty) || 0;
+  const harga = Number(d.harga) || 0;
+  const d1 = Number(d.discPr) || 0;
+  const d2 = Number(d.discPr2) || 0;
+  const d3 = Number(d.discPr3) || 0;
+  return qty * harga * ((100 - d1) / 100) * ((100 - d2) / 100) * ((100 - d3) / 100);
+};
+
 const subtotalBruto = computed(() => {
-  return form.value.detail.reduce((sum, d) => {
-    const qty = Number(d.qty) || 0;
-    const harga = Number(d.harga) || 0;
-    const discPr = Number(d.discPr) || 0;
-    return sum + (qty * harga * ((100 - discPr) / 100));
-  }, 0);
+  return form.value.detail.reduce((sum, d) => sum + rowNetTotal(d), 0);
 });
 
 const hitung = () => {
@@ -273,6 +279,8 @@ const selectBarang = (brg: any) => {
       qty: 1,
       harga: harga,
       discPr: 0,
+      discPr2: 0,
+      discPr3: 0,
       total: harga,
     });
   } else {
@@ -284,6 +292,8 @@ const selectBarang = (brg: any) => {
     d.satuan = brg.satuan;
     d.harga = Number(brg.hargaBeli) || Number(brg.harga) || 0;
     d.discPr = 0;
+    d.discPr2 = 0;
+    d.discPr3 = 0;
     d.total = d.qty * d.harga;
   }
   showBarangModal.value = false;
@@ -297,7 +307,7 @@ const removeRow = (idx: number) => {
 };
 
 const updateRowTotal = (d: PODetail) => {
-  d.total = (d.qty * d.harga * (100 - d.discPr)) / 100;
+  d.total = rowNetTotal(d);
   hitung();
 };
 
@@ -330,6 +340,8 @@ const selectRiwayatHarga = (item: any) => {
   const d = form.value.detail[idx];
   d.harga = Number(item.Harga);
   d.discPr = Number(item.Disc) || 0;
+  d.discPr2 = Number(item.Disc2) || 0;
+  d.discPr3 = Number(item.Disc3) || 0;
   updateRowTotal(d);
   showRiwayatHargaModal.value = false;
 };
@@ -401,7 +413,18 @@ onMounted(async () => {
     isLoading.value = true;
     try {
       const data = await poFormApi.getDetailForm(nomor);
-      form.value = { ...form.value, ...data, isEdit: true };
+      form.value = {
+        ...form.value,
+        ...data,
+        isEdit: true,
+        detail: (data.detail || []).map((d: any) => ({
+          ...d,
+          discPr: Number(d.discPr) || 0,
+          discPr2: Number(d.discPr2) || 0,
+          discPr3: Number(d.discPr3) || 0,
+          total: rowNetTotal(d),
+        })),
+      };
       form.value.isTax = Number(data.isTax) || 0;
       hitung();
     } catch (e: any) {
@@ -417,10 +440,10 @@ onMounted(async () => {
 
 // ── Detail Grid ──────────────────────────────────────────────────────
 useDetailGrid({
-  cols: ["kode", "qty", "harga", "discPr"],
+  cols: ["kode", "qty", "harga", "discPr", "discPr2", "discPr3"],
   rowCount: () => form.value.detail.length,
   cellId: (c, r) => `po-${c}-${r}`,
-  typeEditCols: ["qty", "harga", "discPr"],
+  typeEditCols: ["qty", "harga", "discPr", "discPr2", "discPr3"],
 });
 </script>
 
@@ -523,9 +546,11 @@ useDetailGrid({
               <th style="min-width: 180px">Nama Barang</th>
               <th style="width: 90px" class="tc">Satuan</th>
               <th style="width: 110px" class="tr">Qty</th>
-              <th style="width: 130px" class="tr">Harga</th>
-              <th style="width: 90px" class="tr">Disc %</th>
-              <th style="width: 150px" class="tr">Total</th>
+              <th style="width: 120px" class="tr">Harga</th>
+              <th style="width: 72px" class="tr">Disc 1%</th>
+              <th style="width: 72px" class="tr">Disc 2%</th>
+              <th style="width: 72px" class="tr">Disc 3%</th>
+              <th style="width: 140px" class="tr">Total</th>
               <th style="width: 70px" class="tc">Aksi</th>
             </tr>
           </thead>
@@ -569,8 +594,27 @@ useDetailGrid({
                 <input
                   v-model="d.discPr"
                   type="number"
+                  step="any"
                   class="ds-cell-input tr"
                   @input="(e: any) => { d.discPr = parseInput(e.target.value); updateRowTotal(d); }"
+                />
+              </td>
+              <td>
+                <input
+                  v-model="d.discPr2"
+                  type="number"
+                  step="any"
+                  class="ds-cell-input tr"
+                  @input="(e: any) => { d.discPr2 = parseInput(e.target.value); updateRowTotal(d); }"
+                />
+              </td>
+              <td>
+                <input
+                  v-model="d.discPr3"
+                  type="number"
+                  step="any"
+                  class="ds-cell-input tr"
+                  @input="(e: any) => { d.discPr3 = parseInput(e.target.value); updateRowTotal(d); }"
                 />
               </td>
               <td class="tr bold accent">{{ fmt(d.total) }}</td>
@@ -586,7 +630,7 @@ useDetailGrid({
               </td>
             </tr>
             <tr v-if="form.detail.length === 0">
-              <td colspan="9" class="empty-td">Belum ada detail barang.</td>
+              <td colspan="11" class="empty-td">Belum ada detail barang.</td>
             </tr>
           </tbody>
         </table>
@@ -735,7 +779,9 @@ useDetailGrid({
               <th>Tanggal</th>
               <th>Supplier</th>
               <th class="tr">Harga</th>
-              <th class="tr">Disc %</th>
+              <th class="tr">Disc 1%</th>
+              <th class="tr">Disc 2%</th>
+              <th class="tr">Disc 3%</th>
               <th class="tc">Pilih</th>
             </tr>
           </thead>
@@ -746,12 +792,14 @@ useDetailGrid({
               <td>{{ item.Supplier }}</td>
               <td class="tr">{{ fmtInt(item.Harga) }}</td>
               <td class="tr">{{ item.Disc }}</td>
+              <td class="tr">{{ item.Disc2 ?? 0 }}</td>
+              <td class="tr">{{ item.Disc3 ?? 0 }}</td>
               <td class="tc">
                 <v-btn size="x-small" @click="selectRiwayatHarga(item)">Pilih</v-btn>
               </td>
             </tr>
             <tr v-if="riwayatHargaItems.length === 0">
-              <td colspan="6" class="empty-td">Tidak ada riwayat.</td>
+              <td colspan="8" class="empty-td">Tidak ada riwayat.</td>
             </tr>
           </tbody>
         </table>

@@ -9,6 +9,8 @@ export interface InvoiceDetail {
   qty: number;
   harga: number;
   discPr: number;
+  discPr2: number;
+  discPr3: number;
   total: number;
   otorisasi: number;
   expired: string;

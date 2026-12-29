@@ -55,7 +55,9 @@ const getDetailByBPB = async (nomorBPB) => {
        IFNULL(d.bpbd_idbatch, '') AS idBatch,
        IFNULL(pd.pod_harga, 0) AS harga,
        IFNULL(pd.pod_discpr, 0) AS discPr,
-       ROUND(IFNULL(d.bpbd_qty, 0) * IFNULL(pd.pod_harga, 0) * (100 - IFNULL(pd.pod_discpr, 0)) / 100, 2) AS total
+       IFNULL(pd.pod_discpr2, 0) AS discPr2,
+       IFNULL(pd.pod_discpr3, 0) AS discPr3,
+       ROUND(IFNULL(d.bpbd_qty, 0) * IFNULL(pd.pod_harga, 0) * (100 - IFNULL(pd.pod_discpr, 0)) / 100 * (100 - IFNULL(pd.pod_discpr2, 0)) / 100 * (100 - IFNULL(pd.pod_discpr3, 0)) / 100, 2) AS total
      FROM tbpb_hdr b
      INNER JOIN tpo_hdr p ON p.po_nomor = b.bpb_po_nomor
      INNER JOIN tsupplier s ON s.sup_kode = p.po_sup_kode
@@ -183,10 +185,12 @@ const getDetailForm = async (nomor) => {
             IFNULL(d.invd_qty, 0) AS qty,
             IFNULL(d.invd_harga, 0) AS harga,
             IFNULL(d.invd_discpr, 0) AS discPr,
+            IFNULL(d.invd_discpr2, 0) AS discPr2,
+            IFNULL(d.invd_discpr3, 0) AS discPr3,
             IFNULL(d.invd_otorisasi, 0) AS otorisasi,
             DATE_FORMAT(d.invd_expired, '%Y-%m-%d') AS expired,
             IFNULL(d.invd_idbatch, '') AS idBatch,
-            ROUND(d.invd_qty * d.invd_harga * (100 - IFNULL(d.invd_discpr, 0)) / 100, 2) AS total
+            ROUND(d.invd_qty * d.invd_harga * (100 - IFNULL(d.invd_discpr, 0)) / 100 * (100 - IFNULL(d.invd_discpr2, 0)) / 100 * (100 - IFNULL(d.invd_discpr3, 0)) / 100, 2) AS total
      FROM tinv_dtl d
      LEFT JOIN tbarang b ON b.brg_kode = d.invd_brg_kode
      WHERE d.invd_inv_nomor = ?
@@ -284,14 +288,18 @@ const saveData = async (payload, user) => {
       if (!brgKode) throw new Error(`SKU Baris : ${nourut} Belum dipilih`);
       if (qty <= 0) continue; // Paritas Delphi: hanya baris qty > 0 disimpan
 
+      const d1 = Number(d.discPr) || 0;
+      const d2 = Number(d.discPr2) || 0;
+      const d3 = Number(d.discPr3) || 0;
+
       await conn.query(
         `INSERT INTO tinv_dtl
            (invd_inv_nomor, invd_brg_kode, invd_brg_satuan, invd_qty,
-            invd_discpr, invd_harga, invd_nourut, invd_otorisasi, invd_expired,
+            invd_discpr, invd_discpr2, invd_discpr3, invd_harga, invd_nourut, invd_otorisasi, invd_expired,
             invd_idbatch)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
-          actualNomor, brgKode, d.satuan, qty, d.discPr, d.harga,
+          actualNomor, brgKode, d.satuan, qty, d1, d2, d3, d.harga,
           nourut, Number(d.otorisasi) || 0, d.expired || null, d.idBatch || "",
         ]
       );

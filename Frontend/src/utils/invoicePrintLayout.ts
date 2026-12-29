@@ -180,7 +180,22 @@ export const buildInvoiceLines = (d: InvoicePrintData): string[] => {
     const qty = Number(item.qty) || 0;
     const harga = Number(item.harga) || 0;
     const disc1 = Number(item.discpr) || 0;
-    const jumlah = ((100 - disc1) / 100) * harga * qty;
+    const disc2 = Number(item.discpr2) || 0;
+    const disc3 = Number(item.discpr3) || 0;
+    const jumlah =
+      ((100 - disc1) / 100) *
+      ((100 - disc2) / 100) *
+      ((100 - disc3) / 100) *
+      harga *
+      qty;
+    const discTextRaw =
+      disc2 > 0 || disc3 > 0
+        ? `${disc1}+${disc2}${disc3 > 0 ? `+${disc3}` : ""}%`
+        : `${disc1}%`;
+    const discEff =
+      100 - ((100 - disc1) * (100 - disc2) * (100 - disc3)) / 10000;
+    const discText =
+      discTextRaw.length <= C_DISC ? discTextRaw : `${fmtId(discEff)}%`;
 
     lines.push(
       padRight(String(i), C_NO) +
@@ -189,7 +204,7 @@ export const buildInvoiceLines = (d: InvoicePrintData): string[] => {
         padRight(fmtExpiredPendek(item.expired || ""), C_EXP) +
         padRight(`${fmtId(qty)} ${String(item.satuan || "").trim()}`.trim(), C_QTY) +
         padLeft(fmtId(harga), C_HRG) +
-        padLeft(`${disc1}%`, C_DISC) +
+        padLeft(discText, C_DISC) +
         padLeft(fmtId(jumlah), C_JML)
     );
 

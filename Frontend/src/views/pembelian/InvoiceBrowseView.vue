@@ -102,7 +102,9 @@ const {
     { key: "Satuan", title: "Satuan", width: 10, align: "center" },
     { key: "Jumlah", title: "Jumlah", width: 12, numFmt: "#,##0.00" },
     { key: "Harga", title: "Harga", width: 14, numFmt: "#,##0" },
-    { key: "Disc", title: "Disc%", width: 8, numFmt: "#,##0.00" },
+    { key: "Disc", title: "Disc 1%", width: 9, numFmt: "#,##0.00" },
+    { key: "Disc2", title: "Disc 2%", width: 9, numFmt: "#,##0.00" },
+    { key: "Disc3", title: "Disc 3%", width: 9, numFmt: "#,##0.00" },
     { key: "Nilai", title: "Nilai", width: 16, numFmt: "#,##0" },
   ],
 });
@@ -348,7 +350,9 @@ const contextMenuItems = computed(() => [
               <th style="width: 70px" class="tc">Satuan</th>
               <th style="width: 80px" class="tr">Jumlah</th>
               <th style="width: 110px" class="tr">Harga</th>
-              <th style="width: 60px" class="tr">Disc%</th>
+              <th style="width: 65px" class="tr">Disc 1%</th>
+              <th style="width: 65px" class="tr">Disc 2%</th>
+              <th style="width: 65px" class="tr">Disc 3%</th>
               <th style="width: 110px" class="tr">Nilai</th>
             </tr>
           </thead>
@@ -360,10 +364,12 @@ const contextMenuItems = computed(() => [
               <td class="tr">{{ fmtQty(d.Jumlah) }}</td>
               <td class="tr">{{ fmt(d.Harga) }}</td>
               <td class="tr">{{ d.Disc }}%</td>
+              <td class="tr">{{ d.Disc2 ?? 0 }}%</td>
+              <td class="tr">{{ d.Disc3 ?? 0 }}%</td>
               <td class="tr bold accent">{{ fmt(d.Nilai) }}</td>
             </tr>
             <tr v-if="!detailMap[item.Nomor]?.length">
-              <td colspan="7" class="empty-td">Tidak ada detail barang.</td>
+              <td colspan="9" class="empty-td">Tidak ada detail barang.</td>
             </tr>
           </tbody>
         </table>

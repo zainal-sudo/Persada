@@ -43,7 +43,9 @@ const getBrowseDetail = async (nomor) => {
        IFNULL(d.pod_qty, 0) AS Jumlah,
        IFNULL(d.pod_harga, 0) AS Harga,
        IFNULL(d.pod_discpr, 0) AS Disc,
-       ROUND(IFNULL(d.pod_harga, 0) * IFNULL(d.pod_qty, 0) * (100 - IFNULL(d.pod_discpr, 0)) / 100, 2) AS Nilai,
+       IFNULL(d.pod_discpr2, 0) AS Disc2,
+       IFNULL(d.pod_discpr3, 0) AS Disc3,
+       ROUND(IFNULL(d.pod_harga, 0) * IFNULL(d.pod_qty, 0) * (100 - IFNULL(d.pod_discpr, 0)) / 100 * (100 - IFNULL(d.pod_discpr2, 0)) / 100 * (100 - IFNULL(d.pod_discpr3, 0)) / 100, 2) AS Nilai,
        IFNULL(d.pod_qty_terima, 0) AS Terima,
        GREATEST(IFNULL(d.pod_qty, 0) - IFNULL(d.pod_qty_terima, 0), 0) AS Kurang
      FROM tpo_dtl d
@@ -146,6 +148,8 @@ const getPrintData = async (nomor) => {
        IFNULL(d.pod_qty, 0) AS qty,
        IFNULL(d.pod_harga, 0) AS harga,
        IFNULL(d.pod_discpr, 0) AS discpr,
+       IFNULL(d.pod_discpr2, 0) AS discpr2,
+       IFNULL(d.pod_discpr3, 0) AS discpr3,
        IFNULL(d.pod_keterangan, '') AS keterangan
      FROM tpo_dtl d
      INNER JOIN tbarang b ON b.brg_kode = d.pod_brg_kode

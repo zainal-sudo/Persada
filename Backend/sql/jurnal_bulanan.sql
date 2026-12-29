@@ -55,7 +55,7 @@ BEGIN
   INTO vSubtotal, vFreight, vMaterai, vPPN, vHutang
   FROM tinv_hdr h
   LEFT JOIN (
-    SELECT invd_inv_nomor, SUM(invd_qty * invd_harga * (100 - IFNULL(invd_discpr, 0)) / 100) AS total
+    SELECT invd_inv_nomor, SUM(invd_qty * invd_harga * (100 - IFNULL(invd_discpr, 0)) / 100 * (100 - IFNULL(invd_discpr2, 0)) / 100 * (100 - IFNULL(invd_discpr3, 0)) / 100) AS total
     FROM tinv_dtl
     GROUP BY invd_inv_nomor
   ) x ON x.invd_inv_nomor = h.inv_nomor
@@ -377,7 +377,7 @@ BEGIN
   INTO vInvSubtotal, vInvFreight, vInvMaterai, vInvPPN, vInvHutang
   FROM tinv_hdr h
   LEFT JOIN (
-    SELECT invd_inv_nomor, SUM(invd_qty * invd_harga * (100 - IFNULL(invd_discpr, 0)) / 100) AS total
+    SELECT invd_inv_nomor, SUM(invd_qty * invd_harga * (100 - IFNULL(invd_discpr, 0)) / 100 * (100 - IFNULL(invd_discpr2, 0)) / 100 * (100 - IFNULL(invd_discpr3, 0)) / 100) AS total
     FROM tinv_dtl
     GROUP BY invd_inv_nomor
   ) x ON x.invd_inv_nomor = h.inv_nomor

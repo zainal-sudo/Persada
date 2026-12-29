@@ -9,6 +9,8 @@ export interface PODetail {
   qty: number;
   harga: number;
   discPr: number;
+  discPr2: number;
+  discPr3: number;
   total: number;
 }
 

@@ -26,6 +26,8 @@ export interface InvoiceDetailRow {
   Jumlah: number;
   Harga: number;
   Disc: number;
+  Disc2?: number;
+  Disc3?: number;
   Nilai: number;
 }
 
@@ -66,6 +68,8 @@ export interface InvoicePrintData {
     qty: number;
     harga: number;
     discpr: number;
+    discpr2?: number;
+    discpr3?: number;
     idBatch?: string;
     expired: string;
   }[];
