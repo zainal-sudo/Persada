@@ -128,25 +128,27 @@ const footerLines = (data: any): string[] => {
 
 // ── Preview text lines ────────────────────────────────────────────────
 const generateLines = (data: any): string[] => {
-  const lines: string[] = [...formatHeaderLines(data)];
+  const lines: string[] = [];
+  const detail = data.detail || [];
+  const totalPages = Math.max(1, Math.ceil((detail.length || 1) / DATA_PER_PAGE));
 
   let i = 0;
-  for (const d of data.detail || []) {
-    i++;
-    lines.push(formatDetailLine(i, d));
+  for (let pageNo = 1; pageNo <= totalPages; pageNo++) {
+    const pageStart = lines.length;
+    lines.push(...formatHeaderLines(data));
 
-    if (i % DATA_PER_PAGE === 0 && i < data.detail.length) {
-      // Footer hanya di halaman terakhir. Isi sisa halaman dengan baris kosong.
-      for (let a = 0; a < LINES_PER_PAGE - 9 - DATA_PER_PAGE; a++) lines.push("");
-      lines.push(...formatHeaderLines(data));
+    let count = 0;
+    while (count < DATA_PER_PAGE && i < detail.length) {
+      i++;
+      count++;
+      lines.push(formatDetailLine(i, detail[i - 1]));
     }
-  }
 
-  if (i % DATA_PER_PAGE !== 0) {
-    for (let a = 0; a < DATA_PER_PAGE - (i % DATA_PER_PAGE); a++) lines.push("");
+    for (let a = count; a < DATA_PER_PAGE; a++) lines.push("");
+    lines.push("-".repeat(totalW));
+    lines.push(...footerLines(data));
+    while (lines.length - pageStart < LINES_PER_PAGE) lines.push("");
   }
-  lines.push("-".repeat(totalW));
-  lines.push(...footerLines(data));
 
   return lines;
 };
@@ -156,24 +158,7 @@ const generateEscPos = (data: any): string[] => {
   const NL = "\r\n", ESC = "\x1B", SI = "\x0F";
   const commands: string[] = [];
   commands.push(ESC + "@", SI, ESC + "2", ESC + "C" + String.fromCharCode(LINES_PER_PAGE), ESC + "d" + "\x00");
-  for (const line of formatHeaderLines(data)) commands.push(line + NL);
-
-  let i = 0;
-  for (const d of data.detail || []) {
-    i++;
-    commands.push(formatDetailLine(i, d) + NL);
-    if (i % DATA_PER_PAGE === 0 && i < data.detail.length) {
-      for (let a = 0; a < LINES_PER_PAGE - 9 - DATA_PER_PAGE; a++) commands.push(NL);
-      for (const line of formatHeaderLines(data)) commands.push(line + NL);
-    }
-  }
-
-  if (i % DATA_PER_PAGE !== 0) {
-    for (let a = 0; a < DATA_PER_PAGE - (i % DATA_PER_PAGE); a++) commands.push(NL);
-  }
-  commands.push("-".repeat(totalW) + NL);
-  for (const line of footerLines(data)) commands.push(line + NL);
-
+  for (const line of generateLines(data)) commands.push(line + NL);
   return commands;
 };
 

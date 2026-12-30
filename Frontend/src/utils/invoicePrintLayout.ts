@@ -3,7 +3,6 @@ import type { InvoicePrintData } from "@/api/pembelian/invoiceApi";
 export const INV_LINES_PER_PAGE = 31;
 const TOTAL_W = 132;
 const DATA_PER_PAGE = 8;
-const CONTENT_LINES = 17;
 
 const BULAN_PANJANG = [
   "JANUARI", "FEBRUARI", "MARET", "APRIL", "MEI", "JUNI",
@@ -152,7 +151,7 @@ export const buildInvoiceLines = (d: InvoicePrintData): string[] => {
   const formatPageInfo = (pageNo: number): string =>
     padRight(`FAKTURIS: ${fakturis}`, 44) + center(`Dicetak tanggal: ${printedAt}`, 44) + padLeft(`Halaman ${pageNo} dari ${totalPages}`, 44);
 
-  // Footer hanya di halaman terakhir. Jarak 1 baris kosong setelah baris info halaman
+  // Footer tampil di setiap halaman. Jarak 1 baris kosong setelah baris info halaman
   // (sebelum header halaman berikutnya). Total tiap halaman tetap 31 baris.
   const formatFooter = (pageNo: number): string[] => {
     const terbRaw = String(d.terbilang || "").trim().toLowerCase().replace(/\s*rupiah\.?$/i, "");
@@ -164,7 +163,6 @@ export const buildInvoiceLines = (d: InvoicePrintData): string[] => {
       padRight(terbFull.substring(leftW, leftW * 2), leftW) + padRight("PPN :", 14) + padLeft(`Rp ${fmtId(ppn)}`, 22),
       padRight("", leftW) + padRight("METERAI :", 14) + padLeft(`Rp ${fmtId(materai)}`, 22),
       padRight("", leftW) + padRight("TOTAL :", 14) + padLeft(`Rp ${fmtId(total)}`, 22),
-      "",
       "",
       padRight("BAG. GUDANG,", 26) + padRight("DITERIMA OLEH,", 26) + padRight("HORMAT KAMI,", 40),
       "",
@@ -180,6 +178,7 @@ export const buildInvoiceLines = (d: InvoicePrintData): string[] => {
   let i = 0;
 
   for (let pageNo = 1; pageNo <= totalPages; pageNo++) {
+    const pageStart = lines.length;
     lines.push(...formatHeader());
 
     let count = 0;
@@ -219,17 +218,10 @@ export const buildInvoiceLines = (d: InvoicePrintData): string[] => {
       );
     }
 
-    const isLastPage = pageNo === totalPages;
-    const usedLines = 9 + count;
-    if (isLastPage) {
-      for (let a = usedLines; a < CONTENT_LINES; a++) lines.push("");
-      lines.push("-".repeat(TOTAL_W));
-      lines.push(...formatFooter(pageNo));
-    } else {
-      for (let a = usedLines; a < INV_LINES_PER_PAGE - 2; a++) lines.push("");
-      lines.push(formatPageInfo(pageNo));
-      lines.push("");
-    }
+    for (let a = count; a < DATA_PER_PAGE; a++) lines.push("");
+    lines.push("-".repeat(TOTAL_W));
+    lines.push(...formatFooter(pageNo));
+    while (lines.length - pageStart < INV_LINES_PER_PAGE) lines.push("");
   }
 
   return lines;

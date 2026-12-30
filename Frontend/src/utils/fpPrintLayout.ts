@@ -4,7 +4,6 @@ export const FP_LINES_PER_PAGE = 31;
 const TOTAL_W = 132;
 const FIRST_PAGE_DATA = 8;
 const NEXT_PAGE_DATA = 8;
-const CONTENT_LINES = 18;
 
 const BULAN_PANJANG = [
   "JANUARI", "FEBRUARI", "MARET", "APRIL", "MEI", "JUNI",
@@ -151,7 +150,7 @@ export const buildFPLines = (d: Partial<FPprintData> & Pick<FPprintData, "perusa
   const formatPageInfo = (pageNo: number): string =>
     padRight(`FAKTURIS: ${fakturis}`, 44) + center(`Dicetak tanggal: ${printedAt}`, 44) + padLeft(`Halaman ${pageNo} dari ${totalPages}`, 44);
 
-  // Footer hanya di halaman terakhir. Jarak 1 baris kosong setelah baris info halaman
+  // Footer tampil di setiap halaman. Jarak 1 baris kosong setelah baris info halaman
   // (sebelum header halaman berikutnya). Total tiap halaman tetap 31 baris.
   const formatFooter = (pageNo: number): string[] => {
     const terbRaw = String(d.terbilang || "").trim().toLowerCase().replace(/\s*rupiah\.?$/i, "");
@@ -164,7 +163,6 @@ export const buildFPLines = (d: Partial<FPprintData> & Pick<FPprintData, "perusa
       padRight(DEFAULT_COMPANY.banks[0], leftW) + padRight("PPN:", 14) + padLeft(`Rp ${fmtId(ppn)}`, 22),
       padRight(DEFAULT_COMPANY.banks[1], leftW) + padRight("TOTAL:", 14) + padLeft(`Rp ${fmtId(total)}`, 22),
       padRight(DEFAULT_COMPANY.banks[2], TOTAL_W),
-      "",
       padRight("BAG. GUDANG,", 26) + padRight("DITERIMA OLEH,", 26) + padRight("HORMAT KAMI,", 40),
       "",
       padRight("____________________", 26) + padRight("____________________", 26) + padRight("______________________________", 40),
@@ -178,6 +176,7 @@ export const buildFPLines = (d: Partial<FPprintData> & Pick<FPprintData, "perusa
   let i = 0;
 
   for (let pageNo = 1; pageNo <= totalPages; pageNo++) {
+    const pageStart = lines.length;
     lines.push(...formatHeader());
 
     const maxData = pageNo === 1 ? FIRST_PAGE_DATA : NEXT_PAGE_DATA;
@@ -203,17 +202,10 @@ export const buildFPLines = (d: Partial<FPprintData> & Pick<FPprintData, "perusa
       );
     }
 
-    const isLastPage = pageNo === totalPages;
-    const usedLines = 10 + count;
-    if (isLastPage) {
-      for (let a = usedLines; a < CONTENT_LINES; a++) lines.push("");
-      lines.push("-".repeat(TOTAL_W));
-      lines.push(...formatFooter(pageNo));
-    } else {
-      for (let a = usedLines; a < FP_LINES_PER_PAGE - 2; a++) lines.push("");
-      lines.push(formatPageInfo(pageNo));
-      lines.push("");
-    }
+    for (let a = count; a < maxData; a++) lines.push("");
+    lines.push("-".repeat(TOTAL_W));
+    lines.push(...formatFooter(pageNo));
+    while (lines.length - pageStart < FP_LINES_PER_PAGE) lines.push("");
   }
 
   return lines;
