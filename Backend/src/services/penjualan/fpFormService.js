@@ -1,5 +1,6 @@
 // services/penjualan/fpFormService.js
 const db = require("../../config/database");
+const { checkCustomerIzin } = require("../../utils/customerIzin");
 
 // ── Generate Nomor FP ────────────────────────────────────────────────
 // Format: PREFIX.FP.yymm.NNNN (PREFIX = div_prefix divisi SO), contoh:
@@ -422,6 +423,26 @@ const saveData = async (payload, user) => {
     throw new Error("Tanggal tidak boleh terlalu jauh dari tanggal hari ini.");
   }
 
+  // Validasi masa berlaku perizinan outlet (SIA/SIOP, SIPA, dan Izin Sementara)
+  let izinWarning = "";
+  if (cusKode) {
+    const [[cusIzin]] = await db.query(
+      `SELECT
+         DATE_FORMAT(cus_masa_sia, '%Y-%m-%d') AS masaSia,
+         DATE_FORMAT(cus_masa_sipa, '%Y-%m-%d') AS masaSipa,
+         DATE_FORMAT(cus_masa_sementara, '%Y-%m-%d') AS masaSementara
+       FROM tcustomer
+       WHERE Cus_kode = ?
+       LIMIT 1`,
+      [cusKode]
+    );
+    const izin = checkCustomerIzin(cusIzin, tanggal);
+    if (izin.blocked) {
+      throw new Error(izin.message);
+    }
+    izinWarning = izin.warning;
+  }
+
   const conn = await db.getConnection();
   await conn.beginTransaction();
 
@@ -546,7 +567,7 @@ const saveData = async (payload, user) => {
 
     await conn.commit();
 
-    return { nomor: actualNomor };
+    return { nomor: actualNomor, ...(izinWarning ? { warning: izinWarning } : {}) };
   } catch (e) {
     await conn.rollback();
     throw e;

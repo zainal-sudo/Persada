@@ -597,6 +597,7 @@ const confirmSave = async (action: "new" | "close") => {
   try {
     const res = await fpFormApi.save(form.value);
     const nomor = res.data.nomor || form.value.nomor;
+    if (res.data?.warning) toast.warning(res.data.warning, { timeout: 8000 });
     handlePostSave(action, nomor);
     clearSavedDraft();
   } catch (e: any) {
@@ -615,6 +616,7 @@ const confirmSavePrint = async () => {
   try {
     const res = await fpFormApi.save(form.value);
     const nomor = res.data.nomor || form.value.nomor;
+    if (res.data?.warning) toast.warning(res.data.warning, { timeout: 8000 });
     handlePostSave("new", nomor);
     clearSavedDraft();
     await loadAndPreview(nomor);
@@ -935,8 +937,8 @@ const DETAIL_COL_WIDTHS = [
   { key: 'idBatch', width: 80 },
   { key: 'qty', width: 60 },
   { key: 'sat', width: 50 },
-  { key: 'harga', width: 110 },
   { key: 'shKode', width: 175 },
+  { key: 'harga', width: 110 },
   { key: 'discPr', width: 70 },
   { key: 'total', width: 100 },
   { key: 'expired', width: 110 },
@@ -1086,8 +1088,8 @@ watch(() => form.value.detail, applyDetailWidth, { deep: true });
                   <th :style="detailColWidthStyle('idBatch')">Id Batch</th>
                   <th :style="detailColWidthStyle('qty')" class="tr">QTY</th>
                   <th :style="detailColWidthStyle('sat')" class="tc">Sat</th>
-                  <th :style="detailColWidthStyle('harga')" class="tr">Harga</th>
                   <th :style="detailColWidthStyle('shKode')" class="tc">Setting Harga</th>
+                  <th :style="detailColWidthStyle('harga')" class="tr">Harga</th>
                   <th :style="detailColWidthStyle('discPr')" class="tr">Disc%</th>
                   <th :style="detailColWidthStyle('total')" class="tr">Total</th>
                   <th :style="detailColWidthStyle('expired')" class="tc">Expired</th>
@@ -1120,19 +1122,6 @@ watch(() => form.value.detail, applyDetailWidth, { deep: true });
                     />
                   </td>
                   <td class="tc" :style="detailColWidthStyle('sat')">{{ d.satuan }}</td>
-                  <td :style="detailColWidthStyle('harga')">
-                    <input
-                      type="text"
-                      inputmode="numeric"
-                      class="cell-inp tr"
-                      :id="fpCellId('harga', idx)"
-                      :class="{ 'cell-active': isActiveCell(idx, 'harga') }"
-                      :value="getInputValue('harga-' + idx, d.harga)"
-                      @focus="fpOnGridFocus('harga', idx); startEdit('harga-' + idx, $event, d.harga)"
-                      @input="onHargaInput($event, d, idx)"
-                      @blur="onHargaBlur($event, d, idx); fpGridBlur()"
-                    />
-                  </td>
                   <td class="tc" :style="detailColWidthStyle('shKode')">
                     <span v-if="Number(d.isKonsinyasi) === 1" class="sh-kode-tag sh-kode-readonly" title="Barang konsinyasi: harga dari master barang">Konsinyasi</span>
                     <div v-else class="sh-combo-wrap" :class="{ 'sh-disabled': !d.brgKode }">
@@ -1149,6 +1138,19 @@ watch(() => form.value.detail, applyDetailWidth, { deep: true });
                         </option>
                       </select>
                     </div>
+                  </td>
+                  <td :style="detailColWidthStyle('harga')">
+                    <input
+                      type="text"
+                      inputmode="numeric"
+                      class="cell-inp tr"
+                      :id="fpCellId('harga', idx)"
+                      :class="{ 'cell-active': isActiveCell(idx, 'harga') }"
+                      :value="Number(d.isKonsinyasi) !== 1 && !d.shId && !Number(d.harga) ? (rawInputValues['harga-' + idx] ?? '') : getInputValue('harga-' + idx, d.harga)"
+                      @focus="fpOnGridFocus('harga', idx); startEdit('harga-' + idx, $event, d.harga)"
+                      @input="onHargaInput($event, d, idx)"
+                      @blur="onHargaBlur($event, d, idx); fpGridBlur()"
+                    />
                   </td>
                   <td class="tr" :style="detailColWidthStyle('discPr')">
                     <input type="text" inputmode="numeric" class="cell-inp tr" :id="fpCellId('discPr', idx)" :class="{ 'cell-active': isActiveCell(idx, 'discPr') }" :value="getInputValue('discPr-' + idx, d.discPr)" @focus="startDiscEdit(idx, $event, d); fpOnGridFocus('discPr', idx)" @input="onDiscPrInput($event, d, idx)" @blur="onDiscPrBlur($event, d, idx); fpGridBlur()" />

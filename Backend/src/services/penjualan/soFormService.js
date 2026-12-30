@@ -1,5 +1,6 @@
 // services/penjualan/soFormService.js
 const db = require("../../config/database");
+const { checkCustomerIzin } = require("../../utils/customerIzin");
 
 // ── Lookup Contact by Outlet (tabel tcustomercontact + tcontact) ─────
 const getContactsByOutlet = async (cusKode = "") => {
@@ -437,6 +438,26 @@ const saveData = async (payload, user) => {
     throw new Error("Principal wajib dipilih.");
   }
 
+  // Validasi masa berlaku perizinan outlet (SIA/SIOP, SIPA, dan Izin Sementara)
+  let izinWarning = "";
+  if (cusKode) {
+    const [[cusIzin]] = await db.query(
+      `SELECT
+         DATE_FORMAT(cus_masa_sia, '%Y-%m-%d') AS masaSia,
+         DATE_FORMAT(cus_masa_sipa, '%Y-%m-%d') AS masaSipa,
+         DATE_FORMAT(cus_masa_sementara, '%Y-%m-%d') AS masaSementara
+       FROM tcustomer
+       WHERE Cus_kode = ?
+       LIMIT 1`,
+      [cusKode]
+    );
+    const izin = checkCustomerIzin(cusIzin, tanggal);
+    if (izin.blocked) {
+      throw new Error(izin.message);
+    }
+    izinWarning = izin.warning;
+  }
+
   const conn = await db.getConnection();
   await conn.beginTransaction();
 
@@ -507,7 +528,7 @@ const saveData = async (payload, user) => {
     // Setelah transaksi sukses, tandai SO sumber (dari DB tampung) sdh dieksekusi
     await tandaiEksekusi(payload.nomorSosales);
 
-    return { nomor: actualNomor };
+    return { nomor: actualNomor, ...(izinWarning ? { warning: izinWarning } : {}) };
   } catch (e) {
     await conn.rollback();
     throw e;

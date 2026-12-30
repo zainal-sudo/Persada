@@ -569,11 +569,10 @@ const openBarangModal = (idx: number) => {
 
 const selectBarang = (brg: any) => {
   const isKonsinyasi = Number(brg.isKonsinyasi) === 1 ? 1 : 0;
+  // Barang konsinyasi langsung ambil harga master; selain itu kosong sampai user pilih Setting Harga
   const hargaBrg = isKonsinyasi
     ? Number(brg.hrgJualMaster ?? brg.hargaJual) || 0
-    : (form.value.isTax === 1
-      ? Number(brg.hargaJual)
-      : Number(brg.hargaJual) * getAngkaPPN(form.value.tanggal));
+    : 0;
 
   if (isAddRowMode.value) {
     form.value.detail.push({
@@ -670,9 +669,7 @@ const addBrgRow = (brg: any): boolean => {
   const isKonsinyasi = Number(brg.isKonsinyasi) === 1 ? 1 : 0;
   const harga = isKonsinyasi
     ? Number(brg.hrgJualMaster ?? brg.hargaJual) || 0
-    : (form.value.isTax === 1
-      ? Number(brg.hargaJual)
-      : Number(brg.hargaJual) * getAngkaPPN(form.value.tanggal));
+    : 0;
   form.value.detail.push({
     no: form.value.detail.length + 1,
     brgKode: brg.kode,
@@ -1002,6 +999,7 @@ const confirmSave = async (action: "new" | "close") => {
   try {
     const res = await soFormApi.save(form.value);
     const nomor = res.data.nomor || form.value.nomor;
+    if (res.data?.warning) toast.warning(res.data.warning, { timeout: 8000 });
     handlePostSave(action, nomor);
   } catch (e: any) {
     if (isAuthExpiredError(e)) return;
@@ -1019,6 +1017,7 @@ const confirmSavePrint = async () => {
   try {
     const res = await soFormApi.save(form.value);
     const nomor = res.data.nomor || form.value.nomor;
+    if (res.data?.warning) toast.warning(res.data.warning, { timeout: 8000 });
     handlePostSave("new", nomor);
     await loadAndPreview(nomor);
   } catch (e: any) {
@@ -1269,8 +1268,8 @@ const DETAIL_COL_WIDTHS = [
   { key: 'nama', width: null },   // 나머지 남은 너비 차지
   { key: 'satuan', width: 60 },
   { key: 'qty', width: 60 },
-  { key: 'harga', width: 100 },
   { key: 'shKode', width: 175 },
+  { key: 'harga', width: 100 },
   { key: 'disc', width: 60 },
   { key: 'total', width: 100 },
   { key: 'keterangan', width: 130 },
@@ -1465,8 +1464,8 @@ onMounted(async () => {
                   <th :style="detailColWidthStyle('nama')">Nama Barang</th>
                   <th :style="detailColWidthStyle('satuan')" class="tc">Satuan</th>
                   <th :style="detailColWidthStyle('qty')" class="tr">QTY</th>
-                  <th :style="detailColWidthStyle('harga')" class="tr">Harga</th>
                   <th :style="detailColWidthStyle('shKode')" class="tc">Setting Harga</th>
+                  <th :style="detailColWidthStyle('harga')" class="tr">Harga</th>
                   <th :style="detailColWidthStyle('disc')" class="tr">Disc%</th>
                   <th :style="detailColWidthStyle('total')" class="tr">Total</th>
                   <th :style="detailColWidthStyle('keterangan')">Keterangan</th>
@@ -1491,19 +1490,6 @@ onMounted(async () => {
                   <td class="cell-muted" :style="detailColWidthStyle('nama')">{{ d.brgNama }}</td>
                   <td class="tc cell-muted" :style="detailColWidthStyle('satuan')">{{ d.satuan }}</td>
                   <td :style="detailColWidthStyle('qty')"><input type="text" inputmode="numeric" class="cell-inp tr" :id="soCellId('qty', idx)" :class="{ 'cell-active': isActiveCell(idx, 'qty') }" :value="getInputValue('qty-' + idx, d.qty, 0)" @focus="soOnGridFocus('qty', idx); startEdit('qty-' + idx, $event, d.qty)" @input="onQtyInput($event, d, idx)" @blur="endEdit('qty-' + idx, $event, d.qty, 0); soGridBlur()" /></td>
-                  <td :style="detailColWidthStyle('harga')">
-                    <input
-                      type="text"
-                      inputmode="decimal"
-                      class="cell-inp tr"
-                      :id="soCellId('harga', idx)"
-                      :class="{ 'cell-active': isActiveCell(idx, 'harga') }"
-                      :value="getInputValue('harga-' + idx, d.harga)"
-                      @focus="soOnGridFocus('harga', idx); startEdit('harga-' + idx, $event, d.harga)"
-                      @input="onHargaInput($event, d, idx)"
-                      @blur="endEdit('harga-' + idx, $event, d.harga); validateLastCost(d); soGridBlur()"
-                    />
-                  </td>
                   <td class="tc" :style="detailColWidthStyle('shKode')">
                     <span v-if="Number(d.isKonsinyasi) === 1" class="sh-kode-tag sh-kode-readonly" title="Barang konsinyasi: harga dari master barang">Konsinyasi</span>
                     <div v-else class="sh-combo-wrap" :class="{ 'sh-disabled': !d.brgKode }">
@@ -1520,6 +1506,19 @@ onMounted(async () => {
                         </option>
                       </select>
                     </div>
+                  </td>
+                  <td :style="detailColWidthStyle('harga')">
+                    <input
+                      type="text"
+                      inputmode="decimal"
+                      class="cell-inp tr"
+                      :id="soCellId('harga', idx)"
+                      :class="{ 'cell-active': isActiveCell(idx, 'harga') }"
+                      :value="Number(d.isKonsinyasi) !== 1 && !d.shId && !Number(d.harga) ? (rawInputValues['harga-' + idx] ?? '') : getInputValue('harga-' + idx, d.harga)"
+                      @focus="soOnGridFocus('harga', idx); startEdit('harga-' + idx, $event, d.harga)"
+                      @input="onHargaInput($event, d, idx)"
+                      @blur="endEdit('harga-' + idx, $event, d.harga); validateLastCost(d); soGridBlur()"
+                    />
                   </td>
                   <td :style="detailColWidthStyle('disc')">
                     <input

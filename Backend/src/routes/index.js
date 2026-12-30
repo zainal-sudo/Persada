@@ -154,6 +154,7 @@ const principalRoutes = require("./daftar/principalRoutes");
 const principalFormRoutes = require("./daftar/principalFormRoutes");
 const contactRoutes = require("./daftar/contactRoutes");
 const contactFormRoutes = require("./daftar/contactFormRoutes");
+const izinOutletSementaraRoutes = require("./daftar/izinOutletSementaraRoutes");
 
 // PERSEDIAAN 
 
@@ -351,6 +352,7 @@ router.use("/daftar/principal", principalRoutes);
 router.use("/daftar/principal/form", principalFormRoutes);
 router.use("/daftar/contact", contactRoutes);
 router.use("/daftar/contact/form", contactFormRoutes);
+router.use("/daftar/izin-outlet-sementara", izinOutletSementaraRoutes);
 
 router.use("/daftar/rekening", rekeningRoutes);
 router.use("/daftar/rekening/form", rekeningFormRoutes);

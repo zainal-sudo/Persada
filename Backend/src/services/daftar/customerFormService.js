@@ -146,6 +146,8 @@ const getDetailForm = async (kode) => {
        IFNULL(c.cus_nama_apj, '') AS namaApj,
        IFNULL(c.cus_no_sipa, '') AS noSipa,
        IFNULL(DATE_FORMAT(c.cus_masa_sipa, '%Y-%m-%d'), '') AS masaSipa,
+       IFNULL(DATE_FORMAT(c.cus_masa_sementara, '%Y-%m-%d'), '') AS masaSementara,
+       IFNULL(c.cus_alasan_perpanjangan, '') AS alasanPerpanjangan,
        IFNULL(OCTET_LENGTH(c.cus_blob_sia), 0) AS blobSiaSize,
        IFNULL(OCTET_LENGTH(c.cus_blob_sipa), 0) AS blobSipaSize,
        IFNULL(OCTET_LENGTH(c.cus_blob_spesimen), 0) AS blobSpesimenSize,
