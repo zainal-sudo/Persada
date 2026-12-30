@@ -210,3 +210,119 @@ export const buildFPLines = (d: Partial<FPprintData> & Pick<FPprintData, "perusa
 
   return lines;
 };
+
+/**
+ * Menyusun baris teks 132 kolom (33 baris per halaman) format SURAT PENGANTAR / SURAT JALAN
+ * untuk preview dialog dan cetak dot-matrix ESC/POS (QZ Tray).
+ */
+export const buildSuratJalanLines = (
+  d: Partial<FPprintData> &
+    Pick<
+      FPprintData,
+      "perusahaan" | "nomor" | "tanggal" | "cus_nama" | "cus_alamat" | "detail"
+    >
+): string[] => {
+  const namaPerush = clean(d.perusahaan?.nama, DEFAULT_COMPANY.nama).toUpperCase();
+  const alamatPerush = clean(d.perusahaan?.alamat, DEFAULT_COMPANY.alamat).toUpperCase();
+  const kotaRaw = clean(d.perusahaan?.kota, DEFAULT_COMPANY.kota);
+  const kotaLabel = kotaRaw.split(",")[0].trim().toUpperCase() || DEFAULT_COMPANY.kota;
+  const telpPerush = clean(d.perusahaan?.notelp, DEFAULT_COMPANY.telp);
+
+  const custAlamat = String(d.cus_alamat || "").toUpperCase().trim();
+  const printedAt = fmtNow();
+  const fakturis = String((d as FPprintData).fakturis || "").toUpperCase();
+  // Header (7) + Detail (17) + Separator (1) + Footer (8) = tepat 33 baris/halaman
+  const SJ_DATA_PER_PAGE = 17;
+  const totalPages = Math.max(1, Math.ceil((d.detail?.length || 1) / SJ_DATA_PER_PAGE));
+  const grandTotalQty = (d.detail || []).reduce((s, item) => s + (Number(item.qty) || 0), 0);
+
+  // Lebar kolom Surat Jalan (total tepat 132 karakter)
+  const S_NO = 6;
+  const S_KODE = 16;
+  const S_NAMA = 92;
+  const S_QTY = 18;
+
+  // Header = 7 baris (padat dengan garis pemisah di atas & bawah header kolom)
+  const formatHeader = (): string[] => [
+    padRight(namaPerush, 48) + center("SURAT PENGANTAR", 36) + padRight(`${kotaLabel}, ${fmtTanggalPanjang(d.tanggal)}`, 48),
+    padRight(alamatPerush, 48) + center("------------------------", 36) + padRight(String(d.cus_nama || "").toUpperCase(), 48),
+    padRight(kotaLabel, 48) + center(`No. ${d.nomor}`, 36) + padRight(custAlamat.substring(0, 48), 48),
+    padRight(`Telp. : ${telpPerush}`, 48) + " ".repeat(36) + padRight(custAlamat.substring(48, 96), 48),
+    "-".repeat(TOTAL_W),
+    padRight("No", S_NO) +
+      padRight("Kode Barang", S_KODE) +
+      padRight("Nama Barang", S_NAMA) +
+      padLeft("Qty", S_QTY),
+    "-".repeat(TOTAL_W),
+  ];
+
+  // Footer = 8 baris (Total Qty + tanda tangan putus-putus + 2 baris kosong sebelum FAKTURIS)
+  const formatFooter = (pageNo: number): string[] => [
+    pageNo === totalPages
+      ? padLeft("TOTAL QTY :", S_NO + S_KODE + S_NAMA) + padLeft(fmtId(grandTotalQty), S_QTY)
+      : "",
+    padRight("TANDA TERIMA,", 30) +
+      padRight("HORMAT KAMI,", 30) +
+      padRight("KEP. GUDANG,", 30) +
+      padRight("SUPIR,", 42),
+    "",
+    "",
+    padRight("------------------------", 30) +
+      padRight("------------------------", 30) +
+      padRight("------------------------", 30) +
+      padRight("------------------------", 42),
+    "",
+    "",
+    padRight(`FAKTURIS: ${fakturis}`, 44) +
+      center(`Dicetak tanggal: ${printedAt}`, 44) +
+      padLeft(`Halaman ${pageNo} dari ${totalPages}`, 44),
+  ];
+
+  const lines: string[] = [];
+  let pageNo = 1;
+  lines.push(...formatHeader());
+
+  let i = 0;
+  for (const item of d.detail || []) {
+    i++;
+    const qty = Number(item.qty) || 0;
+    lines.push(
+      padRight(String(i), S_NO) +
+        padRight(String(item.kode ?? "").trim(), S_KODE) +
+        padRight(String(item.nama || "").trim(), S_NAMA) +
+        padLeft(`${fmtId(qty)} ${String(item.satuan || "").trim()}`.trim(), S_QTY)
+    );
+
+    if (i % SJ_DATA_PER_PAGE === 0 && i < d.detail.length) {
+      lines.push("-".repeat(TOTAL_W));
+      lines.push(...formatFooter(pageNo));
+      pageNo++;
+      lines.push(...formatHeader());
+    }
+  }
+
+  if (i % SJ_DATA_PER_PAGE !== 0 || i === 0) {
+    const padCount = i === 0 ? SJ_DATA_PER_PAGE : SJ_DATA_PER_PAGE - (i % SJ_DATA_PER_PAGE);
+    for (let a = 0; a < padCount; a++) lines.push("");
+  }
+  lines.push("-".repeat(TOTAL_W));
+  lines.push(...formatFooter(pageNo));
+
+  return lines;
+};
+
+export const buildEscPosFromLines = (lines: string[]): string[] => {
+  const NL = "\r\n";
+  const ESC = "\x1B";
+  const commands: string[] = [
+    ESC + "@",
+    "\x0F",
+    ESC + "2",
+    ESC + "C" + String.fromCharCode(FP_LINES_PER_PAGE),
+    ESC + "d" + "\x00",
+  ];
+  for (const line of lines) {
+    commands.push(line + NL);
+  }
+  return commands;
+};

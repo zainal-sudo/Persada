@@ -24,6 +24,7 @@ const {
   showPrinterDialog,
   showPreviewDialog,
   previewLines,
+  currentVariant,
   linesPerPage,
   pdfFileName,
   showRecetakDialog,
@@ -206,8 +207,18 @@ const doCetakRetur = async () => {
   await loadAndPreview(item.Nomor, "retur");
 };
 
+const doCetakSuratJalan = async () => {
+  if (!isSingleSelected.value) {
+    toast.warning("Pilih satu data FP terlebih dahulu.");
+    return;
+  }
+  const item = selectedItem.value!;
+  await loadAndPreview(item.Nomor, "surat-jalan");
+};
+
 const onPilihCetak = (type: string) => {
   if (type === "retur") doCetakRetur();
+  else if (type === "surat-jalan") doCetakSuratJalan();
   else doCetak();
 };
 
@@ -617,6 +628,7 @@ const rowPropsFn = (data: any) => {
     :options="[
       { label: 'Cetak', hint: 'Faktur Penjualan', value: 'biasa' },
       { label: 'Cetak V RET', hint: 'Faktur dikoreksi retur', value: 'retur' },
+      { label: 'Cetak Surat Jalan', hint: 'Surat Pengantar', value: 'surat-jalan' },
     ]"
     @select="onPilihCetak"
   />
@@ -638,7 +650,7 @@ const rowPropsFn = (data: any) => {
   <!-- Print Preview Dialog -->
   <PrintPreviewDialog
     v-model="showPreviewDialog"
-    title="Preview Faktur Penjualan"
+    :title="currentVariant === 'surat-jalan' ? 'Preview Surat Jalan (Surat Pengantar)' : 'Preview Faktur Penjualan'"
     :lines="previewLines"
     :is-loading="isPrinting"
     :lines-per-page="linesPerPage"
