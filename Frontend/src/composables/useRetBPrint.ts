@@ -7,8 +7,8 @@ import PrintPreviewDialog from "@/components/PrintPreviewDialog.vue";
 
 const { connect, getSavedPrinter, printRaw } = useQzPrint();
 
-const LINES_PER_PAGE = 33;
-const DATA_PER_PAGE = 13; // same as RETJ
+const LINES_PER_PAGE = 31;
+const DATA_PER_PAGE = 11; // same as RETJ
 
 // ── Column widths — total 132 ────────────────────────────────────────
 const totalW = 132;

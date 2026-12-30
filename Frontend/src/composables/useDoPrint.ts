@@ -9,8 +9,8 @@ const { connect, getSavedPrinter, printRaw } = useQzPrint();
 
 // ponytail: rows/halaman di-hardcode; Delphi hormati tabel `barisslip` (getbarisslip('DO')).
 // Upgrade path: panggil doApi.getBarisSlip('DO') di loadAndPreview → pakai sbg DATA_PER_PAGE.
-const LINES_PER_PAGE = 33;
-const DATA_PER_PAGE = 16;
+const LINES_PER_PAGE = 31;
+const DATA_PER_PAGE = 14;
 
 const totalW = 132;
 const hNo = 5, hKode = 11, hNama = 61, hED = 9, hBatch = 11, hSat = 9, hQty = 8, hGdg = 17;
@@ -102,7 +102,7 @@ const generatePreviewDO = (data: DOprintData): string[] => {
 
     if (i % DATA_PER_PAGE === 0 && i < data.detail.length) {
       lines.push("-".repeat(totalW));
-      // 10 header + 16 item + 1 separator + 6 = 33 baris pas satu halaman.
+      // 10 header + 14 item + 1 separator + 6 = 31 baris pas satu halaman.
       for (let a = 0; a < 6; a++) lines.push("");
       lines.push(...formatHeaderLines(data));
     }
@@ -193,8 +193,8 @@ export function useDoPrint() {
     }
   };
 
-  // Selalu printRaw (satu job): printer yang memecah halaman lewat ESC C 33,
-  // dan tiap halaman disusun pas 33 baris. Jangan kembali ke
+  // Selalu printRaw (satu job): printer yang memecah halaman lewat ESC C 31,
+  // dan tiap halaman disusun pas 31 baris. Jangan kembali ke
   // splitFlatToPages — fungsi itu membuang semua baris kosong, padahal
   // baris kosong itulah celah antar halaman.
   const onPrintFromPreview = async () => {

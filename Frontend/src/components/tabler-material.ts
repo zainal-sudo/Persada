@@ -53,6 +53,7 @@ const MAP: Record<string, string> = {
   IconFileInvoice: "receipt_long",
   IconFileSpreadsheet: "table_view",
   IconFileText: "description",
+  IconFileTypePdf: "picture_as_pdf",
   IconFileUpload: "upload_file",
   IconFilter: "filter_alt",
   IconFilterOff: "filter_alt_off",
@@ -167,6 +168,7 @@ export const IconFileExport = make("IconFileExport");
 export const IconFileInvoice = make("IconFileInvoice");
 export const IconFileSpreadsheet = make("IconFileSpreadsheet");
 export const IconFileText = make("IconFileText");
+export const IconFileTypePdf = make("IconFileTypePdf");
 export const IconFileUpload = make("IconFileUpload");
 export const IconFilter = make("IconFilter");
 export const IconFilterOff = make("IconFilterOff");

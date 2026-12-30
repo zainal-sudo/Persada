@@ -1,8 +1,8 @@
 import type { InvoicePrintData } from "@/api/pembelian/invoiceApi";
 
-export const INV_LINES_PER_PAGE = 33;
+export const INV_LINES_PER_PAGE = 31;
 const TOTAL_W = 132;
-const DATA_PER_PAGE = 10;
+const DATA_PER_PAGE = 8;
 
 const BULAN_PANJANG = [
   "JANUARI", "FEBRUARI", "MARET", "APRIL", "MEI", "JUNI",
@@ -102,7 +102,7 @@ const C_DISC = 10;
 const C_JML = 17;
 
 /**
- * Menyusun baris teks 132 kolom (33 baris per halaman) format NOTA PEMBELIAN
+ * Menyusun baris teks 132 kolom (31 baris per halaman) format NOTA PEMBELIAN
  * untuk preview dialog dan cetak dot-matrix ESC/POS (QZ Tray).
  */
 export const buildInvoiceLines = (d: InvoicePrintData): string[] => {
@@ -147,7 +147,7 @@ export const buildInvoiceLines = (d: InvoicePrintData): string[] => {
       padLeft("Jumlah", C_JML),
   ];
 
-  // Header = 9 + Separator = 1 + Detail = 10 + Footer = 13 → total 33 baris
+  // Header = 9 + Separator = 1 + Detail = 8 + Footer = 13 → total 31 baris
   const formatFooter = (pageNo: number): string[] => {
     const terbRaw = String(d.terbilang || "").trim().toLowerCase().replace(/\s*rupiah\.?$/i, "");
     const terbFull = terbRaw ? `Terbilang: ${terbRaw} rupiah.` : "Terbilang: -";

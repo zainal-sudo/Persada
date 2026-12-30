@@ -10,7 +10,7 @@ const { connect, getSavedPrinter, printRaw, generateEscPosFP } = useQzPrint();
 
 /**
  * Logika cetak FP (Faktur Penjualan dot-matrix via QZ Tray) — memakai format
- * FAKTUR JUAL terbaru (132 kolom, 33 baris/halaman).
+ * FAKTUR JUAL terbaru (132 kolom, 31 baris/halaman).
  */
 export function useFpPrint() {
   const toast = useToast();
@@ -22,6 +22,10 @@ export function useFpPrint() {
     Math.max(1, Math.ceil(previewLines.value.length / FP_LINES_PER_PAGE))
   );
   const cachedPrintData = ref<FPprintData | null>(null);
+  const pdfFileName = computed(() => {
+    const nomor = cachedPrintData.value?.nomor;
+    return nomor ? `Faktur-Penjualan-${nomor}` : "Faktur-Penjualan";
+  });
   const showRecetakDialog = ref(false);
   const recetakNomor = ref("");
   const pendingPrint = ref<{ nomor: string; variant: "normal" | "retur" } | null>(null);
@@ -114,6 +118,8 @@ export function useFpPrint() {
     showPreviewDialog,
     previewLines,
     pageCount,
+    linesPerPage: FP_LINES_PER_PAGE,
+    pdfFileName,
     cachedPrintData,
     showRecetakDialog,
     recetakNomor,

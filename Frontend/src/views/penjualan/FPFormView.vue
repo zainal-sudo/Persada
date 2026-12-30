@@ -35,6 +35,8 @@ const {
   showPrinterDialog,
   showPreviewDialog,
   previewLines,
+  linesPerPage,
+  pdfFileName,
   showRecetakDialog,
   recetakNomor,
   loadAndPreview,
@@ -1323,6 +1325,8 @@ watch(() => form.value.detail, applyDetailWidth, { deep: true });
     title="Preview Faktur Penjualan"
     :lines="previewLines"
     :is-loading="isPrinting"
+    :lines-per-page="linesPerPage"
+    :file-name="pdfFileName"
     @print="onPrintFromPreview"
   />
 

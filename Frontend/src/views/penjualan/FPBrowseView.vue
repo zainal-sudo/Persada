@@ -24,6 +24,8 @@ const {
   showPrinterDialog,
   showPreviewDialog,
   previewLines,
+  linesPerPage,
+  pdfFileName,
   showRecetakDialog,
   recetakNomor,
   loadAndPreview,
@@ -639,6 +641,8 @@ const rowPropsFn = (data: any) => {
     title="Preview Faktur Penjualan"
     :lines="previewLines"
     :is-loading="isPrinting"
+    :lines-per-page="linesPerPage"
+    :file-name="pdfFileName"
     @print="onPrintFromPreview"
   />
 

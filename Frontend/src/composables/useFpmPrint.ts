@@ -7,8 +7,8 @@ import PrintPreviewDialog from "@/components/PrintPreviewDialog.vue";
 
 const { connect, getSavedPrinter, printRaw } = useQzPrint();
 
-const LINES_PER_PAGE = 33;
-const DATA_PER_PAGE = 13;
+const LINES_PER_PAGE = 31;
+const DATA_PER_PAGE = 11;
 
 // ── Column widths — total 132 (same as SO/FP/DO) ─────────────────────
 const totalW = 132;
@@ -137,7 +137,7 @@ const generateLines = (data: any): string[] => {
 
     if (i % DATA_PER_PAGE === 0 && i < data.detail.length) {
       lines.push("-".repeat(totalW));
-      // 9 header + 13 item + 1 separator + 10 = 33 baris pas satu halaman.
+      // 9 header + 11 item + 1 separator + 10 = 31 baris pas satu halaman.
       for (let a = 0; a < 10; a++) lines.push("");
       lines.push(...formatHeaderLines(data));
     }
@@ -215,8 +215,8 @@ export function useFpmPrint() {
     }
   };
 
-  // Selalu printRaw (satu job): printer yang memecah halaman lewat ESC C 33,
-  // dan tiap halaman disusun pas 33 baris. Jangan kembali ke
+  // Selalu printRaw (satu job): printer yang memecah halaman lewat ESC C 31,
+  // dan tiap halaman disusun pas 31 baris. Jangan kembali ke
   // splitFlatToPages — fungsi itu membuang semua baris kosong, padahal
   // baris kosong itulah celah antar halaman.
   const onPrintFromPreview = async () => {

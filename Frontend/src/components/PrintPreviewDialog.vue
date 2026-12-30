@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch, computed, nextTick, onUnmounted } from "vue";
-import { IconPrinter, IconX } from "@tabler/icons-vue";
+import { IconPrinter, IconFileTypePdf, IconX } from "@tabler/icons-vue";
+import { downloadLinesPdf } from "@/utils/printPdf";
 
 const PAGE_SIZE = 66;
 
@@ -9,6 +10,8 @@ const props = defineProps<{
   title?: string;
   lines: string[];
   isLoading?: boolean;
+  linesPerPage?: number;
+  fileName?: string;
 }>();
 
 const emit = defineEmits<{
@@ -38,6 +41,14 @@ const pageCount = computed(() =>
 // printRaw = 1 job kontinu. Signature emit tetap buat kompat pemakai.
 const onPrint = () => {
   emit("print", Array.from({ length: pageCount.value }, (_, i) => i + 1));
+};
+
+const onDownloadPdf = () => {
+  if (!props.lines.length) return;
+  downloadLinesPdf(props.lines, {
+    linesPerPage: props.linesPerPage || 31,
+    fileName: props.fileName || props.title || "cetakan",
+  });
 };
 
 // ── Esc tutup ──
@@ -101,6 +112,18 @@ onUnmounted(() => {
       <div class="pp-foot">
         <v-spacer />
         <v-btn variant="text" size="small" @click="onClose">Batal</v-btn>
+        <v-btn
+          variant="outlined"
+          color="primary"
+          size="small"
+          :disabled="isLoading || !lines.length"
+          @click="onDownloadPdf"
+        >
+          <template #prepend>
+            <IconFileTypePdf :size="15" />
+          </template>
+          PDF
+        </v-btn>
         <v-btn
           color="primary"
           variant="flat"
