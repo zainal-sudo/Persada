@@ -136,9 +136,8 @@ const generateLines = (data: any): string[] => {
     lines.push(formatDetailLine(i, d));
 
     if (i % DATA_PER_PAGE === 0 && i < data.detail.length) {
-      lines.push("-".repeat(totalW));
-      // 10 header + 11 item + 1 separator + 9 = 31 baris pas satu halaman.
-      for (let a = 0; a < 9; a++) lines.push("");
+      // Footer hanya di halaman terakhir. Isi sisa halaman dengan baris kosong.
+      for (let a = 0; a < LINES_PER_PAGE - 10 - DATA_PER_PAGE; a++) lines.push("");
       lines.push(...formatHeaderLines(data));
     }
   }
@@ -164,8 +163,7 @@ const generateEscPos = (data: any): string[] => {
     i++;
     commands.push(formatDetailLine(i, d) + NL);
     if (i % DATA_PER_PAGE === 0 && i < data.detail.length) {
-      commands.push("-".repeat(totalW) + NL);
-      for (let a = 0; a < 9; a++) commands.push(NL);
+      for (let a = 0; a < LINES_PER_PAGE - 10 - DATA_PER_PAGE; a++) commands.push(NL);
       for (const line of formatHeaderLines(data)) commands.push(line + NL);
     }
   }

@@ -3,6 +3,7 @@ import type { InvoicePrintData } from "@/api/pembelian/invoiceApi";
 export const INV_LINES_PER_PAGE = 31;
 const TOTAL_W = 132;
 const DATA_PER_PAGE = 8;
+const CONTENT_LINES = 17;
 
 const BULAN_PANJANG = [
   "JANUARI", "FEBRUARI", "MARET", "APRIL", "MEI", "JUNI",
@@ -125,7 +126,8 @@ export const buildInvoiceLines = (d: InvoicePrintData): string[] => {
   const supAlamat = String(d.sup_alamat || "").toUpperCase().trim();
   const printedAt = fmtNow();
   const fakturis = String(d.fakturis || "").toUpperCase();
-  const totalPages = Math.max(1, Math.ceil((d.detail?.length || 1) / DATA_PER_PAGE));
+  const detail = d.detail || [];
+  const totalPages = Math.max(1, Math.ceil((detail.length || 1) / DATA_PER_PAGE));
 
   // Header = 9 baris
   const formatHeader = (): string[] => [
@@ -147,7 +149,11 @@ export const buildInvoiceLines = (d: InvoicePrintData): string[] => {
       padLeft("Jumlah", C_JML),
   ];
 
-  // Header = 9 + Separator = 1 + Detail = 8 + Footer = 13 → total 31 baris
+  const formatPageInfo = (pageNo: number): string =>
+    padRight(`FAKTURIS: ${fakturis}`, 44) + center(`Dicetak tanggal: ${printedAt}`, 44) + padLeft(`Halaman ${pageNo} dari ${totalPages}`, 44);
+
+  // Footer hanya di halaman terakhir. Jarak 1 baris kosong setelah baris info halaman
+  // (sebelum header halaman berikutnya). Total tiap halaman tetap 31 baris.
   const formatFooter = (pageNo: number): string[] => {
     const terbRaw = String(d.terbilang || "").trim().toLowerCase().replace(/\s*rupiah\.?$/i, "");
     const terbFull = terbRaw ? `Terbilang: ${terbRaw} rupiah.` : "Terbilang: -";
@@ -166,62 +172,65 @@ export const buildInvoiceLines = (d: InvoicePrintData): string[] => {
       padRight("____________________", 26) + padRight("____________________", 26) + padRight("______________________________", 40),
       "",
       "",
-      padRight(`FAKTURIS: ${fakturis}`, 44) + center(`Dicetak tanggal: ${printedAt}`, 44) + padLeft(`Halaman ${pageNo} dari ${totalPages}`, 44),
+      formatPageInfo(pageNo),
     ];
   };
 
   const lines: string[] = [];
-  let pageNo = 1;
-  lines.push(...formatHeader());
-
   let i = 0;
-  for (const item of d.detail || []) {
-    i++;
-    const qty = Number(item.qty) || 0;
-    const harga = Number(item.harga) || 0;
-    const disc1 = Number(item.discpr) || 0;
-    const disc2 = Number(item.discpr2) || 0;
-    const disc3 = Number(item.discpr3) || 0;
-    const jumlah =
-      ((100 - disc1) / 100) *
-      ((100 - disc2) / 100) *
-      ((100 - disc3) / 100) *
-      harga *
-      qty;
-    const discTextRaw =
-      disc2 > 0 || disc3 > 0
-        ? `${disc1}+${disc2}${disc3 > 0 ? `+${disc3}` : ""}%`
-        : `${disc1}%`;
-    const discEff =
-      100 - ((100 - disc1) * (100 - disc2) * (100 - disc3)) / 10000;
-    const discText =
-      discTextRaw.length <= C_DISC ? discTextRaw : `${fmtId(discEff)}%`;
 
-    lines.push(
-      padRight(String(i), C_NO) +
-        padRight(String(item.nama || "").trim(), C_NAMA) +
-        padRight(String(item.idBatch || "").trim(), C_BATCH) +
-        padRight(fmtExpiredPendek(item.expired || ""), C_EXP) +
-        padRight(`${fmtId(qty)} ${String(item.satuan || "").trim()}`.trim(), C_QTY) +
-        padLeft(fmtId(harga), C_HRG) +
-        padLeft(discText, C_DISC) +
-        padLeft(fmtId(jumlah), C_JML)
-    );
+  for (let pageNo = 1; pageNo <= totalPages; pageNo++) {
+    lines.push(...formatHeader());
 
-    if (i % DATA_PER_PAGE === 0 && i < d.detail.length) {
+    let count = 0;
+    while (count < DATA_PER_PAGE && i < detail.length) {
+      const item = detail[i];
+      i++;
+      count++;
+      const qty = Number(item.qty) || 0;
+      const harga = Number(item.harga) || 0;
+      const disc1 = Number(item.discpr) || 0;
+      const disc2 = Number(item.discpr2) || 0;
+      const disc3 = Number(item.discpr3) || 0;
+      const jumlah =
+        ((100 - disc1) / 100) *
+        ((100 - disc2) / 100) *
+        ((100 - disc3) / 100) *
+        harga *
+        qty;
+      const discTextRaw =
+        disc2 > 0 || disc3 > 0
+          ? `${disc1}+${disc2}${disc3 > 0 ? `+${disc3}` : ""}%`
+          : `${disc1}%`;
+      const discEff =
+        100 - ((100 - disc1) * (100 - disc2) * (100 - disc3)) / 10000;
+      const discText =
+        discTextRaw.length <= C_DISC ? discTextRaw : `${fmtId(discEff)}%`;
+
+      lines.push(
+        padRight(String(i), C_NO) +
+          padRight(String(item.nama || "").trim(), C_NAMA) +
+          padRight(String(item.idBatch || "").trim(), C_BATCH) +
+          padRight(fmtExpiredPendek(item.expired || ""), C_EXP) +
+          padRight(`${fmtId(qty)} ${String(item.satuan || "").trim()}`.trim(), C_QTY) +
+          padLeft(fmtId(harga), C_HRG) +
+          padLeft(discText, C_DISC) +
+          padLeft(fmtId(jumlah), C_JML)
+      );
+    }
+
+    const isLastPage = pageNo === totalPages;
+    const usedLines = 9 + count;
+    if (isLastPage) {
+      for (let a = usedLines; a < CONTENT_LINES; a++) lines.push("");
       lines.push("-".repeat(TOTAL_W));
       lines.push(...formatFooter(pageNo));
-      pageNo++;
-      lines.push(...formatHeader());
+    } else {
+      for (let a = usedLines; a < INV_LINES_PER_PAGE - 2; a++) lines.push("");
+      lines.push(formatPageInfo(pageNo));
+      lines.push("");
     }
   }
-
-  if (i % DATA_PER_PAGE !== 0 || i === 0) {
-    const padCount = i === 0 ? DATA_PER_PAGE : DATA_PER_PAGE - (i % DATA_PER_PAGE);
-    for (let a = 0; a < padCount; a++) lines.push("");
-  }
-  lines.push("-".repeat(TOTAL_W));
-  lines.push(...formatFooter(pageNo));
 
   return lines;
 };

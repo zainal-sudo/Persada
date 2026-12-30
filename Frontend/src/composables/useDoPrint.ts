@@ -101,9 +101,8 @@ const generatePreviewDO = (data: DOprintData): string[] => {
     lines.push(formatDetailLine(i, d));
 
     if (i % DATA_PER_PAGE === 0 && i < data.detail.length) {
-      lines.push("-".repeat(totalW));
-      // 10 header + 14 item + 1 separator + 6 = 31 baris pas satu halaman.
-      for (let a = 0; a < 6; a++) lines.push("");
+      // Footer hanya di halaman terakhir. Isi sisa halaman dengan baris kosong.
+      for (let a = 0; a < LINES_PER_PAGE - 10 - DATA_PER_PAGE; a++) lines.push("");
       lines.push(...formatHeaderLines(data));
     }
   }
@@ -137,8 +136,7 @@ const generateEscPosDO = (data: DOprintData): string[] => {
     commands.push(formatDetailLine(i, d) + NL);
 
     if (i % DATA_PER_PAGE === 0 && i < data.detail.length) {
-      commands.push("-".repeat(totalW) + NL);
-      for (let a = 0; a < 6; a++) commands.push(NL);
+      for (let a = 0; a < LINES_PER_PAGE - 10 - DATA_PER_PAGE; a++) commands.push(NL);
       for (const line of formatHeaderLines(data)) commands.push(line + NL);
     }
   }
