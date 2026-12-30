@@ -151,7 +151,7 @@ export const buildInvoiceLines = (d: InvoicePrintData): string[] => {
   const formatPageInfo = (pageNo: number): string =>
     padRight(`FAKTURIS: ${fakturis}`, 44) + center(`Dicetak tanggal: ${printedAt}`, 44) + padLeft(`Halaman ${pageNo} dari ${totalPages}`, 44);
 
-  // Footer tampil di setiap halaman. Jarak 1 baris kosong setelah baris info halaman
+  // Footer tampil di setiap halaman. Jarak 2 baris kosong setelah baris info halaman
   // (sebelum header halaman berikutnya). Total tiap halaman tetap 31 baris.
   const formatFooter = (pageNo: number): string[] => {
     const terbRaw = String(d.terbilang || "").trim().toLowerCase().replace(/\s*rupiah\.?$/i, "");
@@ -219,7 +219,6 @@ export const buildInvoiceLines = (d: InvoicePrintData): string[] => {
     }
 
     for (let a = count; a < DATA_PER_PAGE; a++) lines.push("");
-    lines.push("-".repeat(TOTAL_W));
     lines.push(...formatFooter(pageNo));
     while (lines.length - pageStart < INV_LINES_PER_PAGE) lines.push("");
   }

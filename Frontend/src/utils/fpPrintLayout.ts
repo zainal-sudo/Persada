@@ -150,7 +150,7 @@ export const buildFPLines = (d: Partial<FPprintData> & Pick<FPprintData, "perusa
   const formatPageInfo = (pageNo: number): string =>
     padRight(`FAKTURIS: ${fakturis}`, 44) + center(`Dicetak tanggal: ${printedAt}`, 44) + padLeft(`Halaman ${pageNo} dari ${totalPages}`, 44);
 
-  // Footer tampil di setiap halaman. Jarak 1 baris kosong setelah baris info halaman
+  // Footer tampil di setiap halaman. Jarak 2 baris kosong setelah baris info halaman
   // (sebelum header halaman berikutnya). Total tiap halaman tetap 31 baris.
   const formatFooter = (pageNo: number): string[] => {
     const terbRaw = String(d.terbilang || "").trim().toLowerCase().replace(/\s*rupiah\.?$/i, "");
@@ -203,7 +203,6 @@ export const buildFPLines = (d: Partial<FPprintData> & Pick<FPprintData, "perusa
     }
 
     for (let a = count; a < maxData; a++) lines.push("");
-    lines.push("-".repeat(TOTAL_W));
     lines.push(...formatFooter(pageNo));
     while (lines.length - pageStart < FP_LINES_PER_PAGE) lines.push("");
   }

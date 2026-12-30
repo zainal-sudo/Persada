@@ -97,7 +97,6 @@ const generatePreviewDO = (data: DOprintData): string[] => {
 
   let i = 0;
   for (let pageNo = 1; pageNo <= totalPages; pageNo++) {
-    const pageStart = lines.length;
     lines.push(...formatHeaderLines(data));
 
     let count = 0;
@@ -107,10 +106,12 @@ const generatePreviewDO = (data: DOprintData): string[] => {
       lines.push(formatDetailLine(i, detail[i - 1]));
     }
 
+    const footer = footerLines();
     for (let a = count; a < DATA_PER_PAGE; a++) lines.push("");
+    const blanks = LINES_PER_PAGE - 10 - DATA_PER_PAGE - 1 - footer.length;
+    for (let a = 0; a < blanks; a++) lines.push("");
     lines.push("-".repeat(totalW));
-    lines.push(...footerLines());
-    while (lines.length - pageStart < LINES_PER_PAGE) lines.push("");
+    lines.push(...footer);
   }
 
   return lines;
