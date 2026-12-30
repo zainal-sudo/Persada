@@ -232,7 +232,7 @@ export function useQzPrint() {
     const NL = "\r\n";
     const ESC = "\x1B";
 
-    // Format FAKTUR JUAL terbaru (132 kolom, 31 baris/halaman) — identik dengan preview
+    // Format FAKTUR JUAL terbaru (132 kolom, 33 baris/halaman) — identik dengan preview
     const allLines = buildFPLines(fpData);
 
     // ── Single job output ──

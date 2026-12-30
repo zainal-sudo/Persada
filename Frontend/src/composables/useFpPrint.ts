@@ -10,7 +10,7 @@ const { connect, getSavedPrinter, printRaw, generateEscPosFP } = useQzPrint();
 
 /**
  * Logika cetak FP (Faktur Penjualan dot-matrix via QZ Tray) — memakai format
- * FAKTUR JUAL terbaru (132 kolom, 31 baris/halaman).
+ * FAKTUR JUAL terbaru (132 kolom, 33 baris/halaman).
  */
 export function useFpPrint() {
   const toast = useToast();

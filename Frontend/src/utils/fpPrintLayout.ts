@@ -1,6 +1,6 @@
 import type { FPprintData } from "@/api/penjualan/fpApi";
 
-export const FP_LINES_PER_PAGE = 31;
+export const FP_LINES_PER_PAGE = 33;
 const TOTAL_W = 132;
 const FIRST_PAGE_DATA = 8;
 const NEXT_PAGE_DATA = 8;
@@ -97,7 +97,7 @@ const C_DISC = 10;
 const C_JML = 17;
 
 /**
- * Menyusun baris teks 132 kolom (31 baris per halaman) format FAKTUR JUAL baru
+ * Menyusun baris teks 132 kolom (33 baris per halaman) format FAKTUR JUAL baru
  * untuk preview dialog dan cetak dot-matrix ESC/POS (QZ Tray).
  */
 export const buildFPLines = (d: Partial<FPprintData> & Pick<FPprintData, "perusahaan" | "nomor" | "tanggal" | "jthtempo" | "salesman" | "cus_nama" | "cus_alamat" | "terbilang" | "anilai" | "taxamount" | "atotal" | "detail">): string[] => {
@@ -150,8 +150,8 @@ export const buildFPLines = (d: Partial<FPprintData> & Pick<FPprintData, "perusa
   const formatPageInfo = (pageNo: number): string =>
     padRight(`FAKTURIS: ${fakturis}`, 44) + center(`Dicetak tanggal: ${printedAt}`, 44) + padLeft(`Halaman ${pageNo} dari ${totalPages}`, 44);
 
-  // Footer tampil di setiap halaman. Jarak 2 baris kosong setelah baris info halaman
-  // (sebelum header halaman berikutnya). Total tiap halaman tetap 31 baris.
+  // Footer tampil di setiap halaman. Jarak 3 baris kosong setelah baris info halaman
+  // (sebelum header halaman berikutnya). Total tiap halaman tetap 33 baris.
   const formatFooter = (pageNo: number): string[] => {
     const terbRaw = String(d.terbilang || "").trim().toLowerCase().replace(/\s*rupiah\.?$/i, "");
     const terbFull = terbRaw ? `Terbilang: ${terbRaw} rupiah.` : "Terbilang: -";
@@ -203,6 +203,7 @@ export const buildFPLines = (d: Partial<FPprintData> & Pick<FPprintData, "perusa
     }
 
     for (let a = count; a < maxData; a++) lines.push("");
+    lines.push("-".repeat(TOTAL_W));
     lines.push(...formatFooter(pageNo));
     while (lines.length - pageStart < FP_LINES_PER_PAGE) lines.push("");
   }
