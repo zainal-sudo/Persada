@@ -17,6 +17,10 @@ router.get("/detail-po/:nomor", verifyToken, checkPermission("view"), ctrl.getDe
 // Utility
 router.get("/get-nomor", verifyToken, checkPermission("view"), ctrl.getNomor);
 
+// Pre-BPB (tbpb_hdr_tampung & tbpb_dtl_tampung)
+router.get("/pre-bpb", verifyToken, checkPermission("view"), ctrl.getPreBpbList);
+router.get("/load-pre-bpb/:nomor", verifyToken, checkPermission("view"), ctrl.loadPreBpb);
+
 // Load form edit
 router.get("/:nomor", verifyToken, checkPermission("view"), ctrl.getDetailForm);
 

@@ -28,6 +28,7 @@ const form = ref<any>({
   poNomor: "",
   memo: "",
   gdgKode: "",
+  preBpbNomor: "",
   detail: [],
   amount: 0,
   taxAmount: 0,
@@ -42,6 +43,87 @@ const gudangLoading = ref(false);
 const poLoading = ref(false);
 
 const showGudangModal = ref(false);
+// ── Modal Pre-BPB (tbpb_hdr_tampung & tbpb_dtl_tampung) ─────────────
+const showPreBpbModal = ref(false);
+const preBpbItems = ref<any[]>([]);
+const preBpbLoading = ref(false);
+const preBpbSearch = ref("");
+const selectedPreBpbNomor = ref("");
+
+const loadPreBpbList = async () => {
+  preBpbLoading.value = true;
+  try {
+    preBpbItems.value = await bpbFormApi.getPreBpbList(preBpbSearch.value || "");
+  } catch (e: any) {
+    if (isAuthExpiredError(e)) return;
+    toast.error(e.response?.data?.message || "Gagal memuat daftar Pre-BPB.");
+  } finally {
+    preBpbLoading.value = false;
+  }
+};
+
+const openPreBpbModal = () => {
+  preBpbSearch.value = "";
+  selectedPreBpbNomor.value = "";
+  showPreBpbModal.value = true;
+  loadPreBpbList();
+};
+
+const confirmLoadPreBpb = async () => {
+  if (!selectedPreBpbNomor.value) {
+    toast.warning("Pilih salah satu transaksi Pre-BPB terlebih dahulu.");
+    return;
+  }
+  isLoading.value = true;
+  try {
+    const data = await bpbFormApi.loadPreBpb(selectedPreBpbNomor.value);
+    form.value.preBpbNomor = data.preBpbNomor || "";
+    form.value.poNomor = data.poNomor || "";
+    form.value.gdgKode = data.gdgKode || "";
+    form.value.memo = data.memo || "";
+    selectedPO.value = data.poNomor
+      ? {
+          nomor: data.poNomor,
+          tanggal: data.poTanggal || "",
+          supplier: data.supplier || "",
+          supKode: data.supKode || "",
+          isTax: Number(data.isTax) || 0,
+          total: Number(data.total) || 0,
+        }
+      : null;
+    form.value.detail = Array.isArray(data.detail)
+      ? data.detail.map((d: any, idx: number) => ({
+          no: idx + 1,
+          brgKode: Number(d.brgKode),
+          brgNama: d.brgNama || "",
+          satuan: d.satuan || "",
+          qty: Number(d.qty) || 0,
+          harga: Number(d.harga) || 0,
+          discPr: Number(d.discPr) || 0,
+          total: Number(d.total) || 0,
+          sudah: Number(d.sudah) || 0,
+          kurang: Number(d.kurang) || Number(d.qty) || 0,
+          closed: String(d.closed ?? "0"),
+          expired: d.expired || "",
+          idBatch: d.idBatch || "",
+        }))
+      : [];
+
+    if (!isEdit.value && data.poNomor) {
+      const nRes = await bpbFormApi.getNomor(form.value.tanggal, Number(data.isTax) || 0);
+      if (nRes?.nomor) form.value.nomor = nRes.nomor;
+    }
+
+    showPreBpbModal.value = false;
+    toast.success(`Pre-BPB ${form.value.preBpbNomor} berhasil dimuat (${form.value.detail.length} barang).`);
+  } catch (e: any) {
+    if (isAuthExpiredError(e)) return;
+    toast.error(e.response?.data?.message || "Gagal memuat detail Pre-BPB.");
+  } finally {
+    isLoading.value = false;
+  }
+};
+
 const showPOModal = ref(false);
 
 const getAngkaPPN = (tanggal: string) => {
@@ -339,6 +421,16 @@ onMounted(async () => {
 
       <fieldset class="po-groupbox po-detail-group">
         <legend class="po-legend">Detail Barang (dari PO)</legend>
+        <div v-if="!isEdit" style="display:flex;justify-content:flex-end;padding:6px 8px 0;">
+          <v-btn
+            size="x-small"
+            class="tb-btn tb-btn-primary"
+            @click="openPreBpbModal"
+          >
+            <template #prepend><IconSearch :size="12" /></template>
+            Load Pre-BPB
+          </v-btn>
+        </div>
       <div class="table-wrap">
         <table class="ds-tbl">
           <thead>
@@ -391,6 +483,86 @@ onMounted(async () => {
       </fieldset>
     </div>
   </BaseForm>
+
+  <!-- ═══ MODAL LOAD PRE-BPB ═══ -->
+  <v-dialog v-model="showPreBpbModal" max-width="760" scrollable>
+    <v-card rounded="false">
+      <v-card-title class="d-flex align-center pa-3" style="font-size: 13px; font-weight: 700; border-top: 3px solid var(--ds-primary, #0284c7);">
+        Load Pre-BPB
+      </v-card-title>
+      <v-card-text class="pa-3 pt-1">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">
+          <input
+            v-model="preBpbSearch"
+            class="f-inp"
+            style="flex:1;"
+            placeholder="Cari nomor Pre-BPB, nomor PO, atau supplier..."
+            @keydown.enter.prevent="loadPreBpbList"
+          />
+          <v-btn size="small" variant="tonal" @click="loadPreBpbList">Cari</v-btn>
+        </div>
+        <div v-if="preBpbLoading" style="text-align:center;padding:24px;font-size:12px;">Memuat daftar Pre-BPB...</div>
+        <div v-else style="max-height: 320px; overflow: auto; border: 1px solid var(--ds-border, #a0aab8);">
+          <table class="ds-tbl" style="width: 100%; border-collapse: collapse;">
+            <thead>
+              <tr>
+                <th style="width: 34px" class="tc"></th>
+                <th style="width: 140px">No. Pre-BPB</th>
+                <th style="width: 95px" class="tc">Tanggal</th>
+                <th style="width: 135px">No. PO</th>
+                <th>Supplier</th>
+                <th style="width: 120px">Gudang</th>
+                <th style="width: 70px" class="tr">Item</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="row in preBpbItems"
+                :key="row.nomor"
+                :style="{
+                  cursor: 'pointer',
+                  background: selectedPreBpbNomor === row.nomor ? '#e0f2fe' : '',
+                }"
+                @click="selectedPreBpbNomor = row.nomor"
+                @dblclick="selectedPreBpbNomor = row.nomor; confirmLoadPreBpb()"
+              >
+                <td class="tc">
+                  <input
+                    type="radio"
+                    name="prebpb-pick"
+                    :value="row.nomor"
+                    v-model="selectedPreBpbNomor"
+                  />
+                </td>
+                <td class="mono">{{ row.nomor }}</td>
+                <td class="tc">{{ row.tanggal }}</td>
+                <td class="mono">{{ row.poNomor || '-' }}</td>
+                <td>{{ row.supplier || '-' }}</td>
+                <td>{{ row.gdgNama || row.gdgKode }}</td>
+                <td class="tr">{{ row.jmlItem }}</td>
+              </tr>
+              <tr v-if="!preBpbItems.length">
+                <td colspan="7" class="tc" style="padding:18px;color:#9ca3af;">Tidak ada transaksi Pre-BPB yang belum diproses.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </v-card-text>
+      <v-card-actions class="pa-2" style="border-top: 1px solid var(--ds-border, #a0aab8);">
+        <v-spacer />
+        <v-btn variant="text" size="small" @click="showPreBpbModal = false">Batal</v-btn>
+        <v-btn
+          color="primary"
+          variant="flat"
+          size="small"
+          :disabled="!selectedPreBpbNomor || isLoading"
+          @click="confirmLoadPreBpb"
+        >
+          OK
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
 
   <SearchModal
     v-model="showGudangModal"

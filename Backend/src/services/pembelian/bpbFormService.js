@@ -289,6 +289,16 @@ const saveData = async (payload, user) => {
       nourut++;
     }
 
+    // Tandai Pre-BPB sudah diproses menjadi BPB (jika berasal dari Load Pre-BPB)
+    if (payload.preBpbNomor) {
+      await conn.query(
+        `UPDATE tbpb_hdr_tampung
+         SET pbh_isclosed = 1, pbh_bpb_nomor = ?, date_modified = NOW(), user_modified = ?
+         WHERE pbh_nomor = ?`,
+        [actualNomor, user?.kode || "", payload.preBpbNomor]
+      );
+    }
+
     await conn.commit();
     return { nomor: actualNomor };
   } catch (e) {
@@ -297,6 +307,90 @@ const saveData = async (payload, user) => {
   } finally {
     conn.release();
   }
+};
+
+// ── Pre-BPB (tbpb_hdr_tampung & tbpb_dtl_tampung) ───────────────────
+const getPreBpbList = async (search = "") => {
+  const q = String(search || "").trim();
+  const like = `%${q}%`;
+  const [rows] = await db.query(
+    `SELECT
+       h.pbh_nomor AS nomor,
+       DATE_FORMAT(h.pbh_tanggal, '%Y-%m-%d') AS tanggal,
+       IFNULL(h.pbh_po_nomor, '') AS poNomor,
+       IFNULL(s.sup_nama, '') AS supplier,
+       IFNULL(h.pbh_gdg_kode, '') AS gdgKode,
+       IFNULL(g.gdg_nama, '') AS gdgNama,
+       IFNULL(h.pbh_memo, '') AS memo,
+       COUNT(d.pbd_brg_kode) AS jmlItem
+     FROM tbpb_hdr_tampung h
+     LEFT JOIN tpo_hdr p ON p.po_nomor = h.pbh_po_nomor
+     LEFT JOIN tsupplier s ON s.sup_kode = p.po_sup_kode
+     LEFT JOIN tgudang g ON g.gdg_kode = h.pbh_gdg_kode
+     LEFT JOIN tbpb_dtl_tampung d ON d.pbd_nomor = h.pbh_nomor
+     WHERE IFNULL(h.pbh_isclosed, 0) = 0
+       AND (h.pbh_bpb_nomor IS NULL OR h.pbh_bpb_nomor = '')
+       AND (? = '' OR h.pbh_nomor LIKE ? OR IFNULL(h.pbh_po_nomor, '') LIKE ? OR IFNULL(s.sup_nama, '') LIKE ?)
+     GROUP BY h.pbh_nomor, h.pbh_tanggal, h.pbh_po_nomor, s.sup_nama, h.pbh_gdg_kode, g.gdg_nama, h.pbh_memo
+     ORDER BY h.pbh_tanggal DESC, h.pbh_nomor DESC
+     LIMIT 100`,
+    [q, like, like, like]
+  );
+  return rows;
+};
+
+const loadPreBpb = async (nomor) => {
+  const [[h]] = await db.query(
+    `SELECT
+       h.pbh_nomor AS preBpbNomor,
+       DATE_FORMAT(h.pbh_tanggal, '%Y-%m-%d') AS tanggal,
+       IFNULL(h.pbh_po_nomor, '') AS poNomor,
+       IFNULL(h.pbh_memo, '') AS memo,
+       IFNULL(h.pbh_gdg_kode, '') AS gdgKode,
+       IFNULL(g.gdg_nama, '') AS gdgNama,
+       IFNULL(DATE_FORMAT(p.po_tanggal, '%Y-%m-%d'), '') AS poTanggal,
+       IFNULL(p.po_sup_kode, '') AS supKode,
+       IFNULL(s.sup_nama, '') AS supplier,
+       IFNULL(p.po_istax, 0) AS isTax,
+       IFNULL(p.po_amount, 0) AS total
+     FROM tbpb_hdr_tampung h
+     LEFT JOIN tpo_hdr p ON p.po_nomor = h.pbh_po_nomor
+     LEFT JOIN tsupplier s ON s.sup_kode = p.po_sup_kode
+     LEFT JOIN tgudang g ON g.gdg_kode = h.pbh_gdg_kode
+     WHERE h.pbh_nomor = ?
+     LIMIT 1`,
+    [nomor]
+  );
+  if (!h) throw new Error("Data Pre-BPB tidak ditemukan.");
+
+  const [detail] = await db.query(
+    `SELECT
+       d.pbd_brg_kode AS brgKode,
+       IFNULL(b.brg_nama, '') AS brgNama,
+       IFNULL(d.pbd_brg_satuan, IFNULL(b.brg_satuan, '')) AS satuan,
+       IFNULL(d.pbd_qty, 0) AS qty,
+       IFNULL(pd.pod_harga, 0) AS harga,
+       IFNULL(pd.pod_discpr, 0) AS discPr,
+       IFNULL(pd.pod_qty_terima, 0) AS sudah,
+       GREATEST(IFNULL(pd.pod_qty, 0) - IFNULL(pd.pod_qty_terima, 0), IFNULL(d.pbd_qty, 0)) AS kurang,
+       IFNULL(d.pbd_status, 0) AS closed,
+       IFNULL(DATE_FORMAT(d.pbd_tgl_expired, '%Y-%m-%d'), '') AS expired,
+       IFNULL(d.pbd_idbatch, '') AS idBatch
+     FROM tbpb_dtl_tampung d
+     LEFT JOIN tbarang b ON b.brg_kode = d.pbd_brg_kode
+     LEFT JOIN tpo_dtl pd ON pd.pod_po_nomor = ? AND pd.pod_brg_kode = d.pbd_brg_kode
+     WHERE d.pbd_nomor = ?
+     ORDER BY d.pbd_nourut ASC`,
+    [h.poNomor, nomor]
+  );
+
+  return {
+    ...h,
+    detail: detail.map((r) => ({
+      ...r,
+      total: Math.round(Number(r.qty) * Number(r.harga) * (100 - Number(r.discPr)) / 100 * 100) / 100,
+    })),
+  };
 };
 
 module.exports = {
@@ -308,4 +402,6 @@ module.exports = {
   getMaxNomor,
   getDetailForm,
   saveData,
+  getPreBpbList,
+  loadPreBpb,
 };

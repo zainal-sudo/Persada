@@ -49,6 +49,24 @@ const getNomor = async (req, res) => {
   }
 };
 
+const getPreBpbList = async (req, res) => {
+  try {
+    const data = await svc.getPreBpbList(req.query.search || "");
+    res.json({ success: true, data });
+  } catch (e) {
+    res.status(500).json({ success: false, message: e.message });
+  }
+};
+
+const loadPreBpb = async (req, res) => {
+  try {
+    const data = await svc.loadPreBpb(decodeURIComponent(req.params.nomor));
+    res.json({ success: true, data });
+  } catch (e) {
+    res.status(404).json({ success: false, message: e.message });
+  }
+};
+
 const getDetailForm = async (req, res) => {
   try {
     const data = await svc.getDetailForm(decodeURIComponent(req.params.nomor));
@@ -75,4 +93,6 @@ module.exports = {
   getNomor,
   getDetailForm,
   saveData,
+  getPreBpbList,
+  loadPreBpb,
 };

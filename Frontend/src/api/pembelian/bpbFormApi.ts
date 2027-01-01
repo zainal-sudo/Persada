@@ -24,6 +24,7 @@ export interface BPBForm {
   poNomor: string;
   memo: string;
   gdgKode: string;
+  preBpbNomor?: string;
   detail: BPBDetail[];
 }
 
@@ -46,6 +47,20 @@ export const bpbFormApi = {
 
   getGudang: async () => {
     const { data } = await api.get("/pembelian/bpb/form/gudang");
+    return data.data;
+  },
+
+  getPreBpbList: async (search = "") => {
+    const { data } = await api.get("/pembelian/bpb/form/pre-bpb", {
+      params: { search },
+    });
+    return data.data || [];
+  },
+
+  loadPreBpb: async (nomor: string) => {
+    const { data } = await api.get(
+      `/pembelian/bpb/form/load-pre-bpb/${encodeURIComponent(nomor)}`
+    );
     return data.data;
   },
 
