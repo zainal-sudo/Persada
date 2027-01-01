@@ -47,6 +47,7 @@ const emptyForm = (): BarangForm => ({
   het: 0,
   divisi: "",
   golongan: "",
+  bpom: "",
   iskonsinyasi: false,
   detail: [],
 });
@@ -128,6 +129,7 @@ const loadData = async () => {
       isProductFocus: Boolean(data.isProductFocus),
       divisi: String(data.divisi || ""),
       golongan: String(data.golongan || ""),
+      bpom: String(data.bpom || ""),
       iskonsinyasi: Boolean(data.iskonsinyasi),
     };
     await loadHargaJualJenis(editKode.value);
@@ -318,6 +320,33 @@ const fmt = (v: number) => new Intl.NumberFormat("id-ID", { maximumFractionDigit
                 </option>
               </select>
             </div>
+            <div class="f-row">
+              <label class="f-lbl">Principal</label>
+              <select v-model="form.divisi" class="f-inp">
+                <option value="">-- Tidak Ada --</option>
+                <option v-for="d in divisiOptions" :key="d.kode" :value="d.kode">
+                  {{ d.kode }} - {{ d.nama }}
+                </option>
+              </select>
+            </div>
+            <div class="f-row">
+              <label class="f-lbl">Golongan</label>
+              <input
+                v-model="form.golongan"
+                class="f-inp"
+                maxlength="30"
+                placeholder="Golongan barang..."
+              />
+            </div>
+            <div class="f-row">
+              <label class="f-lbl">Kode Barang (BPOM)</label>
+              <input
+                v-model="form.bpom"
+                class="f-inp"
+                maxlength="50"
+                placeholder="Kode Barang (BPOM)..."
+              />
+            </div>
           </div>
         </fieldset>
 
@@ -386,24 +415,6 @@ const fmt = (v: number) => new Intl.NumberFormat("id-ID", { maximumFractionDigit
                 @focus="startEdit('maxStok', $event, form.maxStok)"
                 @input="onHeaderInput('maxStok', 'maxStok', $event)"
                 @blur="endEdit('maxStok', $event, form.maxStok, 0)"
-              />
-            </div>
-            <div class="f-row">
-              <label class="f-lbl">Principal</label>
-              <select v-model="form.divisi" class="f-inp">
-                <option value="">-- Tidak Ada --</option>
-                <option v-for="d in divisiOptions" :key="d.kode" :value="d.kode">
-                  {{ d.kode }} - {{ d.nama }}
-                </option>
-              </select>
-            </div>
-            <div class="f-row">
-              <label class="f-lbl">Golongan</label>
-              <input
-                v-model="form.golongan"
-                class="f-inp"
-                maxlength="30"
-                placeholder="Golongan barang..."
               />
             </div>
           </div>

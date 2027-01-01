@@ -699,6 +699,16 @@ const saveData = async (payload, user) => {
       }
     }
 
+    // Tandai Pre-DO sudah diproses menjadi DO (jika berasal dari Load Pre-DO)
+    if (payload.preDoNomor) {
+      await conn.query(
+        `UPDATE tdo_hdr_tampung
+         SET dot_isclosed = 1, dot_do_nomor = ?, date_modified = NOW(), user_modified = ?
+         WHERE dot_nomor = ?`,
+        [actualNomor, user.kode || "", payload.preDoNomor]
+      );
+    }
+
     await conn.commit();
 
     // Paritas Delphi simpandata: sinkronisasi status SO setelah DO dibuat
@@ -711,6 +721,87 @@ const saveData = async (payload, user) => {
   } finally {
     conn.release();
   }
+};
+
+// ── Pre-DO (tdo_hdr_tampung & tdo_dtl_tampung) ──────────────────────
+const getPreDoList = async (search = "") => {
+  const q = String(search || "").trim();
+  const like = `%${q}%`;
+  const [rows] = await db.query(
+    `SELECT
+       h.dot_nomor AS nomor,
+       DATE_FORMAT(h.dot_tanggal, '%Y-%m-%d') AS tanggal,
+       IFNULL(h.dot_so_nomor, '') AS nomorSO,
+       IFNULL(h.dot_cus_kode, '') AS cusKode,
+       IFNULL(c.Cus_nama, '') AS cusNama,
+       IFNULL(h.dot_gdg_kode, '') AS gdgKode,
+       IFNULL(g.gdg_nama, '') AS gdgNama,
+       IFNULL(h.dot_memo, '') AS memo,
+       COUNT(d.dodt_brg_kode) AS jmlItem
+     FROM tdo_hdr_tampung h
+     LEFT JOIN tcustomer c ON c.Cus_kode = h.dot_cus_kode
+     LEFT JOIN tgudang g ON g.gdg_kode = h.dot_gdg_kode
+     LEFT JOIN tdo_dtl_tampung d ON d.dodt_tampung_nomor = h.dot_nomor
+     WHERE IFNULL(h.dot_isclosed, 0) = 0
+       AND (h.dot_do_nomor IS NULL OR h.dot_do_nomor = '')
+       AND (? = '' OR h.dot_nomor LIKE ? OR IFNULL(h.dot_so_nomor, '') LIKE ? OR IFNULL(c.Cus_nama, '') LIKE ?)
+     GROUP BY h.dot_nomor, h.dot_tanggal, h.dot_so_nomor, h.dot_cus_kode, c.Cus_nama, h.dot_gdg_kode, g.gdg_nama, h.dot_memo
+     ORDER BY h.dot_tanggal DESC, h.dot_nomor DESC
+     LIMIT 100`,
+    [q, like, like, like]
+  );
+  return rows;
+};
+
+const loadPreDo = async (nomor) => {
+  const [[h]] = await db.query(
+    `SELECT
+       h.dot_nomor AS preDoNomor,
+       DATE_FORMAT(h.dot_tanggal, '%Y-%m-%d') AS tanggal,
+       IFNULL(h.dot_so_nomor, '') AS nomorSO,
+       IFNULL(h.dot_cus_kode, '') AS cusKode,
+       IFNULL(c.Cus_nama, '') AS cusNama,
+       IFNULL(h.dot_shipaddress, IFNULL(c.Cus_shipaddress, '')) AS shipAddress,
+       IFNULL(h.dot_memo, '') AS memo,
+       IFNULL(h.dot_gdg_kode, '') AS gdgKode,
+       IFNULL(g.gdg_nama, '') AS gdgNama,
+       IFNULL(h.dot_isecer, 0) AS isEcer,
+       IFNULL(so.so_istax, 1) AS isTax,
+       IFNULL(so.so_prc_kode, '') AS divKode
+     FROM tdo_hdr_tampung h
+     LEFT JOIN tcustomer c ON c.Cus_kode = h.dot_cus_kode
+     LEFT JOIN tgudang g ON g.gdg_kode = h.dot_gdg_kode
+     LEFT JOIN tso_hdr so ON so.so_nomor = h.dot_so_nomor
+     WHERE h.dot_nomor = ?
+     LIMIT 1`,
+    [nomor]
+  );
+  if (!h) throw new Error("Data Pre-DO tidak ditemukan.");
+
+  const [detail] = await db.query(
+    `SELECT
+       d.dodt_brg_kode AS brgKode,
+       IFNULL(b.brg_nama, '') AS brgNama,
+       IFNULL(d.dodt_brg_satuan, IFNULL(b.brg_satuan, '')) AS satuan,
+       IFNULL(d.dodt_qty, 0) AS qty,
+       IFNULL(DATE_FORMAT(d.dodt_tgl_expired, '%Y-%m-%d'), '') AS expired,
+       IFNULL(d.dodt_idbatch, '') AS idBatch,
+       IFNULL(d.dodt_status, 0) AS closed,
+       IFNULL(d.dodt_gdg_kode, IFNULL(?, '')) AS gudang,
+       '' AS gdgKons,
+       0 AS sudah,
+       IFNULL(d.dodt_qty, 0) AS kurang,
+       IFNULL(d.dodt_qty, 0) AS stok,
+       IFNULL(b.brg_iskonsinyasi, 0) AS isKonsinyasi,
+       IFNULL(b.brg_isexpired, 0) AS isExpired
+     FROM tdo_dtl_tampung d
+     LEFT JOIN tbarang b ON b.brg_kode = d.dodt_brg_kode
+     WHERE d.dodt_tampung_nomor = ?
+     ORDER BY d.dodt_nourut ASC`,
+    [h.gdgKode, nomor]
+  );
+
+  return { ...h, detail };
 };
 
 module.exports = {
@@ -726,4 +817,6 @@ module.exports = {
   getDetailForm,
   saveData,
   syncSO,
+  getPreDoList,
+  loadPreDo,
 };

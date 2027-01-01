@@ -33,6 +33,7 @@ export interface DOForm {
   driver: string;
   driverNama?: string;   // ← tampilan saja; do_driver tetap simpan kode
   isEcer: number;
+  preDoNomor?: string;
   detail: DODetail[];
 }
 
@@ -42,6 +43,22 @@ export const doFormApi = {
     const { data } = await api.get("/penjualan/do/form/get-nomor", {
       params: { tanggal, isTax, divKode },
     });
+    return data.data;
+  },
+
+  // GET /api/penjualan/do/form/pre-do?search=
+  getPreDoList: async (search = "") => {
+    const { data } = await api.get("/penjualan/do/form/pre-do", {
+      params: { search },
+    });
+    return data.data || [];
+  },
+
+  // GET /api/penjualan/do/form/load-pre-do/:nomor
+  loadPreDo: async (nomor: string) => {
+    const { data } = await api.get(
+      `/penjualan/do/form/load-pre-do/${encodeURIComponent(nomor)}`
+    );
     return data.data;
   },
 

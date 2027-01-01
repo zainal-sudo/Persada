@@ -29,6 +29,7 @@ export interface BarangForm {
   het: number;
   divisi: string;
   golongan: string;
+  bpom: string;
   iskonsinyasi: boolean | number;
   detail: HargaJualJenis[];
 }

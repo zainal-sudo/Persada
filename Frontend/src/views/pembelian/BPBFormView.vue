@@ -364,7 +364,7 @@ onMounted(async () => {
               <td class="tr">{{ fmtInt(d.kurang + d.sudah) }}</td>
               <td class="tr">{{ fmtInt(d.sudah) }}</td>
               <td>
-                <input v-model="d.qty" type="number" class="ds-cell-input tr" @input="(e: any) => { d.qty = parseInput(e.target.value); updateRow(d, idx); }" />
+                <input v-model="d.qty" type="number" class="ds-cell-input tr" @input="(e: any) => { d.qty = parseInput(e.target.value); updateRow(d, Number(idx)); }" />
               </td>
               <td class="tc">
                 <input v-model="d.idBatch" class="ds-cell-input tc" />
@@ -373,10 +373,10 @@ onMounted(async () => {
                 <input v-model="d.expired" type="date" class="ds-cell-input tc" />
               </td>
               <td class="tc">
-                <v-btn icon size="x-small" color="primary" title="Tambah baris batch untuk SKU ini" @click="splitRow(idx)">
+                <v-btn icon size="x-small" color="primary" title="Tambah baris batch untuk SKU ini" @click="splitRow(Number(idx))">
                   <IconPlus :size="12" />
                 </v-btn>
-                <v-btn icon size="x-small" color="error" @click="removeRow(idx)">
+                <v-btn icon size="x-small" color="error" @click="removeRow(Number(idx))">
                   <IconTrash :size="12" />
                 </v-btn>
               </td>

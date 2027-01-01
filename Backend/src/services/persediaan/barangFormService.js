@@ -78,6 +78,7 @@ const getDetailForm = async (kode) => {
         brg_harga_min AS het,
         IFNULL(brg_prc_kode, '') AS divisi,
         IFNULL(brg_golongan, '') AS golongan,
+        IFNULL(brg_bpom, '') AS bpom,
         IFNULL(brg_iskonsinyasi, 0) AS iskonsinyasi
      FROM tbarang
      WHERE brg_kode = ?`,
@@ -97,7 +98,7 @@ const saveData = async (payload, user) => {
     isEdit, kode, nama, satuan, ktgKode, grKode, gdgDefault, supKode,
     isAktif, isStok, isExpired, isProductFocus,
     hargaBeli, hargaJual, minStok, maxStok, merk, discSales, het,
-    divisi, golongan, iskonsinyasi,
+    divisi, golongan, bpom, iskonsinyasi,
     detail,
   } = payload;
 
@@ -115,7 +116,7 @@ const saveData = async (payload, user) => {
            brg_hrgbeli = ?, brg_isaktif = ?, brg_isstok = ?,
            brg_isexpired = ?, brg_min_stok = ?, brg_max_stok = ?,
            brg_isproductfocus = ?, brg_disc_sales = ?, brg_harga_min = ?,
-           brg_merk = ?, brg_prc_kode = ?, brg_golongan = ?, brg_iskonsinyasi = ?,
+           brg_merk = ?, brg_prc_kode = ?, brg_golongan = ?, brg_bpom = ?, brg_iskonsinyasi = ?,
            date_modified = NOW(), user_modified = ?
          WHERE brg_kode = ?`,
         [
@@ -123,7 +124,7 @@ const saveData = async (payload, user) => {
           hargaJual, hargaBeli, isAktif ? 1 : 0, isStok ? 1 : 0,
           isExpired ? 1 : 0, minStok, maxStok,
           isProductFocus ? 1 : 0, discSales, het, merk,
-          divisi || supKode || "", String(golongan || "").trim().slice(0, 30), iskonsinyasi ? 1 : 0,
+          divisi || supKode || "", String(golongan || "").trim().slice(0, 30), String(bpom || "").trim().slice(0, 50), iskonsinyasi ? 1 : 0,
           user.kode, actualKode,
         ]
       );
@@ -136,15 +137,15 @@ const saveData = async (payload, user) => {
             brg_hrgjual, brg_hrgbeli, brg_isaktif, brg_isstok,
             brg_isexpired, brg_isproductfocus, brg_disc_sales,
             brg_min_stok, brg_max_stok, brg_harga_min,
-            brg_prc_kode, brg_golongan, brg_iskonsinyasi,
+            brg_prc_kode, brg_golongan, brg_bpom, brg_iskonsinyasi,
             date_create, user_create)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?)`,
         [
           actualKode, nama, satuan, merk, grKode, ktgKode, gdgDefault,
           hargaJual, hargaBeli, isAktif ? 1 : 0, isStok ? 1 : 0,
           isExpired ? 1 : 0, isProductFocus ? 1 : 0, discSales,
           minStok, maxStok, het,
-          divisi || supKode || "", String(golongan || "").trim().slice(0, 30), iskonsinyasi ? 1 : 0,
+          divisi || supKode || "", String(golongan || "").trim().slice(0, 30), String(bpom || "").trim().slice(0, 50), iskonsinyasi ? 1 : 0,
           user.kode,
         ]
       );

@@ -52,6 +52,7 @@ const form = ref<DOForm>({
   driver: "",
   driverNama: "",
   isEcer: 0,
+  preDoNomor: "",
   detail: [],
 });
 
@@ -62,6 +63,83 @@ const gudangOptions = ref<any[]>([]);
 const konsinyasiGudangOptions = ref<any[]>([]);
 const driverOptions = ref<any[]>([]);
 const soOptions = ref<any[]>([]);
+
+// ── Modal Pre-DO (tdo_hdr_tampung & tdo_dtl_tampung) ────────────────
+const showPreDoModal = ref(false);
+const preDoItems = ref<any[]>([]);
+const preDoLoading = ref(false);
+const preDoSearch = ref("");
+const selectedPreDoNomor = ref("");
+
+const loadPreDoList = async () => {
+  preDoLoading.value = true;
+  try {
+    preDoItems.value = await doFormApi.getPreDoList(preDoSearch.value || "");
+  } catch (e: any) {
+    if (isAuthExpiredError(e)) return;
+    toast.error(e.response?.data?.message || "Gagal memuat daftar Pre-DO.");
+  } finally {
+    preDoLoading.value = false;
+  }
+};
+
+const openPreDoModal = () => {
+  preDoSearch.value = "";
+  selectedPreDoNomor.value = "";
+  showPreDoModal.value = true;
+  loadPreDoList();
+};
+
+const confirmLoadPreDo = async () => {
+  if (!selectedPreDoNomor.value) {
+    toast.warning("Pilih salah satu transaksi Pre-DO terlebih dahulu.");
+    return;
+  }
+  isLoading.value = true;
+  try {
+    const data = await doFormApi.loadPreDo(selectedPreDoNomor.value);
+    form.value.preDoNomor = data.preDoNomor || "";
+    form.value.nomorSO = data.nomorSO || "";
+    form.value.cusKode = data.cusKode || "";
+    form.value.cusNama = data.cusNama || "";
+    form.value.shipAddress = data.shipAddress || "";
+    form.value.gdgKode = data.gdgKode || "";
+    form.value.gdgNama = data.gdgNama || "";
+    form.value.memo = data.memo || "";
+    form.value.isEcer = Number(data.isEcer) || 0;
+    form.value.detail = Array.isArray(data.detail)
+      ? data.detail.map((d: any, idx: number) => ({
+          no: idx + 1,
+          brgKode: Number(d.brgKode),
+          brgNama: d.brgNama || "",
+          idBatch: d.idBatch || "",
+          qty: Number(d.qty) || 0,
+          satuan: d.satuan || "",
+          sudah: Number(d.sudah) || 0,
+          kurang: Number(d.kurang) || Number(d.qty) || 0,
+          stok: Number(d.stok) || Number(d.qty) || 0,
+          expired: d.expired || "",
+          closed: Number(d.closed) || 0,
+          gudang: d.gudang || data.gdgKode || "",
+          gdgKons: d.gdgKons || "",
+          isKonsinyasi: Number(d.isKonsinyasi) || 0,
+          isExpired: Number(d.isExpired) || 0,
+        }))
+      : [];
+
+    if (!isEdit.value && data.divKode) {
+      await loadNomor(data.divKode, Number(data.isTax) || 1);
+    }
+
+    showPreDoModal.value = false;
+    toast.success(`Pre-DO ${form.value.preDoNomor} berhasil dimuat (${form.value.detail.length} barang).`);
+  } catch (e: any) {
+    if (isAuthExpiredError(e)) return;
+    toast.error(e.response?.data?.message || "Gagal memuat detail Pre-DO.");
+  } finally {
+    isLoading.value = false;
+  }
+};
 
 // ── Modal State ──────────────────────────────────────────────────────
 const showSOModal = ref(false);
@@ -940,6 +1018,16 @@ onMounted(async () => {
             <IconPlus :size="13" />
             Tambah Detail Konsinyasi
           </button>
+          <button
+            v-if="!isEdit"
+            class="btn-add-detail"
+            type="button"
+            title="Muat transaksi dari Pre-DO"
+            @click="openPreDoModal"
+          >
+            <IconSearch :size="13" />
+            Load Pre-DO
+          </button>
         </div>
         <div class="detail-table-wrap">
           <div class="detail-table-header">
@@ -1069,6 +1157,86 @@ onMounted(async () => {
     search-placeholder="Cari driver..."
     @select="selectDriver"
   />
+
+  <!-- ═══ MODAL LOAD PRE-DO ═══ -->
+  <v-dialog v-model="showPreDoModal" max-width="760" scrollable>
+    <v-card rounded="false">
+      <v-card-title class="d-flex align-center pa-3" style="font-size: 13px; font-weight: 700; border-top: 3px solid var(--ds-primary, #0284c7);">
+        Load Pre-DO
+      </v-card-title>
+      <v-card-text class="pa-3 pt-1">
+        <div class="tb-search">
+          <IconSearch :size="14" style="color: var(--ds-text-muted, #8494A7); flex-shrink: 0;" />
+          <input
+            v-model="preDoSearch"
+            class="tb-search-input"
+            placeholder="Cari nomor Pre-DO, nomor SO, atau outlet..."
+            @keydown.enter.prevent="loadPreDoList"
+          />
+          <v-btn size="small" variant="tonal" @click="loadPreDoList">Cari</v-btn>
+        </div>
+        <div v-if="preDoLoading" class="modal-loading">Memuat daftar Pre-DO...</div>
+        <div v-else style="max-height: 320px; overflow: auto; border: 1px solid var(--ds-border, #a0aab8);">
+          <table class="detail-table" style="width: 100%; border-collapse: collapse;">
+            <thead>
+              <tr>
+                <th style="width: 34px" class="tc"></th>
+                <th style="width: 140px">No. Pre-DO</th>
+                <th style="width: 95px" class="tc">Tanggal</th>
+                <th style="width: 135px">No. SO</th>
+                <th>Outlet</th>
+                <th style="width: 120px">Gudang</th>
+                <th style="width: 70px" class="tr">Item</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="row in preDoItems"
+                :key="row.nomor"
+                :style="{
+                  cursor: 'pointer',
+                  background: selectedPreDoNomor === row.nomor ? '#e0f2fe' : '',
+                }"
+                @click="selectedPreDoNomor = row.nomor"
+                @dblclick="selectedPreDoNomor = row.nomor; confirmLoadPreDo()"
+              >
+                <td class="tc">
+                  <input
+                    type="radio"
+                    name="predo-pick"
+                    :value="row.nomor"
+                    v-model="selectedPreDoNomor"
+                  />
+                </td>
+                <td class="mono">{{ row.nomor }}</td>
+                <td class="tc">{{ row.tanggal }}</td>
+                <td class="mono">{{ row.nomorSO || '-' }}</td>
+                <td>{{ row.cusNama || row.cusKode }}</td>
+                <td>{{ row.gdgNama || row.gdgKode }}</td>
+                <td class="tr">{{ row.jmlItem }}</td>
+              </tr>
+              <tr v-if="!preDoItems.length">
+                <td colspan="7" class="empty-state">Tidak ada transaksi Pre-DO yang belum diproses.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </v-card-text>
+      <v-card-actions class="pa-2" style="border-top: 1px solid var(--ds-border, #a0aab8);">
+        <v-spacer />
+        <v-btn variant="text" size="small" @click="showPreDoModal = false">Batal</v-btn>
+        <v-btn
+          color="primary"
+          variant="flat"
+          size="small"
+          :disabled="!selectedPreDoNomor || isLoading"
+          @click="confirmLoadPreDo"
+        >
+          OK
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
 
   <!-- ═══ MODAL TAMBAH DETAIL (checklist barang — pola Retur Penjualan) ═══ -->
   <v-dialog v-model="showTambahDetailModal" max-width="680" scrollable>

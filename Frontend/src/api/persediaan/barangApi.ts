@@ -20,6 +20,7 @@ export interface BarangRow {
   IN_Terakhir: string | null;
   Divisi: string;
   Golongan: string;
+  Bpom: string;
   IsKonsinyasi: number;
 }
 

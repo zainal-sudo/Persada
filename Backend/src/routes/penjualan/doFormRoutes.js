@@ -25,6 +25,10 @@ router.get("/search-stok-kons", verifyToken, checkPermission("view"), ctrl.searc
 router.get("/detail-stok", verifyToken, checkPermission("view"), ctrl.getDetailStok);
 router.get("/stok", verifyToken, checkPermission("view"), ctrl.getStok);
 
+// Pre-DO (tdo_hdr_tampung / tdo_dtl_tampung)
+router.get("/pre-do", verifyToken, checkPermission("view"), ctrl.getPreDoList);
+router.get("/load-pre-do/:nomor", verifyToken, checkPermission("view"), ctrl.loadPreDo);
+
 // Load form edit
 router.get("/:nomor", verifyToken, checkPermission("view"), ctrl.getDetailForm);
 

@@ -860,7 +860,7 @@ const rowPropsFn = (data: any) => {
               </thead>
               <tbody>
                 <tr v-for="(r, idx) in discOffData.detail || []" :key="idx">
-                  <td class="tc row-no">{{ idx + 1 }}</td>
+                  <td class="tc row-no">{{ Number(idx) + 1 }}</td>
                   <td class="mono">{{ r.kode }}</td>
                   <td>{{ r.nama }}</td>
                   <td class="tc">{{ r.satuan }}</td>
