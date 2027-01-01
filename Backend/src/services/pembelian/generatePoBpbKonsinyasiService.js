@@ -6,7 +6,14 @@
 const db = require("../../config/database");
 const poFormSvc = require("./poFormService");
 const bpbFormSvc = require("./bpbFormService");
+const invoiceFormSvc = require("./invoiceFormService");
 const { cekTutupPeriode } = require("../tutupBukuService");
+
+const addDays = (ymd, days) => {
+  const [y, m, d] = String(ymd).split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + (Number(days) || 0)));
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
+};
 
 const PPN_RATE = 0.11;
 
@@ -66,6 +73,7 @@ const getBrowse = async ({ startDate, endDate } = {}) => {
        DATE_FORMAT(p.po_tanggal, '%Y-%m-%d') AS po_tanggal,
        IFNULL(b.bpb_nomor, '') AS bpb_nomor,
        IFNULL(DATE_FORMAT(b.bpb_tanggal, '%Y-%m-%d'), '') AS bpb_tanggal,
+       IFNULL(i.inv_nomor, '') AS inv_nomor,
        IFNULL(p.po_sup_kode, '') AS sup_kode,
        IFNULL(s.sup_nama, '') AS supplier,
        IFNULL(g.gdg_nama, IFNULL(b.bpb_gdg_kode, '')) AS gudang,
@@ -83,6 +91,7 @@ const getBrowse = async ({ startDate, endDate } = {}) => {
        GROUP BY fpd_po_nomor
      ) k ON k.fpd_po_nomor = p.po_nomor
      LEFT JOIN tbpb_hdr b ON b.bpb_po_nomor = p.po_nomor
+     LEFT JOIN tinv_hdr i ON i.inv_bpb_nomor = b.bpb_nomor
      LEFT JOIN tsupplier s ON s.sup_kode = p.po_sup_kode
      LEFT JOIN tgudang g ON g.gdg_kode = b.bpb_gdg_kode
      ${whereClause}
@@ -488,6 +497,62 @@ const saveGenerate = async (payload, user = {}) => {
       );
     }
 
+    // Generate 1 Invoice Supplier untuk PO & BPB ini (1 PO = 1 Invoice)
+    const invNomor = await invoiceFormSvc.getMaxNomor(tanggalBPB, effIsTax, cabang);
+    const supTop = await invoiceFormSvc.getTop(supplier.kode);
+    const invJthTempo = addDays(tanggalBPB, supTop);
+
+    await conn.query(
+      `INSERT INTO tinv_hdr
+         (inv_nomor, inv_bpb_nomor, inv_nobukti, inv_tanggal, inv_jthtempo,
+          inv_memo, inv_sup_kode, inv_disc_faktur, inv_disc_fakturpr,
+          inv_amount, inv_taxamount, inv_istax, inv_freight, inv_materai, inv_tglbukti,
+          date_create, user_create)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, ?, 0, 0, ?, NOW(), ?)`,
+      [
+        invNomor,
+        bpbNomor,
+        poNomor,
+        tanggalBPB,
+        invJthTempo,
+        finalMemo,
+        supplier.kode,
+        grandTotal,
+        ppn,
+        effIsTax,
+        tanggalBPB,
+        userKode,
+      ]
+    );
+
+    const poDetailBySku = new Map(poDetail.map((d) => [d.brgKode, d]));
+    for (const d of bpbDetail) {
+      const poRow = poDetailBySku.get(d.brgKode) || { harga: 0, discPr: 0 };
+      await conn.query(
+        `INSERT INTO tinv_dtl
+           (invd_inv_nomor, invd_brg_kode, invd_brg_satuan, invd_qty,
+            invd_discpr, invd_harga, invd_nourut, invd_otorisasi, invd_expired,
+            invd_idbatch)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`,
+        [
+          invNomor,
+          d.brgKode,
+          d.satuan,
+          d.qty,
+          poRow.discPr,
+          poRow.harga,
+          d.noUrut,
+          d.expired && d.expired !== "0000-00-00" ? d.expired : null,
+          d.idBatch,
+        ]
+      );
+    }
+
+    await conn.query(
+      `UPDATE tbpb_hdr SET bpb_isinvoice = 1 WHERE bpb_nomor = ?`,
+      [bpbNomor]
+    );
+
     let affectedRows = 0;
     for (const sk of sourceKeys) {
       const [upd] = await conn.query(
@@ -504,6 +569,7 @@ const saveGenerate = async (payload, user = {}) => {
     return {
       poNomor,
       bpbNomor,
+      invNomor,
       dpp,
       ppn,
       grandTotal,
@@ -539,9 +605,11 @@ const getDetail = async (poNomor) => {
        IFNULL(DATE_FORMAT(b.bpb_tanggal, '%Y-%m-%d'), '') AS tanggalBPB,
        IFNULL(b.bpb_gdg_kode, '') AS gdgKode,
        IFNULL(g.gdg_nama, '') AS gdgNama,
-       IFNULL(b.bpb_isinvoice, 0) AS isInvoice
+       IFNULL(b.bpb_isinvoice, 0) AS isInvoice,
+       IFNULL(i.inv_nomor, '') AS invNomor
      FROM tpo_hdr p
      LEFT JOIN tbpb_hdr b ON b.bpb_po_nomor = p.po_nomor
+     LEFT JOIN tinv_hdr i ON i.inv_bpb_nomor = b.bpb_nomor
      LEFT JOIN tsupplier s ON s.sup_kode = p.po_sup_kode
      LEFT JOIN tgudang g ON g.gdg_kode = b.bpb_gdg_kode
      WHERE p.po_nomor = ?

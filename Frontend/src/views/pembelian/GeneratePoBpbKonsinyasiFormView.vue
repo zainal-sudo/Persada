@@ -53,6 +53,7 @@ const genEndDate = ref(todayStr);
 const selectedSupplier = ref<SupplierIzinOption | null>(null);
 const poNomorSaved = ref("");
 const bpbNomorSaved = ref("");
+const invNomorSaved = ref("");
 const statusClosed = ref(0);
 const isInvoice = ref(0);
 const tanggalPO = ref(todayStr);
@@ -105,6 +106,7 @@ const resetForm = () => {
   selectedSupplier.value = null;
   poNomorSaved.value = "";
   bpbNomorSaved.value = "";
+  invNomorSaved.value = "";
   tanggalPO.value = today;
   datelinePO.value = today;
   tanggalBPB.value = today;
@@ -174,6 +176,7 @@ const loadDetail = async () => {
     const data = await generatePoBpbKonsinyasiApi.getDetail(editPoNomor.value);
     poNomorSaved.value = data.poNomor;
     bpbNomorSaved.value = data.bpbNomor;
+    invNomorSaved.value = data.invNomor || "";
     statusClosed.value = Number(data.isClosed) || 0;
     isInvoice.value = Number(data.isInvoice) || 0;
     tanggalPO.value = data.tanggalPO || todayStr;
@@ -283,7 +286,9 @@ const onSave = async (action: "new" | "close") => {
       bpbItems: bpbItems.value,
       sourceKeys: sourceKeys.value,
     });
-    toast.success(`Berhasil menyimpan PO ${res.poNomor} dan BPB ${res.bpbNomor}.`);
+    toast.success(
+      `Berhasil menyimpan PO ${res.poNomor}, BPB ${res.bpbNomor}${res.invNomor ? `, dan Invoice ${res.invNomor}` : ""}.`
+    );
     handlePostSave(action, res.poNomor);
   } catch (e: any) {
     if (isAuthExpiredError(e)) return;
@@ -364,6 +369,10 @@ onUnmounted(() => {
           <div class="field-row">
             <label class="field-label">Nomor BPB</label>
             <input :value="bpbNomorSaved || '-'" class="field-input readonly mono" readonly />
+          </div>
+          <div class="field-row">
+            <label class="field-label">Nomor Invoice</label>
+            <input :value="invNomorSaved || '-'" class="field-input readonly mono" readonly />
           </div>
           <div class="field-row">
             <label class="field-label">Supplier</label>

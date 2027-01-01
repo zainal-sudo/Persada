@@ -6,6 +6,7 @@ export interface GenerateKonsinyasiBrowseRow {
   po_tanggal: string;
   bpb_nomor: string;
   bpb_tanggal: string;
+  inv_nomor?: string;
   sup_kode: string;
   supplier: string;
   gudang: string;
@@ -87,6 +88,7 @@ export interface PreviewSalesResult {
 export interface SaveGenerateResult {
   poNomor: string;
   bpbNomor: string;
+  invNomor?: string;
   dpp: number;
   ppn: number;
   grandTotal: number;
@@ -111,6 +113,7 @@ export interface GenerateKonsinyasiDetail {
   gdgKode: string;
   gdgNama: string;
   isInvoice: number;
+  invNomor?: string;
   poItems: PreviewPoItem[];
   bpbItems: PreviewBpbItem[];
   sourceFps: SourceFpItem[];
