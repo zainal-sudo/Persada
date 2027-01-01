@@ -7,7 +7,7 @@ import inject from "@rollup/plugin-inject";
 import pkg from "./package.json" with { type: "json" };
 
 export default defineConfig({
-  base: "/persada/",
+  base: "/",
   plugins: [
     vue(),
     vuetify({ autoImport: true }),
