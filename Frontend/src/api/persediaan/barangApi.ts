@@ -28,6 +28,7 @@ export interface BarangDetailRow {
   Kode: string;
   KD_Gudang: string;
   Gudang: string;
+  IdBatch: string;
   Expired: string;
   stok: number;
 }

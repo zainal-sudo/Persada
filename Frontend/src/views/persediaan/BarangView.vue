@@ -150,7 +150,7 @@ const showExportDialog = ref(false);
 const isExporting = ref(false);
 
 const headerCols: ExportColumn[] = [{"key":"Kode","title":"Kode","width":15},{"key":"Nama","title":"Nama","width":30},{"key":"Satuan","title":"Satuan","width":10,"align":"center"},{"key":"Kategori","title":"Kategori","width":20},{"key":"Tipe","title":"Tipe","width":15},{"key":"HargaJual","title":"Harga Jual","width":16,"numFmt":"#,##0"},{"key":"Stok","title":"Stok","width":12,"numFmt":"#,##0"},{"key":"Min","title":"Min","width":12,"numFmt":"#,##0"},{"key":"Disc_Salesman","title":"Disc Salesman","width":14,"numFmt":"#,##0"},{"key":"Merk","title":"Merk","width":15},{"key":"Divisi","title":"Principal","width":12},{"key":"Golongan","title":"Golongan","width":16},{"key":"Bpom","title":"Kode Barang (BPOM)","width":22},{"key":"IsKonsinyasi","title":"Konsinyasi","width":12,"align":"center"}];
-const detailCols: ExportColumn[] = [{"key":"Kode","title":"Kode","width":15},{"key":"KD_Gudang","title":"Gudang","width":15},{"key":"Gudang","title":"Nama Gudang","width":25},{"key":"Expired","title":"Expired","width":12,"align":"center"},{"key":"stok","title":"Stok","width":12,"numFmt":"#,##0"}];
+const detailCols: ExportColumn[] = [{"key":"Kode","title":"Kode","width":15},{"key":"KD_Gudang","title":"Gudang","width":15},{"key":"Gudang","title":"Nama Gudang","width":25},{"key":"IdBatch","title":"Id Batch","width":18},{"key":"Expired","title":"Expired","width":12,"align":"center"},{"key":"stok","title":"Stok","width":12,"numFmt":"#,##0"}];
 
 const doExportHeader = () => {
   if (!items.value.length) { toast.info("Tidak ada data untuk diexport."); return; }
@@ -312,6 +312,7 @@ const doExportDetail = async () => {
               <th style="width: 80px">Kode</th>
               <th style="width: 80px">KD Gudang</th>
               <th style="min-width: 150px">Gudang</th>
+              <th style="width: 120px">Id Batch</th>
               <th style="width: 100px" class="tc">Expired</th>
               <th style="width: 80px" class="tr">Stok</th>
             </tr>
@@ -321,11 +322,12 @@ const doExportDetail = async () => {
               <td class="mono">{{ d.Kode }}</td>
               <td class="mono">{{ d.KD_Gudang }}</td>
               <td>{{ d.Gudang }}</td>
+              <td class="mono">{{ d.IdBatch || "-" }}</td>
               <td class="tc">{{ fmtDate(d.Expired) }}</td>
               <td class="tr">{{ fmt(d.stok) }}</td>
             </tr>
             <tr v-if="!detailMap[item.Kode]?.length">
-              <td colspan="5" class="empty-td">Tidak ada detail stok.</td>
+              <td colspan="6" class="empty-td">Tidak ada detail stok.</td>
             </tr>
           </tbody>
         </table>

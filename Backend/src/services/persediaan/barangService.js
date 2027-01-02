@@ -66,12 +66,13 @@ const getBrowseDetail = async (kode) => {
        mst_brg_kode AS Kode,
        mst_gdg_kode AS KD_Gudang,
        gdg_nama AS Gudang,
+       IFNULL(mst_idbatch, '') AS IdBatch,
        DATE_FORMAT(mst_expired_date, '%Y-%m-%d') AS Expired,
        SUM(mst_stok_in - mst_stok_out) AS stok
      FROM tmasterstok
      INNER JOIN tgudang ON gdg_kode = mst_gdg_kode
      WHERE mst_brg_kode = ?
-     GROUP BY mst_brg_kode, mst_gdg_kode, mst_expired_date`,
+     GROUP BY mst_brg_kode, mst_gdg_kode, mst_expired_date, mst_idbatch`,
     [kode]
   );
   return rows;
