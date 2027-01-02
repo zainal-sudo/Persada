@@ -23,6 +23,8 @@ const HIDDEN_MENU_ROUTES = new Set([
   "/laporan/transaksi-harian",
   "/laporan/transaksi-harian2",
   "/utility/cetak-kunjungan",
+  "/penjualan/pre-do",
+  "/pembelian/pre-penerimaan",
 ]);
 
 const isHiddenMenu = (m) => {

@@ -787,8 +787,13 @@ const loadPreDo = async (nomor) => {
        IFNULL(DATE_FORMAT(d.dodt_tgl_expired, '%Y-%m-%d'), '') AS expired,
        IFNULL(d.dodt_idbatch, '') AS idBatch,
        IFNULL(d.dodt_status, 0) AS closed,
-       IFNULL(d.dodt_gdg_kode, IFNULL(?, '')) AS gudang,
-       '' AS gdgKons,
+       IF(IFNULL(b.brg_iskonsinyasi, 0) = 1,
+          IFNULL(?, ''),
+          IFNULL(d.dodt_gdg_kode, IFNULL(?, ''))) AS gudang,
+       IF(IFNULL(b.brg_iskonsinyasi, 0) = 1
+          AND IFNULL(gd.gdg_iskonsinyasi, 0) = 1,
+          IFNULL(d.dodt_gdg_kode, ''),
+          '') AS gdgKons,
        0 AS sudah,
        IFNULL(d.dodt_qty, 0) AS kurang,
        IFNULL(d.dodt_qty, 0) AS stok,
@@ -796,9 +801,10 @@ const loadPreDo = async (nomor) => {
        IFNULL(b.brg_isexpired, 0) AS isExpired
      FROM tdo_dtl_tampung d
      LEFT JOIN tbarang b ON b.brg_kode = d.dodt_brg_kode
+     LEFT JOIN tgudang gd ON gd.gdg_kode = d.dodt_gdg_kode
      WHERE d.dodt_tampung_nomor = ?
      ORDER BY d.dodt_nourut ASC`,
-    [h.gdgKode, nomor]
+    [h.gdgKode, h.gdgKode, nomor]
   );
 
   return { ...h, detail };
