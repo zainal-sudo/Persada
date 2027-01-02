@@ -239,7 +239,8 @@ export const buildSuratJalanLines = (
   // Lebar kolom Surat Jalan (total tepat 132 karakter)
   const S_NO = 6;
   const S_KODE = 16;
-  const S_NAMA = 92;
+  const S_NAMA = 80;
+  const S_BATCH = 12;
   const S_QTY = 18;
 
   // Header = 7 baris (padat dengan garis pemisah di atas & bawah header kolom)
@@ -252,6 +253,7 @@ export const buildSuratJalanLines = (
     padRight("No", S_NO) +
       padRight("Kode Barang", S_KODE) +
       padRight("Nama Barang", S_NAMA) +
+      padRight("Batch", S_BATCH) +
       padLeft("Qty", S_QTY),
     "-".repeat(TOTAL_W),
   ];
@@ -290,6 +292,7 @@ export const buildSuratJalanLines = (
       padRight(String(i), S_NO) +
         padRight(String(item.kode ?? "").trim(), S_KODE) +
         padRight(String(item.nama || "").trim(), S_NAMA) +
+        padRight(String(item.idBatch || "").trim(), S_BATCH) +
         padLeft(`${fmtId(qty)} ${String(item.satuan || "").trim()}`.trim(), S_QTY)
     );
 
